@@ -332,12 +332,16 @@ namespace Nainital
         /// one stopped dead and jumped (user: "touching a running vehicle - it moves heavily"). So the car keeps the
         /// velocity it had before the step and passes the person by; a person in its way at speed is knocked over (hurt
         /// by the player's car as before, less by the town's), a slow touch just moves them aside.</summary>
+        /// <summary>A car ran into a person (Chapter 1's driving test: a touch).</summary>
+        public static event System.Action<CarController, GameObject> HitPerson;
+
         void People(Collision c)
         {
             int layer = c.collider.gameObject.layer;
             if (layer != 9 && layer != 8) return;
             if (!c.collider.GetComponent<CharacterController>()) return;
             if (driver && c.collider.transform.IsChildOf(driver.transform)) return;
+            HitPerson?.Invoke(this, c.collider.gameObject);   // (the driving test counts it as a touch)
             rb.linearVelocity = preVel;
             rb.angularVelocity = preAng;
             Vector3 v = preVel;

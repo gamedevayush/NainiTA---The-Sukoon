@@ -1,0 +1,296 @@
+{
+  "id": "c1_bunty",
+  "title": "1.2 Wheels for Hire - Bunty and the customers (lines; the scenes are put together in Chapter1.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "bunty",
+      "nameKey": "Bunty",
+      "nameEn": "Bunty",
+      "look": "m_rental",
+      "color": "#5fd38d",
+      "prop": true
+    },
+    {
+      "name": "kartik",
+      "nameKey": "Kartik",
+      "nameEn": "Kartik",
+      "look": "m_boy_hoodie",
+      "color": "#8fd3ff",
+      "prop": true
+    },
+    {
+      "name": "pinku",
+      "nameKey": "Pinku",
+      "nameEn": "Pinku",
+      "look": "goan_ladka",
+      "color": "#ffd37a",
+      "prop": true
+    },
+    {
+      "name": "sunita",
+      "nameKey": "Sunita ji",
+      "nameEn": "Mrs Sunita",
+      "look": "f_old_saree",
+      "female": true,
+      "elder": true,
+      "color": "#ff9ec7",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "meet1",
+      "who": "bunty",
+      "key": "Oye! Tu hi hai na? Sharma ji ne bataya, tu tourist le aata hai.",
+      "en": "Hey! You're the one, right? Sharma ji told me you bring in tourists.",
+      "voice": "Voices/Story/c1_bunty/01"
+    },
+    {
+      "op": "say",
+      "name": "meet2",
+      "who": "bunty",
+      "key": "Main Bunty. Ghumakkad Rentals - scooty kiraye pe. Season chal raha hai, akele sambhalta nahi.",
+      "en": "I'm Bunty. Ghumakkad Rentals - scooties for hire. It's the season, I can't handle it alone.",
+      "voice": "Voices/Story/c1_bunty/02"
+    },
+    {
+      "op": "say",
+      "name": "nik_ok",
+      "who": "player",
+      "key": "Kaam hai to batao, kar loonga.",
+      "en": "If there's work, tell me, I'll do it.",
+      "voice": "Voices/Story/c1_bunty/03"
+    },
+    {
+      "op": "say",
+      "name": "rates",
+      "who": "bunty",
+      "key": "Teen scooty hain. Purani wali Rs 300 din ki, nayi wali Rs 600, aur do din ka package Rs 900.",
+      "en": "There are three scooties. The old one is Rs 300 a day, the new one Rs 600, and the two-day package Rs 900.",
+      "voice": "Voices/Story/c1_bunty/04"
+    },
+    {
+      "op": "say",
+      "name": "dl",
+      "who": "bunty",
+      "key": "Par sabse zaroori: pehle DL dekhna! Naam, photo, aur expiry date. DL nahi, ya expire ho gaya, to scooty nahi.",
+      "en": "But most important: check the licence first! Name, photo and the expiry date. No licence, or an expired one - no scooty.",
+      "voice": "Voices/Story/c1_bunty/05"
+    },
+    {
+      "op": "say",
+      "name": "cut",
+      "who": "bunty",
+      "key": "Har sahi kiraye pe tere Rs 150. Chal, pehla customer aa raha hai.",
+      "en": "Rs 150 for you on every right rental. Come on, here comes the first customer.",
+      "voice": "Voices/Story/c1_bunty/06"
+    },
+    {
+      "op": "say",
+      "name": "fine",
+      "who": "bunty",
+      "key": "Ye kya kiya! Uska DL expire tha. Police pakadti to challan humara katta. Rs 500 tere hisse se!",
+      "en": "What have you done! His licence had expired. If the police caught him, we'd get the fine. Rs 500 from your share!",
+      "voice": "Voices/Story/c1_bunty/07"
+    },
+    {
+      "op": "say",
+      "name": "good_refuse",
+      "who": "bunty",
+      "key": "Sahi pakda! Expired DL pe scooty kabhi nahi.",
+      "en": "Good catch! Never a scooty on an expired licence.",
+      "voice": "Voices/Story/c1_bunty/08"
+    },
+    {
+      "op": "say",
+      "name": "end1",
+      "who": "bunty",
+      "key": "Badhiya! Pehle hi din teen customer.",
+      "en": "Great! Three customers on the very first day.",
+      "voice": "Voices/Story/c1_bunty/09"
+    },
+    {
+      "op": "say",
+      "name": "end2",
+      "who": "bunty",
+      "key": "Ek baat bata... tera khud ka DL hai?",
+      "en": "Tell me one thing... do you have a licence yourself?",
+      "voice": "Voices/Story/c1_bunty/10"
+    },
+    {
+      "op": "say",
+      "name": "nik_nodl",
+      "who": "player",
+      "key": "Nahi... abhi tak nahi banwaya.",
+      "en": "No... I haven't got one yet.",
+      "voice": "Voices/Story/c1_bunty/11"
+    },
+    {
+      "op": "say",
+      "name": "end3",
+      "who": "bunty",
+      "key": "Arre! Bina DL ke gaadi ko haath bhi mat lagana. Tallital mein ARTO hai, Babu ji ko bolna Bunty ne bheja.",
+      "en": "Whoa! Don't even touch a vehicle without a licence. The ARTO is in Tallital - tell Babu ji that Bunty sent you.",
+      "voice": "Voices/Story/c1_bunty/12"
+    },
+    {
+      "op": "say",
+      "name": "again",
+      "who": "bunty",
+      "key": "Customer aaye to sambhal lena, main chai pee ke aata hoon!",
+      "en": "If a customer comes, handle it - I'm off for some chai!",
+      "voice": "Voices/Story/c1_bunty/13"
+    },
+    {
+      "op": "say",
+      "name": "kartik_ask",
+      "who": "kartik",
+      "key": "Bhaiya, ek scooty chahiye. Sabse sasti wali, bas aaj ke liye.",
+      "en": "Brother, I need a scooty. The cheapest one, just for today.",
+      "voice": "Voices/Story/c1_bunty/14"
+    },
+    {
+      "op": "say",
+      "name": "kartik_ok",
+      "who": "kartik",
+      "key": "Badhiya, thanks bhaiya!",
+      "en": "Great, thanks brother!",
+      "voice": "Voices/Story/c1_bunty/15"
+    },
+    {
+      "op": "say",
+      "name": "kartik_wrong_pick",
+      "who": "kartik",
+      "key": "Nahi bhaiya, maine sasti wali boli thi.",
+      "en": "No brother, I asked for the cheap one.",
+      "voice": "Voices/Story/c1_bunty/16"
+    },
+    {
+      "op": "say",
+      "name": "kartik_valid",
+      "who": "kartik",
+      "key": "Kya? Mera DL toh bilkul theek hai, dekho dhyaan se!",
+      "en": "What? My licence is perfectly fine, look carefully!",
+      "voice": "Voices/Story/c1_bunty/17"
+    },
+    {
+      "op": "say",
+      "name": "pinku_ask",
+      "who": "pinku",
+      "key": "Bhaiya, jaldi se nayi wali scooty do, Naina Peak jaana hai!",
+      "en": "Brother, quick, give me the new scooty, I need to get to Naina Peak!",
+      "voice": "Voices/Story/c1_bunty/18"
+    },
+    {
+      "op": "say",
+      "name": "pinku_argue",
+      "who": "pinku",
+      "key": "Arre bas do mahine pehle expire hua hai... chalega na, yaar?",
+      "en": "Come on, it only expired two months ago... that's fine, right?",
+      "voice": "Voices/Story/c1_bunty/19"
+    },
+    {
+      "op": "say",
+      "name": "nik_rule",
+      "who": "player",
+      "key": "Nahi bhai, rule hai. Expired DL pe scooty nahi milegi.",
+      "en": "No, brother, rules are rules. No scooty on an expired licence.",
+      "voice": "Voices/Story/c1_bunty/20"
+    },
+    {
+      "op": "say",
+      "name": "pinku_leave",
+      "who": "pinku",
+      "key": "Huh! Theek hai, kahin aur se le lunga.",
+      "en": "Huh! Fine, I'll get one somewhere else.",
+      "voice": "Voices/Story/c1_bunty/21"
+    },
+    {
+      "op": "say",
+      "name": "pinku_thanks",
+      "who": "pinku",
+      "key": "Yes! Thank you bhaiya!",
+      "en": "Yes! Thank you brother!",
+      "voice": "Voices/Story/c1_bunty/22"
+    },
+    {
+      "op": "say",
+      "name": "sunita_ask",
+      "who": "sunita",
+      "key": "Beta, do din ke liye scooty chahiye. Aaram se ghoomna hai.",
+      "en": "Son, I need a scooty for two days. I want to look around at leisure.",
+      "voice": "Voices/Story/c1_bunty/23"
+    },
+    {
+      "op": "say",
+      "name": "sunita_ok",
+      "who": "sunita",
+      "key": "Bahut accha beta, dhanyavaad.",
+      "en": "Very good, son, thank you.",
+      "voice": "Voices/Story/c1_bunty/24"
+    },
+    {
+      "op": "say",
+      "name": "sunita_wrong_pick",
+      "who": "sunita",
+      "key": "Beta, maine do din bola tha na?",
+      "en": "Son, I said two days, didn't I?",
+      "voice": "Voices/Story/c1_bunty/25"
+    },
+    {
+      "op": "say",
+      "name": "sunita_valid",
+      "who": "sunita",
+      "key": "Kya hua beta? DL toh sahi hai mera, phir se dekho.",
+      "en": "What happened, son? My licence is fine, look again.",
+      "voice": "Voices/Story/c1_bunty/26"
+    },
+    {
+      "op": "choice",
+      "name": "dlcheck",
+      "key": "DL dhyaan se dekho",
+      "en": "Check the licence carefully",
+      "flag": "c1_dl",
+      "opts": [
+        {
+          "key": "Theek hai - scooty de do",
+          "en": "All good - hand over a scooty",
+          "v": "ok"
+        },
+        {
+          "key": "Mana karo - DL sahi nahi hai",
+          "en": "Refuse - the licence isn't valid",
+          "v": "no"
+        }
+      ]
+    },
+    {
+      "op": "choice",
+      "name": "scooty",
+      "key": "Kaunsi scooty?",
+      "en": "Which scooty?",
+      "flag": "c1_scooty",
+      "opts": [
+        {
+          "key": "Purani scooty - Rs 300 ek din",
+          "en": "The old scooty - Rs 300 a day",
+          "v": "old"
+        },
+        {
+          "key": "Nayi scooty - Rs 600 ek din",
+          "en": "The new scooty - Rs 600 a day",
+          "v": "new"
+        },
+        {
+          "key": "Do din ka package - Rs 900",
+          "en": "The two-day package - Rs 900",
+          "v": "two"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "c1_test",
+  "title": "1.4 / 1.5 Car and Scooty Tests - the examiner, Bunty at the end (lines; the scenes are put together in Chapter1.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil", "playerEn": "Nikhil",
+  "actors": [
+    { "name": "examiner", "nameKey": "Examiner", "nameEn": "Examiner", "nameHi": "एग्ज़ामिनर", "look": "m_examiner", "color": "#ff8a65", "prop": true },
+    { "name": "bunty", "nameKey": "Bunty", "nameEn": "Bunty", "nameHi": "बंटी", "look": "m_rental", "color": "#5fd38d", "prop": true }
+  ],
+  "steps": [
+    { "op": "say", "name": "ex1", "who": "examiner", "key": "Tum ho Nikhil? Learner licence dikhao... hmm, theek hai.", "en": "You're Nikhil? Show me your learner's licence... hmm, all right.", "hi": "तुम हो निखिल? लर्नर लाइसेंस दिखाओ... हम्म, ठीक है।", "act": "[strict, checking a clipboard] तुम हो निखिल? लर्नर लाइसेंस दिखाओ... हम्म, ठीक है।" },
+    { "op": "say", "name": "ex2", "who": "examiner", "key": "Belt lagao. Rule seedha hai: kisi cheez ko chhoona nahi, raasta mat chhodna, aur time pe pahunchna.", "en": "Seatbelt on. The rule is simple: don't touch anything, don't leave the road, and get there in time.", "hi": "बेल्ट लगाओ। रूल सीधा है: किसी चीज़ को छूना नहीं, रास्ता मत छोड़ना, और टाइम पे पहुँचना।", "act": "[stern, clipped] बेल्ट लगाओ। रूल सीधा है: किसी चीज़ को छूना नहीं, रास्ता मत छोड़ना, और टाइम पे पहुँचना।" },
+    { "op": "say", "name": "ex3", "who": "examiner", "key": "Khurpatal ki taraf chalo. Main bataunga kahan rukna hai.", "en": "Head towards Khurpatal. I'll tell you where to stop.", "hi": "खुर्पाताल की तरफ़ चलो। मैं बताऊँगा कहाँ रुकना है।", "act": "[stern] खुर्पाताल की तरफ़ चलो। मैं बताऊँगा कहाँ रुकना है।" },
+    { "op": "say", "name": "touch1", "who": "examiner", "key": "Dhyaan se!", "en": "Careful!", "hi": "ध्यान से!", "act": "[sharp, startled] ध्यान से!" },
+    { "op": "say", "name": "touch2", "who": "examiner", "key": "Ek aur baar, aur test khatam.", "en": "One more time, and the test is over.", "hi": "एक और बार, और टेस्ट ख़त्म।", "act": "[warning, cold] एक और बार, और टेस्ट ख़त्म।" },
+    { "op": "say", "name": "fail_touch", "who": "examiner", "key": "Bas! Rok do gaadi. Fail.", "en": "That's it! Stop the vehicle. Fail.", "hi": "बस! रोक दो गाड़ी। फ़ेल।", "act": "[angry, final] बस! रोक दो गाड़ी। फ़ेल।" },
+    { "op": "say", "name": "speed", "who": "examiner", "key": "Dheere! Ye race nahi hai.", "en": "Slow down! This isn't a race.", "hi": "धीरे! ये रेस नहीं है।", "act": "[alarmed, scolding] धीरे! ये रेस नहीं है।" },
+    { "op": "say", "name": "wrong", "who": "examiner", "key": "Ye kahan ja rahe ho? Raasta wo hai!", "en": "Where are you going? The road's that way!", "hi": "ये कहाँ जा रहे हो? रास्ता वो है!", "act": "[irritated] ये कहाँ जा रहे हो? रास्ता वो है!" },
+    { "op": "say", "name": "fail_wrong", "who": "examiner", "key": "Raasta hi chhod diya. Fail.", "en": "You left the road altogether. Fail.", "hi": "रास्ता ही छोड़ दिया। फ़ेल।", "act": "[cold] रास्ता ही छोड़ दिया। फ़ेल।" },
+    { "op": "say", "name": "half", "who": "examiner", "key": "Hmm... chalte raho.", "en": "Hmm... keep going.", "hi": "हम्म... चलते रहो।", "act": "[grudging] हम्म... चलते रहो।" },
+    { "op": "say", "name": "late", "who": "examiner", "key": "Jaldi karo, time ho raha hai.", "en": "Hurry up, time's running out.", "hi": "जल्दी करो, टाइम हो रहा है।", "act": "[impatient, tapping his watch] जल्दी करो, टाइम हो रहा है।" },
+    { "op": "say", "name": "fail_time", "who": "examiner", "key": "Time khatam. Fail.", "en": "Time's up. Fail.", "hi": "टाइम ख़त्म। फ़ेल।", "act": "[flat] टाइम ख़त्म। फ़ेल।" },
+    { "op": "say", "name": "stop", "who": "examiner", "key": "Bas, yahan side mein roko.", "en": "Right, stop here at the side.", "hi": "बस, यहाँ साइड में रोको।", "act": "[calm, pointing] बस, यहाँ साइड में रोको।" },
+    { "op": "say", "name": "pass_car", "who": "examiner", "key": "Hmm. Theek chalaate ho. Car pass.", "en": "Hmm. You drive all right. Car - pass.", "hi": "हम्म। ठीक चलाते हो। कार पास।", "act": "[a rare small smile] हम्म। ठीक चलाते हो। कार पास।" },
+    { "op": "say", "name": "retry", "who": "examiner", "key": "Dobara test dena hai to teen sau rupaye fees lagegi.", "en": "If you want to take the test again, it's a three hundred rupee fee.", "hi": "दोबारा टेस्ट देना है तो तीन सौ रुपये फ़ीस लगेगी।", "act": "[strict] दोबारा टेस्ट देना है तो तीन सौ रुपये फ़ीस लगेगी।" },
+    { "op": "say", "name": "ex_bike1", "who": "examiner", "key": "Ab scooty. Main peeche baithunga. Helmet pehno... aur aaram se.", "en": "Now the scooty. I'll sit behind. Helmet on... and take it easy.", "hi": "अब स्कूटी। मैं पीछे बैठूँगा। हेलमेट पहनो... और आराम से।", "act": "[stern, a little nervous] अब स्कूटी। मैं पीछे बैठूँगा। हेलमेट पहनो... [nervously] और आराम से।" },
+    { "op": "say", "name": "fail_fall", "who": "examiner", "key": "Gira diya! Fail. Aur meri kamar bhi gayi.", "en": "You dropped it! Fail. And there goes my back.", "hi": "गिरा दिया! फ़ेल। और मेरी कमर भी गई।", "act": "[groaning, angry] गिरा दिया! फ़ेल। और मेरी कमर भी गई।" },
+    { "op": "say", "name": "pass_bike", "who": "examiner", "key": "Scooty bhi pass. Ye lo, tumhara DL.", "en": "The scooty passes too. Here's your licence.", "hi": "स्कूटी भी पास। ये लो, तुम्हारा DL।", "act": "[satisfied, handing over a card] स्कूटी भी पास। ये लो, तुम्हारा DL।" },
+    { "op": "say", "name": "bunty_dl", "who": "bunty", "key": "Oye! DL mil gaya? Ab hua na kaam! Ab tu apna banda hai.", "en": "Hey! Got the licence? Now that's how it's done! You're one of us now.", "hi": "ओए! DL मिल गया? अब हुआ ना काम! अब तू अपना बंदा है।", "act": "[overjoyed, slapping his back] ओए! DL मिल गया? अब हुआ ना काम! अब तू अपना बंदा है।" },
+    { "op": "say", "name": "bunty_joke", "who": "bunty", "key": "Ab scooty le ja sakta hai... par kiraya dena padega, haan!", "en": "Now you can take a scooty... but you'll pay the rent, okay!", "hi": "अब स्कूटी ले जा सकता है... पर किराया देना पड़ेगा, हाँ!", "act": "[laughing, teasing] अब स्कूटी ले जा सकता है... पर किराया देना पड़ेगा, हाँ!" },
+    { "op": "say", "name": "nik_thanks", "who": "player", "key": "Shukriya, Bunty bhai.", "en": "Thanks, Bunty bhai.", "hi": "शुक्रिया, बंटी भाई।", "act": "[smiling, grateful] शुक्रिया, बंटी भाई।" }
+  ]
+}

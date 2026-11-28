@@ -1,0 +1,195 @@
+{
+  "id": "c1_test",
+  "title": "1.4 / 1.5 Car and Scooty Tests - the examiner, Bunty at the end (lines; the scenes are put together in Chapter1.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "examiner",
+      "nameKey": "Examiner",
+      "nameEn": "Examiner",
+      "look": "m_examiner",
+      "color": "#ff8a65",
+      "prop": true
+    },
+    {
+      "name": "bunty",
+      "nameKey": "Bunty",
+      "nameEn": "Bunty",
+      "look": "m_rental",
+      "color": "#5fd38d",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "ex1",
+      "who": "examiner",
+      "key": "Tum ho Nikhil? Learner licence dikhao... hmm, theek hai.",
+      "en": "You're Nikhil? Show me your learner's licence... hmm, all right.",
+      "voice": "Voices/Story/c1_test/01"
+    },
+    {
+      "op": "say",
+      "name": "ex2",
+      "who": "examiner",
+      "key": "Belt lagao. Rule seedha hai: kisi cheez ko chhoona nahi, raasta mat chhodna, aur time pe pahunchna.",
+      "en": "Seatbelt on. The rule is simple: don't touch anything, don't leave the road, and get there in time.",
+      "voice": "Voices/Story/c1_test/02"
+    },
+    {
+      "op": "say",
+      "name": "ex3",
+      "who": "examiner",
+      "key": "Khurpatal ki taraf chalo. Main bataunga kahan rukna hai.",
+      "en": "Head towards Khurpatal. I'll tell you where to stop.",
+      "voice": "Voices/Story/c1_test/03"
+    },
+    {
+      "op": "say",
+      "name": "touch1",
+      "who": "examiner",
+      "key": "Dhyaan se!",
+      "en": "Careful!",
+      "voice": "Voices/Story/c1_test/04"
+    },
+    {
+      "op": "say",
+      "name": "touch2",
+      "who": "examiner",
+      "key": "Ek aur baar, aur test khatam.",
+      "en": "One more time, and the test is over.",
+      "voice": "Voices/Story/c1_test/05"
+    },
+    {
+      "op": "say",
+      "name": "fail_touch",
+      "who": "examiner",
+      "key": "Bas! Rok do gaadi. Fail.",
+      "en": "That's it! Stop the vehicle. Fail.",
+      "voice": "Voices/Story/c1_test/06"
+    },
+    {
+      "op": "say",
+      "name": "speed",
+      "who": "examiner",
+      "key": "Dheere! Ye race nahi hai.",
+      "en": "Slow down! This isn't a race.",
+      "voice": "Voices/Story/c1_test/07"
+    },
+    {
+      "op": "say",
+      "name": "wrong",
+      "who": "examiner",
+      "key": "Ye kahan ja rahe ho? Raasta wo hai!",
+      "en": "Where are you going? The road's that way!",
+      "voice": "Voices/Story/c1_test/08"
+    },
+    {
+      "op": "say",
+      "name": "fail_wrong",
+      "who": "examiner",
+      "key": "Raasta hi chhod diya. Fail.",
+      "en": "You left the road altogether. Fail.",
+      "voice": "Voices/Story/c1_test/09"
+    },
+    {
+      "op": "say",
+      "name": "half",
+      "who": "examiner",
+      "key": "Hmm... chalte raho.",
+      "en": "Hmm... keep going.",
+      "voice": "Voices/Story/c1_test/10"
+    },
+    {
+      "op": "say",
+      "name": "late",
+      "who": "examiner",
+      "key": "Jaldi karo, time ho raha hai.",
+      "en": "Hurry up, time's running out.",
+      "voice": "Voices/Story/c1_test/11"
+    },
+    {
+      "op": "say",
+      "name": "fail_time",
+      "who": "examiner",
+      "key": "Time khatam. Fail.",
+      "en": "Time's up. Fail.",
+      "voice": "Voices/Story/c1_test/12"
+    },
+    {
+      "op": "say",
+      "name": "stop",
+      "who": "examiner",
+      "key": "Bas, yahan side mein roko.",
+      "en": "Right, stop here at the side.",
+      "voice": "Voices/Story/c1_test/13"
+    },
+    {
+      "op": "say",
+      "name": "pass_car",
+      "who": "examiner",
+      "key": "Hmm. Theek chalaate ho. Car pass.",
+      "en": "Hmm. You drive all right. Car - pass.",
+      "voice": "Voices/Story/c1_test/14"
+    },
+    {
+      "op": "say",
+      "name": "retry",
+      "who": "examiner",
+      "key": "Dobara test dena hai to teen sau rupaye fees lagegi.",
+      "en": "If you want to take the test again, it's a three hundred rupee fee.",
+      "voice": "Voices/Story/c1_test/15"
+    },
+    {
+      "op": "say",
+      "name": "ex_bike1",
+      "who": "examiner",
+      "key": "Ab scooty. Main peeche baithunga. Helmet pehno... aur aaram se.",
+      "en": "Now the scooty. I'll sit behind. Helmet on... and take it easy.",
+      "voice": "Voices/Story/c1_test/16"
+    },
+    {
+      "op": "say",
+      "name": "fail_fall",
+      "who": "examiner",
+      "key": "Gira diya! Fail. Aur meri kamar bhi gayi.",
+      "en": "You dropped it! Fail. And there goes my back.",
+      "voice": "Voices/Story/c1_test/17"
+    },
+    {
+      "op": "say",
+      "name": "pass_bike",
+      "who": "examiner",
+      "key": "Scooty bhi pass. Ye lo, tumhara DL.",
+      "en": "The scooty passes too. Here's your licence.",
+      "voice": "Voices/Story/c1_test/18"
+    },
+    {
+      "op": "say",
+      "name": "bunty_dl",
+      "who": "bunty",
+      "key": "Oye! DL mil gaya? Ab hua na kaam! Ab tu apna banda hai.",
+      "en": "Hey! Got the licence? Now that's how it's done! You're one of us now.",
+      "voice": "Voices/Story/c1_test/19"
+    },
+    {
+      "op": "say",
+      "name": "bunty_joke",
+      "who": "bunty",
+      "key": "Ab scooty le ja sakta hai... par kiraya dena padega, haan!",
+      "en": "Now you can take a scooty... but you'll pay the rent, okay!",
+      "voice": "Voices/Story/c1_test/20"
+    },
+    {
+      "op": "say",
+      "name": "nik_thanks",
+      "who": "player",
+      "key": "Shukriya, Bunty bhai.",
+      "en": "Thanks, Bunty bhai.",
+      "voice": "Voices/Story/c1_test/21"
+    }
+  ]
+}

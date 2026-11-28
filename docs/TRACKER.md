@@ -1309,3 +1309,31 @@ Done (compiles; not play-tested yet):
 Next: Chapter1.cs (missions + jobs + the driving tests), the scene line files c1_*.json + voices (build_story.py),
 signboards (3D letters baked in the editor), the stall / counter sets, then play tests of every mission and frame checks.
 
+## 29 Nov 2026 (~03:45) - Chapter 1 code written, voices made (pushed on the owner's word; NOT play-tested yet)
+
+- `Runtime/Story/Chapter1.cs`: s1_1..s1_5 in the chain (StoryMissions.Build), the tourist job and the rental job
+  (repeatable), `Chapter1.Scene` (a code scene put together from named lines: a two-shot + place card to open, each line
+  over the listener's shoulder, choices with branches, hooks), `CoStep` (a coroutine step that can fail the mission), the
+  driving test (`DriveTest`: route along the roads from (896, -1197) towards Khurpatal cut at 1500 m car / 1100 m scooty,
+  time = steady drive x 1.5, 3 touches = fail, 6 s off the road = fail, the examiner's barks, Rs 300 retest via
+  `Mission.canBegin`). 1.3 cannot begin below Rs 600 ("pehle paise lao").
+- `Runtime/Story/Chapter1World.cs`: who stands where once the prologue is done (Sharma ji / Bunty + stall + 3 scooties /
+  Babu ji + desk + token machine / the examiner while a test is next), "!" and "?" marks, the repeat jobs.
+  `StoryButton.cs` (the token machine's E). `CarController.HitPerson` event.
+- `Editor/Chapter1Signs.cs`: the five signboards as 3D letters -> Resources/StoryMeshes/c1_sign_*.asset - NOT BAKED YET.
+- Lines: Tools/story/scenes/c1_sharma / c1_tourists / c1_bunty / c1_rto / c1_test .json; voices built (86 files,
+  ElevenLabs, Resources/Voices/Story/c1_*), cast.json has the 11 new voices; loc rebuilt.
+
+Next (in this order):
+1. Unity: `call Chapter1Signs.Bake`; check the 5 sign meshes.
+2. Play test (PlayTest.Begin, a save with s0_2 done): Sharma ji / Bunty / Babu ji / examiner standing right, signs on
+   the facades at a good height (shots at each place), the "!" marks and the giver beams.
+3. s1_1 through: the Sharma scene's camera framings (walls behind?), the tourist's choice, follow + "zara dheere" bark,
+   AutoRide J with the tourist, the arrival + UPI toast; a wrong hotel = retry.
+4. s1_2: the customer walks up, the licence card (photo render!), each branch (valid, wrong scooty, refusing a valid
+   one, expired let through = Rs 500, expired refused), the ride-off, Bunty's end.
+5. s1_3: token machine E, the three calls, missed-number loop, the form loop, fees.
+6. s1_4 / s1_5: route length + time printed in the log, examiner seats (front passenger / pillion), touches, off-road,
+   pass scenes, Bunty at the end; dl_car / dl_bike flags unlock driving.
+7. Mouths for the 7 minor people (tourists, customers) if wanted; docs/STORY.md "Chapter 1"; README; push.
+

@@ -247,10 +247,14 @@ namespace Nainital
         }
 
         /// <summary>Face to face with `npc` (he stands `gap` in front of it), then the scene `id`; `done` after.</summary>
-        public static bool Play(StoryNpc npc, string id, Action done, float gap = 1.6f)
+        public static bool Play(StoryNpc npc, string id, Action done, float gap = 1.6f) => Play(npc, Cutscene.Load(id), done, gap);
+
+        /// <summary>Face to face with `npc` (null: where he is), then the scene `script`; `done` after.</summary>
+        public static bool Play(StoryNpc npc, Cutscene.StoryScript script, Action done, float gap = 1.6f)
         {
             var p = PlayerController.Instance;
-            if (!npc || !p || Cutscene.Playing) return false;
+            if (script == null || !p || Cutscene.Playing) return false;
+            if (!npc) return Cutscene.Play(script, done) != null;
             Vector3 front = npc.transform.forward; front.y = 0f; front.Normalize();
             Vector3 at = npc.transform.position + front * gap;
             // he stands where he is if he is already close and in front of it
@@ -259,7 +263,7 @@ namespace Nainital
             Vector3 toNpc = npc.transform.position - at; toNpc.y = 0f;
             SaveGame.Place(p, StoryWalker.Ground(at + Vector3.up * 1.2f), Quaternion.LookRotation(toNpc.normalized).eulerAngles.y);
             npc.transform.rotation = Quaternion.LookRotation(-toNpc.normalized);
-            return Cutscene.Play(id, done) != null;
+            return Cutscene.Play(script, done) != null;
         }
     }
 }

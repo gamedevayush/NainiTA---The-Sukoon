@@ -1,0 +1,207 @@
+{
+  "id": "c1_tourists",
+  "title": "1.1 Rooms for Tourists - the tourists (lines; the scenes are put together in Chapter1.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "gupta",
+      "nameKey": "Gupta ji",
+      "nameEn": "Mr Gupta",
+      "look": "m_old_sweater",
+      "elder": true,
+      "color": "#8fd3ff",
+      "prop": true
+    },
+    {
+      "name": "riya",
+      "nameKey": "Riya",
+      "nameEn": "Riya",
+      "look": "f_young_hoodie",
+      "female": true,
+      "color": "#ff9ec7",
+      "prop": true
+    },
+    {
+      "name": "aryan",
+      "nameKey": "Aryan",
+      "nameEn": "Aryan",
+      "look": "m_young_puffer",
+      "color": "#9be38f",
+      "prop": true
+    },
+    {
+      "name": "mehra",
+      "nameKey": "Mehra aunty",
+      "nameEn": "Mrs Mehra",
+      "look": "f_old_salwar",
+      "female": true,
+      "elder": true,
+      "color": "#ffc38a",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "gupta_ask",
+      "who": "gupta",
+      "key": "Bhaiya, ek minute! Hotel chahiye... family ke saath hoon, bachche bhi hain. Koi shaant si jagah batao, jahan raat ko shor na ho.",
+      "en": "Excuse me, brother! I need a hotel... I'm with family, kids too. Somewhere quiet, with no noise at night.",
+      "voice": "Voices/Story/c1_tourists/01"
+    },
+    {
+      "op": "say",
+      "name": "gupta_ok",
+      "who": "gupta",
+      "key": "Arey wah, bilkul aisi hi jagah chahiye thi! Shukriya bhaiya.",
+      "en": "Oh wow, this is exactly the kind of place we wanted! Thank you, brother.",
+      "voice": "Voices/Story/c1_tourists/02"
+    },
+    {
+      "op": "say",
+      "name": "gupta_wrong",
+      "who": "gupta",
+      "key": "Ye toh waisa nahi hai jo maine bola tha... chalo, hum khud dhoondh lenge.",
+      "en": "This isn't what I asked for... fine, we'll find one ourselves.",
+      "voice": "Voices/Story/c1_tourists/03"
+    },
+    {
+      "op": "say",
+      "name": "gupta_slow",
+      "who": "gupta",
+      "key": "Bhaiya, zara dheere! Saath mein saaman bhi hai.",
+      "en": "Brother, slow down a bit! I've got luggage too.",
+      "voice": "Voices/Story/c1_tourists/04"
+    },
+    {
+      "op": "say",
+      "name": "riya_ask",
+      "who": "riya",
+      "key": "Hi! Koi sasta sa hotel batao na? Budget kam hai, bas ek raat rukna hai.",
+      "en": "Hi! Can you suggest a cheap hotel? Low budget, just one night.",
+      "voice": "Voices/Story/c1_tourists/05"
+    },
+    {
+      "op": "say",
+      "name": "riya_ok",
+      "who": "riya",
+      "key": "Perfect! Sasta bhi, aur bus stand ke paas bhi. Thank you!",
+      "en": "Perfect! Cheap, and near the bus stand too. Thank you!",
+      "voice": "Voices/Story/c1_tourists/06"
+    },
+    {
+      "op": "say",
+      "name": "riya_wrong",
+      "who": "riya",
+      "key": "Ye toh waisa nahi hai jo maine bola tha... itna mehenga main nahi le sakti.",
+      "en": "This isn't what I asked for... I can't afford this.",
+      "voice": "Voices/Story/c1_tourists/07"
+    },
+    {
+      "op": "say",
+      "name": "riya_slow",
+      "who": "riya",
+      "key": "Arre, itna tez kyun? Ruko na!",
+      "en": "Hey, why so fast? Wait up!",
+      "voice": "Voices/Story/c1_tourists/08"
+    },
+    {
+      "op": "say",
+      "name": "aryan_ask",
+      "who": "aryan",
+      "key": "Bhai, mujhe aisa kamra chahiye jahan se jheel dikhe! Paison ki chinta mat kar.",
+      "en": "Bro, I want a room with a view of the lake! Don't worry about the money.",
+      "voice": "Voices/Story/c1_tourists/09"
+    },
+    {
+      "op": "say",
+      "name": "aryan_ok",
+      "who": "aryan",
+      "key": "Ye hui na baat! Kya view hai yaar. Thanks bhai!",
+      "en": "Now that's what I'm talking about! What a view. Thanks bro!",
+      "voice": "Voices/Story/c1_tourists/10"
+    },
+    {
+      "op": "say",
+      "name": "aryan_wrong",
+      "who": "aryan",
+      "key": "Ye toh waisa nahi hai jo maine bola tha... yahan se toh jheel dikhti hi nahi!",
+      "en": "This isn't what I asked for... you can't even see the lake from here!",
+      "voice": "Voices/Story/c1_tourists/11"
+    },
+    {
+      "op": "say",
+      "name": "aryan_slow",
+      "who": "aryan",
+      "key": "Bhai, ruk ja yaar, bag bahut bhaari hai!",
+      "en": "Bro, wait up, this bag's really heavy!",
+      "voice": "Voices/Story/c1_tourists/12"
+    },
+    {
+      "op": "say",
+      "name": "mehra_ask",
+      "who": "mehra",
+      "key": "Beta, hum family wale log hain. Saaf-suthri, shaant jagah chahiye, gharelu si.",
+      "en": "Son, we're a family. We need a clean, quiet, homely place.",
+      "voice": "Voices/Story/c1_tourists/13"
+    },
+    {
+      "op": "say",
+      "name": "mehra_ok",
+      "who": "mehra",
+      "key": "Haan, ye theek hai. Jeete raho beta!",
+      "en": "Yes, this is fine. Bless you, son!",
+      "voice": "Voices/Story/c1_tourists/14"
+    },
+    {
+      "op": "say",
+      "name": "mehra_wrong",
+      "who": "mehra",
+      "key": "Ye toh waisa nahi hai jo maine bola tha... hum kahin aur dekh lenge.",
+      "en": "This isn't what I asked for... we'll look somewhere else.",
+      "voice": "Voices/Story/c1_tourists/15"
+    },
+    {
+      "op": "say",
+      "name": "mehra_slow",
+      "who": "mehra",
+      "key": "Beta, dheere chalo... mere ghutne jawab de rahe hain.",
+      "en": "Son, walk slowly... my knees are giving up.",
+      "voice": "Voices/Story/c1_tourists/16"
+    },
+    {
+      "op": "say",
+      "name": "nik_follow",
+      "who": "player",
+      "key": "Chaliye, main le chalta hoon. Mere peeche aaiye.",
+      "en": "Come, I'll take you. Follow me.",
+      "voice": "Voices/Story/c1_tourists/17"
+    },
+    {
+      "op": "choice",
+      "name": "hotel",
+      "key": "Kaunsa hotel?",
+      "en": "Which hotel?",
+      "flag": "c1_hotel",
+      "opts": [
+        {
+          "key": "Pahadi Basera - sasta, bus stand ke paas (Rs 1200 raat)",
+          "en": "Pahadi Basera - cheap, by the bus stand (Rs 1200 a night)",
+          "v": "basera"
+        },
+        {
+          "key": "Jheel Darshan - jheel ka view (Rs 3500 raat)",
+          "en": "Jheel Darshan - a lake view (Rs 3500 a night)",
+          "v": "jheel"
+        },
+        {
+          "key": "Parivaar Inn - family ke liye, shaant gali (Rs 2200 raat)",
+          "en": "Parivaar Inn - for families, a quiet lane (Rs 2200 a night)",
+          "v": "parivaar"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "id": "c1_rto",
+  "title": "1.3 Paperwork - Babu ji at the ARTO (lines; the scenes are put together in Chapter1.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "babu",
+      "nameKey": "Babu ji",
+      "nameEn": "Babu ji",
+      "look": "m_rto",
+      "elder": true,
+      "color": "#c9a0ff",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "babu1",
+      "who": "babu",
+      "key": "Haan? Kya kaam hai?",
+      "en": "Yes? What do you want?",
+      "voice": "Voices/Story/c1_rto/01"
+    },
+    {
+      "op": "say",
+      "name": "nik_dl",
+      "who": "player",
+      "key": "Driving licence banwana hai. Bunty ne bheja hai.",
+      "en": "I need a driving licence. Bunty sent me.",
+      "voice": "Voices/Story/c1_rto/02"
+    },
+    {
+      "op": "say",
+      "name": "babu2",
+      "who": "babu",
+      "key": "Bunty... hmm. Pehle token lo, line mein aao. Sabka number aata hai.",
+      "en": "Bunty... hmm. Take a token first, get in line. Everyone's turn comes.",
+      "voice": "Voices/Story/c1_rto/03"
+    },
+    {
+      "op": "say",
+      "name": "call45",
+      "who": "babu",
+      "key": "Token number paintalis!",
+      "en": "Token number forty-five!",
+      "voice": "Voices/Story/c1_rto/04"
+    },
+    {
+      "op": "say",
+      "name": "call46",
+      "who": "babu",
+      "key": "Chhiyalis!",
+      "en": "Forty-six!",
+      "voice": "Voices/Story/c1_rto/05"
+    },
+    {
+      "op": "say",
+      "name": "call47",
+      "who": "babu",
+      "key": "Saintalis! Saintalis number kaun hai?",
+      "en": "Forty-seven! Who's forty-seven?",
+      "voice": "Voices/Story/c1_rto/06"
+    },
+    {
+      "op": "say",
+      "name": "missed",
+      "who": "babu",
+      "key": "Number nikal gaya. Naya token lo.",
+      "en": "Your number's gone. Take a new token.",
+      "voice": "Voices/Story/c1_rto/07"
+    },
+    {
+      "op": "say",
+      "name": "form",
+      "who": "babu",
+      "key": "Form bharo. Kaunsi gaadi ka licence chahiye?",
+      "en": "Fill in the form. A licence for which vehicle?",
+      "voice": "Voices/Story/c1_rto/08"
+    },
+    {
+      "op": "say",
+      "name": "form_wrong",
+      "who": "babu",
+      "key": "Soch lo... baad mein phir se line mein lagna padega. Dono le lo, ek hi baar mein.",
+      "en": "Think about it... you'll have to queue all over again later. Take both, in one go.",
+      "voice": "Voices/Story/c1_rto/09"
+    },
+    {
+      "op": "say",
+      "name": "fees",
+      "who": "babu",
+      "key": "Theek. Fees chhe sau rupaye.",
+      "en": "Fine. The fee is six hundred rupees.",
+      "voice": "Voices/Story/c1_rto/10"
+    },
+    {
+      "op": "say",
+      "name": "nomoney",
+      "who": "babu",
+      "key": "Pehle paise lao, phir aana.",
+      "en": "Bring the money first, then come.",
+      "voice": "Voices/Story/c1_rto/11"
+    },
+    {
+      "op": "say",
+      "name": "pay",
+      "who": "player",
+      "key": "Ye lijiye.",
+      "en": "Here you go.",
+      "voice": "Voices/Story/c1_rto/12"
+    },
+    {
+      "op": "say",
+      "name": "done",
+      "who": "babu",
+      "key": "Ho gaya. Learner licence ban gaya. Pehle car ka test, phir scooty ka. Tallital bus stand pe examiner milenge.",
+      "en": "Done. Your learner's licence is made. The car test first, then the scooty. You'll find the examiner at the Tallital bus stand.",
+      "voice": "Voices/Story/c1_rto/13"
+    },
+    {
+      "op": "choice",
+      "name": "formpick",
+      "key": "Kaunsi gaadi?",
+      "en": "Which vehicle?",
+      "flag": "c1_form",
+      "opts": [
+        {
+          "key": "Sirf scooty / bike",
+          "en": "Only a scooty / bike",
+          "v": "bike"
+        },
+        {
+          "key": "Sirf car",
+          "en": "Only a car",
+          "v": "car"
+        },
+        {
+          "key": "Car aur scooty, dono",
+          "en": "Both, car and scooty",
+          "v": "both"
+        }
+      ]
+    }
+  ]
+}

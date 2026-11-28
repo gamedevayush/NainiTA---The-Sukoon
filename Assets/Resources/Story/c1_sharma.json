@@ -1,0 +1,91 @@
+{
+  "id": "c1_sharma",
+  "title": "1.1 Rooms for Tourists - Sharma ji (lines; the scenes are put together in Chapter1.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "sharma",
+      "nameKey": "Sharma ji",
+      "nameEn": "Sharma ji",
+      "look": "m_hotel",
+      "color": "#f2b33d",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "meet1",
+      "who": "sharma",
+      "key": "Arey, tum wahi ho na? Zoo Road wale ghar mein naye aaye ho... Kaam dhoondh rahe ho?",
+      "en": "Hey, aren't you the one who just moved into the Zoo Road house? Looking for work?",
+      "voice": "Voices/Story/c1_sharma/01"
+    },
+    {
+      "op": "say",
+      "name": "meet2",
+      "who": "player",
+      "key": "Haan ji... koi bhi kaam mil jaaye, kar loonga.",
+      "en": "Yes... I'll do any work I can get.",
+      "voice": "Voices/Story/c1_sharma/02"
+    },
+    {
+      "op": "say",
+      "name": "job1",
+      "who": "sharma",
+      "key": "Kaam seedha hai. Bus stand pe roz tourist utarte hain, aur sabko hotel chahiye.",
+      "en": "The job's simple. Tourists get off at the bus stand every day, and they all need a hotel.",
+      "voice": "Voices/Story/c1_sharma/03"
+    },
+    {
+      "op": "say",
+      "name": "job2",
+      "who": "sharma",
+      "key": "Teen hotel hain jinse meri baat hai. Pahadi Basera - sasta, bus stand ke paas. Mera Jheel Darshan - jheel ka view, thoda mehenga. Aur Parivaar Inn - family ke liye, shaant gali mein.",
+      "en": "There are three hotels I deal with. Pahadi Basera - cheap, near the bus stand. My Jheel Darshan - lake view, a bit pricey. And Parivaar Inn - for families, in a quiet lane.",
+      "voice": "Voices/Story/c1_sharma/04"
+    },
+    {
+      "op": "say",
+      "name": "job3",
+      "who": "sharma",
+      "key": "Tourist se poochho use kya chahiye, aur sahi hotel tak chhod aao. Har tourist pe commission milega.",
+      "en": "Ask the tourist what they need and take them to the right hotel. You get a commission on every tourist.",
+      "voice": "Voices/Story/c1_sharma/05"
+    },
+    {
+      "op": "say",
+      "name": "ok",
+      "who": "player",
+      "key": "Samajh gaya. Main bus stand jaata hoon.",
+      "en": "Got it. I'll go to the bus stand.",
+      "voice": "Voices/Story/c1_sharma/06"
+    },
+    {
+      "op": "say",
+      "name": "warn",
+      "who": "sharma",
+      "key": "Aur haan... galat hotel le gaye, to tourist bhi naraz aur commission bhi gaya!",
+      "en": "And yes... take them to the wrong hotel, and the tourist's upset and the commission's gone!",
+      "voice": "Voices/Story/c1_sharma/07"
+    },
+    {
+      "op": "say",
+      "name": "again",
+      "who": "sharma",
+      "key": "Aur tourist chahiye? Bus stand pe dekho, koi na koi khada hoga.",
+      "en": "Want more tourists? Look at the bus stand, there'll be someone.",
+      "voice": "Voices/Story/c1_sharma/08"
+    },
+    {
+      "op": "say",
+      "name": "jheel_ok",
+      "who": "sharma",
+      "key": "Shabash! Ekdum sahi mehmaan laaye ho. Ye lo tumhara commission.",
+      "en": "Well done! Just the right guest. Here's your commission.",
+      "voice": "Voices/Story/c1_sharma/09"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "c1_sharma",
+  "title": "1.1 Rooms for Tourists - Sharma ji (lines; the scenes are put together in Chapter1.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil", "playerEn": "Nikhil",
+  "actors": [
+    { "name": "sharma", "nameKey": "Sharma ji", "nameEn": "Sharma ji", "nameHi": "शर्मा जी", "look": "m_hotel", "color": "#f2b33d", "prop": true }
+  ],
+  "steps": [
+    { "op": "say", "name": "meet1", "who": "sharma", "key": "Arey, tum wahi ho na? Zoo Road wale ghar mein naye aaye ho... Kaam dhoondh rahe ho?", "en": "Hey, aren't you the one who just moved into the Zoo Road house? Looking for work?", "hi": "अरे, तुम वही हो ना? ज़ू रोड वाले घर में नए आए हो... काम ढूँढ रहे हो?", "act": "[friendly, curious] अरे, तुम वही हो ना? ज़ू रोड वाले घर में नए आए हो... [warmly] काम ढूँढ रहे हो?" },
+    { "op": "say", "name": "meet2", "who": "player", "key": "Haan ji... koi bhi kaam mil jaaye, kar loonga.", "en": "Yes... I'll do any work I can get.", "hi": "हाँ जी... कोई भी काम मिल जाए, कर लूँगा।", "act": "[hopeful, a little shy] हाँ जी... कोई भी काम मिल जाए, कर लूँगा।" },
+    { "op": "say", "name": "job1", "who": "sharma", "key": "Kaam seedha hai. Bus stand pe roz tourist utarte hain, aur sabko hotel chahiye.", "en": "The job's simple. Tourists get off at the bus stand every day, and they all need a hotel.", "hi": "काम सीधा है। बस स्टैंड पे रोज़ टूरिस्ट उतरते हैं, और सबको होटल चाहिए।", "act": "[explaining, upbeat] काम सीधा है। बस स्टैंड पे रोज़ टूरिस्ट उतरते हैं, और सबको होटल चाहिए।" },
+    { "op": "say", "name": "job2", "who": "sharma", "key": "Teen hotel hain jinse meri baat hai. Pahadi Basera - sasta, bus stand ke paas. Mera Jheel Darshan - jheel ka view, thoda mehenga. Aur Parivaar Inn - family ke liye, shaant gali mein.", "en": "There are three hotels I deal with. Pahadi Basera - cheap, near the bus stand. My Jheel Darshan - lake view, a bit pricey. And Parivaar Inn - for families, in a quiet lane.", "hi": "तीन होटल हैं जिनसे मेरी बात है। पहाड़ी बसेरा - सस्ता, बस स्टैंड के पास। मेरा झील दर्शन - झील का व्यू, थोड़ा महँगा। और परिवार इन - फ़ैमिली के लिए, शांत गली में।", "act": "[counting on his fingers, proud of his own] तीन होटल हैं जिनसे मेरी बात है। पहाड़ी बसेरा - सस्ता, बस स्टैंड के पास। मेरा झील दर्शन - झील का व्यू, थोड़ा महँगा। और परिवार इन - फ़ैमिली के लिए, शांत गली में।" },
+    { "op": "say", "name": "job3", "who": "sharma", "key": "Tourist se poochho use kya chahiye, aur sahi hotel tak chhod aao. Har tourist pe commission milega.", "en": "Ask the tourist what they need and take them to the right hotel. You get a commission on every tourist.", "hi": "टूरिस्ट से पूछो उसे क्या चाहिए, और सही होटल तक छोड़ आओ। हर टूरिस्ट पे कमीशन मिलेगा।", "act": "[businesslike, friendly] टूरिस्ट से पूछो उसे क्या चाहिए, और सही होटल तक छोड़ आओ। हर टूरिस्ट पे कमीशन मिलेगा।" },
+    { "op": "say", "name": "ok", "who": "player", "key": "Samajh gaya. Main bus stand jaata hoon.", "en": "Got it. I'll go to the bus stand.", "hi": "समझ गया। मैं बस स्टैंड जाता हूँ।", "act": "[determined] समझ गया। मैं बस स्टैंड जाता हूँ।" },
+    { "op": "say", "name": "warn", "who": "sharma", "key": "Aur haan... galat hotel le gaye, to tourist bhi naraz aur commission bhi gaya!", "en": "And yes... take them to the wrong hotel, and the tourist's upset and the commission's gone!", "hi": "और हाँ... ग़लत होटल ले गए, तो टूरिस्ट भी नाराज़ और कमीशन भी गया!", "act": "[chuckling, wagging a finger] और हाँ... ग़लत होटल ले गए, तो टूरिस्ट भी नाराज़ और कमीशन भी गया!" },
+    { "op": "say", "name": "again", "who": "sharma", "key": "Aur tourist chahiye? Bus stand pe dekho, koi na koi khada hoga.", "en": "Want more tourists? Look at the bus stand, there'll be someone.", "hi": "और टूरिस्ट चाहिए? बस स्टैंड पे देखो, कोई न कोई खड़ा होगा।", "act": "[cheerful] और टूरिस्ट चाहिए? बस स्टैंड पे देखो, कोई न कोई खड़ा होगा।" },
+    { "op": "say", "name": "jheel_ok", "who": "sharma", "key": "Shabash! Ekdum sahi mehmaan laaye ho. Ye lo tumhara commission.", "en": "Well done! Just the right guest. Here's your commission.", "hi": "शाबाश! एकदम सही मेहमान लाए हो। ये लो तुम्हारा कमीशन।", "act": "[pleased, warmly] शाबाश! एकदम सही मेहमान लाए हो। ये लो तुम्हारा कमीशन।" }
+  ]
+}
