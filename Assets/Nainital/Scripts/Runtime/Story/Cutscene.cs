@@ -52,6 +52,9 @@ namespace Nainital
             public float[] pos;        // where it stands at the start ([x, z] / [x, y, z]); none: hidden till placed
             public float yaw;
             public bool hidden;
+            /// <summary>Not made by the scene: the person in the world registered in Cutscene.Props under this name (Chapter
+            /// 1: Sharma ji at his door, a tourist where he stands); only the name and its colour are taken from here.</summary>
+            public bool prop;
         }
 
         [Serializable]
@@ -118,6 +121,7 @@ namespace Nainital
         {
             if (s == null || Current) return null;
             var go = new GameObject("Cutscene " + s.id);
+            StoryCinema.Ensure();   // the film look while it plays
             var c = go.AddComponent<Cutscene>();
             c.script = s;
             c.onDone = done;
@@ -192,6 +196,7 @@ namespace Nainital
                 case "blur": if (skipping || s.t <= 0f) ui.BlurNow(F(s.v, 1f)); else ui.Blur(F(s.v, 1f)); break;
                 case "wait": return Wait(s.t);
                 case "objective": ui.Objective(Text(s), s.t > 0f ? s.t : 6f); break;
+                case "placecard": ui.Place(Text(s), s.t > 0f ? s.t : 3f); break;   // a place's name low on the screen
                 case "toast": GameEvents.ShowToast(Text(s), s.t > 0f ? s.t : 2.5f); break;
                 case "cam": return Shot(s);
                 case "orbit": return Orbit(s);
@@ -294,6 +299,7 @@ namespace Nainital
         void MakeActor(ActorDef d)
         {
             if (d == null || string.IsNullOrEmpty(d.name)) return;
+            if (d.prop) { propDefs[d.name] = d; return; }
             var go = MakePerson("Actor " + d.name, d.look, d.female, d.elder, d.child, out var rig);
             var a = new Actor { def = d, go = go, rig = rig };
             actors[d.name] = a;
@@ -315,13 +321,34 @@ namespace Nainital
             if (actors.TryGetValue(who, out var a)) return a;
             if (Props.TryGetValue(who, out var t) && t)
             {
-                if (!propActors.TryGetValue(who, out var pa) || pa.go != t.gameObject) propActors[who] = pa = new Actor { go = t.gameObject };
+                if (!propActors.TryGetValue(who, out var pa) || pa.go != t.gameObject)
+                    propActors[who] = pa = new Actor { go = t.gameObject, def = propDefs.TryGetValue(who, out var pd) ? pd : null, rig = t.GetComponentInChildren<HumanoidRig>() };
                 return pa;
             }
             return null;
         }
 
         readonly Dictionary<string, Actor> propActors = new Dictionary<string, Actor>();
+        readonly Dictionary<string, ActorDef> propDefs = new Dictionary<string, ActorDef>();
+        Actor lastSpeaker;
+
+        /// <summary>Everyone in the scene looks at who speaks; the one speaking looks at who spoke before (else at him).</summary>
+        void LookAtSpeaker(Actor speaker)
+        {
+            if (speaker == null || !speaker.go) return;
+            var everyone = new List<Actor>(actors.Values);
+            everyone.AddRange(propActors.Values);
+            var pl = Get("player");
+            if (pl != null) everyone.Add(pl);
+            Transform listener = lastSpeaker != null && lastSpeaker != speaker && lastSpeaker.go ? lastSpeaker.go.transform : pl != null && pl != speaker && pl.go ? pl.go.transform : null;
+            foreach (var a in everyone)
+            {
+                if (a == null || !a.go || !a.go.activeInHierarchy) continue;
+                if (a == speaker) StoryLook.For(a.go, listener, 0.9f);
+                else StoryLook.For(a.go, speaker.go.transform, 0.85f);
+            }
+            lastSpeaker = speaker;
+        }
 
         // ------------------------------------------------------------------ seats, the viewer's look, sounds, the player
         void Sit(Step s)
@@ -713,7 +740,9 @@ namespace Nainital
                 if (clip) { voiceSrc.clip = clip; voiceSrc.volume = GameSettings.Master; voiceSrc.Play(); if (auto <= 0f) auto = clip.length + 0.35f; }
             }
             var a = Get(s.who);
-            if (a != null && a.rig) a.rig.PlayGesture(string.IsNullOrEmpty(s.anim) ? "Talk" : s.anim, 0f);
+            if (a != null && a.rig && !string.IsNullOrEmpty(s.anim)) a.rig.PlayGesture(s.anim, 0f);
+            LookAtSpeaker(a);
+            if (a != null && a.go && voiceSrc.isPlaying) MouthTalk.Speak(a.go, voiceSrc, voiceSrc.clip);   // lips follow the voice
             yield return ui.Say(name, Text(s), col, auto, () => { CheckSkip(); return skipping; });
             if (voiceSrc.isPlaying && auto <= 0f) voiceSrc.Stop();
             // the subtitle stays up between lines; it goes when the next step is not a line
@@ -760,7 +789,9 @@ namespace Nainital
             seated.Clear();
             foreach (var a in actors.Values) if (a.go) Destroy(a.go);
             actors.Clear();
+            foreach (var a in propActors.Values) { var lk = a.go ? a.go.GetComponent<StoryLook>() : null; if (lk) lk.target = null; }
             propActors.Clear();
+            if (PlayerController.Instance) { var lk = PlayerController.Instance.GetComponent<StoryLook>(); if (lk) Destroy(lk); }
             if (playerHidden && PlayerController.Instance) SetPlayerShown(PlayerController.Instance, true);
             if (cam && shakeOff != Vector3.zero) cam.transform.position -= shakeOff;   // no shake left in
             shakeOff = Vector3.zero; shakeLeft = 0f;

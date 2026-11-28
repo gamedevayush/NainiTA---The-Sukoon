@@ -87,6 +87,7 @@ namespace Nainital.EditorTools
                     id = c.id, displayName = c.name, prefab = prefab, bodyType = c.type, height = c.height, weight = c.weight,
                 });
             }
+            entries.AddRange(StoryEntries());
             var lib = AssetDatabase.LoadAssetAtPath<CharacterLibrary>(LibraryPath);
             if (!lib)
             {
@@ -97,6 +98,57 @@ namespace Nainital.EditorTools
             EditorUtility.SetDirty(lib);
             AssetDatabase.SaveAssets();
             Debug.Log($"[Nainital] character library: {entries.Count}/{Cast.Length + GoanCast.Length + PoliceCast.Length} rigged characters -> {LibraryPath}");
+        }
+
+        // The story's own people (Tripo, rigged 24 Nov 2026 by Tools/rig_tripo_character.py; never in crowds). 28 Nov 2026
+        // (owner: "best perfect"): Chapter 0 used crowd looks for them (Papa in the town flannel, Mummy a G.O.A.N. villager,
+        // the doctor a festive Sardar ji, the nurse in a denim jacket). f_nurse = f_young_denim's body with her denim
+        // recoloured to white (Tools/characters/make_nurse_texture.py).
+        // id, FBX id, texture id, body type, name, height (m)
+        static readonly (string id, string fbx, string tex, HumanoidRig.BodyType type, string name, float height)[] StoryCast =
+        {
+            ("f_mummy",    "f_mummy",       "f_mummy",    HumanoidRig.BodyType.Woman,  "Mummy",    1.58f),
+            ("m_papa",     "m_papa",        "m_papa",     HumanoidRig.BodyType.Man,    "Papa",     1.72f),
+            ("m_uncle",    "m_uncle",       "m_uncle",    HumanoidRig.BodyType.OldMan, "Uncle",    1.68f),
+            ("m_doctor",   "m_doctor",      "m_doctor",   HumanoidRig.BodyType.Man,    "Doctor",   1.75f),
+            ("m_landlord", "m_landlord",    "m_landlord", HumanoidRig.BodyType.OldMan, "Landlord", 1.66f),
+            ("f_nurse",    "f_young_denim", "f_nurse",    HumanoidRig.BodyType.Woman,  "Nurse",    1.62f),
+            // Chapter 1 (29 Nov 2026): the hotel's Sharma ji, Bunty of the scooty rental, the RTO's Babu ji, the examiner
+            ("m_hotel",    "m_hotel",       "m_hotel",    HumanoidRig.BodyType.Man,    "Sharma ji", 1.70f),
+            ("m_rental",   "m_rental",      "m_rental",   HumanoidRig.BodyType.Man,    "Bunty",    1.74f),
+            ("m_rto",      "m_rto",         "m_rto",      HumanoidRig.BodyType.Man,    "Babu ji",  1.68f),
+            ("m_examiner", "m_man_flannel", "m_man_flannel", HumanoidRig.BodyType.Man, "Examiner", 1.76f),
+        };
+
+        static List<CharacterLibrary.Entry> StoryEntries()
+        {
+            var list = new List<CharacterLibrary.Entry>();
+            foreach (var c in StoryCast)
+            {
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{Dir}/Models/{c.fbx}.fbx");
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dir}/Textures/{c.tex}.jpg");
+                if (!model || !texture) { Debug.LogWarning($"[Nainital] character {c.id}: missing model or texture, skipped"); continue; }
+                var prefab = MakePrefab(c.id, model, new[] { MakeMaterial(c.id, texture) });
+                if (!prefab) continue;
+                list.Add(new CharacterLibrary.Entry { id = c.id, displayName = c.name, prefab = prefab, bodyType = c.type, height = c.height, weight = 0f });
+            }
+            return list;
+        }
+
+        /// <summary>Only the story people, added to (or replaced in) the library; the crowd prefabs are left as they are.
+        /// Bridge: call CharacterLibraryBuilder.AddStoryCast.</summary>
+        public static void AddStoryCast()
+        {
+            AssetDatabase.Refresh();
+            var lib = AssetDatabase.LoadAssetAtPath<CharacterLibrary>(LibraryPath);
+            if (!lib) { Debug.LogWarning("[Nainital] character library missing: run 4. Import rigged characters"); return; }
+            var add = StoryEntries();
+            var entries = new List<CharacterLibrary.Entry>(lib.entries);
+            foreach (var e in add) { entries.RemoveAll(x => x.id == e.id); entries.Add(e); }
+            lib.entries = entries.ToArray();
+            EditorUtility.SetDirty(lib);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Nainital] character library: {add.Count} story people added ({entries.Count} in all)");
         }
 
         // id, name, height (m): police_1 (constable), police_2 (the bearded havaldar)
@@ -276,6 +328,10 @@ namespace Nainital.EditorTools
     /// <summary>Import settings for the rigged characters (applied before Unity imports them).</summary>
     class CharacterAssetImport : AssetPostprocessor
     {
+        // FBX files with the Blender mouth (Jaw_Open, Mouth_O, Mouth_Wide, Mouth_Press); the nurse is f_young_denim
+        static readonly string[] MouthModels = { "m_player", "m_papa", "f_mummy", "m_uncle", "m_doctor", "m_landlord", "f_young_denim",
+                                                  "m_hotel", "m_rental", "m_rto", "m_man_flannel" };   // (+ Chapter 1, 29 Nov 2026)
+
         void OnPreprocessModel()
         {
             if (!assetPath.StartsWith(CharacterLibraryBuilder.Dir + "/Models/")) return;
@@ -285,7 +341,8 @@ namespace Nainital.EditorTools
             mi.importCameras = false;
             mi.importLights = false;
             mi.importVisibility = false;
-            mi.importBlendShapes = false;
+            // the story people carry a mouth and its shapes from Blender (Tools/characters/add_mouth_shapes.py, MouthCheck)
+            mi.importBlendShapes = System.Array.IndexOf(MouthModels, Path.GetFileNameWithoutExtension(assetPath)) >= 0;
             // Humanoid avatar (T-pose bind, Unity bone names) so the G.O.A.N. Mixamo walk/run/idle clips retarget onto it
             mi.animationType = ModelImporterAnimationType.Human;
             mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;

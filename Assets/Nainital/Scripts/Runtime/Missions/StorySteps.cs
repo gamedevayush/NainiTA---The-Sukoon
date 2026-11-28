@@ -66,9 +66,11 @@ namespace Nainital
         readonly Func<bool> done;
         readonly Func<Vector3?> target;
         readonly Func<string> progress;
+        readonly Func<float> progress01;
         readonly Action begin, end;
-        public WhenStep(string text, Func<bool> done, Func<Vector3?> target = null, Func<string> progress = null, Action begin = null, Action end = null)
-        { this.text = text; this.done = done; this.target = target; this.progress = progress; this.begin = begin; this.end = end; }
+        public WhenStep(string text, Func<bool> done, Func<Vector3?> target = null, Func<string> progress = null, Action begin = null, Action end = null, Func<float> progress01 = null)
+        { this.text = text; this.done = done; this.target = target; this.progress = progress; this.begin = begin; this.end = end; this.progress01 = progress01; }
+        public override float Progress01 => progress01 != null ? progress01() : base.Progress01;
         public override Vector3? Target => target?.Invoke();
         public override string Progress => progress?.Invoke() ?? "";
         public override void Begin() => begin?.Invoke();

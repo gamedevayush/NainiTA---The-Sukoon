@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Playables;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace Nainital.EditorTools
@@ -20,6 +21,22 @@ namespace Nainital.EditorTools
     {
         const string StoryScene = "Assets/Nainital/Scenes/Story_C0.unity";
 
+        /// <summary>The person's posed body as a box (baked from the skinned mesh): lying people are long and low.</summary>
+        static string BodyBox(StoryActor act)
+        {
+            foreach (var smr in act.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!smr.enabled || smr.name.EndsWith("_Low")) continue;
+                var m = new Mesh(); smr.BakeMesh(m, true);
+                var vs = m.vertices; Object.DestroyImmediate(m);
+                if (vs.Length == 0) continue;
+                Vector3 lo = Vector3.positiveInfinity, hi = Vector3.negativeInfinity;
+                for (int i = 0; i < vs.Length; i += 5) { var w = smr.transform.TransformPoint(vs[i]); lo = Vector3.Min(lo, w); hi = Vector3.Max(hi, w); }
+                return $" body box {lo:F2}..{hi:F2} (size {hi - lo:F2})";
+            }
+            return "";
+        }
+
         public static void Render()
         {
             string arg;
@@ -28,6 +45,10 @@ namespace Nainital.EditorTools
             string peek = null;
             int at = arg.IndexOf('@');
             if (at >= 0) { peek = arg.Substring(at + 1); arg = arg.Substring(0, at).Trim(); }
+            // "plain" anywhere: no film look (the camera's raw render, as before 29 Nov)
+            bool plain = arg.Contains(" plain"); arg = arg.Replace(" plain", "");
+            // "post": post-processing on but without the film look (to compare)
+            bool postOnly = arg.Contains(" post"); arg = arg.Replace(" post", "");
             var a = arg.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
             if (a.Length < 2) { Debug.LogWarning("[Nainital] timeline shots: arg 'id t1 t2 ...' or 'id every N'"); return; }
             string id = a[0];
@@ -66,6 +87,11 @@ namespace Nainital.EditorTools
             var before = cam.targetTexture;
             // as the Timeline window previews: in animation mode (the characters' humanoid clips apply, and everything the
             // evaluation moves is put back when it stops)
+            // as the game shows it (29 Nov 2026): the game camera draws post-processing (the world's grade + StoryCinema's
+            // film look and focus) and the 2.39:1 bars; the Story Camera alone has post-processing off
+            var ucd = cam.GetUniversalAdditionalCameraData();
+            bool ppBefore = ucd.renderPostProcessing;
+            if (!plain) ucd.renderPostProcessing = true;
             AnimationMode.StartAnimationMode();
             try
             {
@@ -78,24 +104,47 @@ namespace Nainital.EditorTools
                     AnimationMode.BeginSampling();
                     pd.Evaluate();
                     AnimationMode.EndSampling();
+                    SeatedLegs.ApplyAll(sd.set);   // (in the game it runs after the animation, each frame)
+                    StoryLook.ApplyAll(sd.set, cam);
                     if (peekAt) cam.transform.SetPositionAndRotation(peekAt.TransformPoint(peekPos), Quaternion.LookRotation(peekAt.TransformPoint(peekLook) - peekAt.TransformPoint(peekPos), peekAt.up));
+                    if (!plain && !postOnly) StoryCinema.Prepare(cam);
                     cam.Render();
                     cam.Render();
                     RenderTexture.active = rt;
                     var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
                     tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+                    if (!plain)
+                    {
+                        int bar = Mathf.RoundToInt(StoryCinema.BarFraction((float)rt.width / rt.height) * rt.height);
+                        var black = new Color[rt.width * bar];
+                        if (bar > 0) { tex.SetPixels(0, 0, rt.width, bar, black); tex.SetPixels(0, rt.height - bar, rt.width, bar, black); }
+                    }
                     tex.Apply();
                     RenderTexture.active = null;
                     string name = $"tlx_{id}_{n:00}";
                     File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
                     Object.DestroyImmediate(tex);
-                    Debug.Log($"[Nainital] timeline shot {name} at {t:F1} s (of {pd.duration:F1})");
+                    Debug.Log($"[Nainital] timeline shot {name} at {t:F1} s (of {pd.duration:F1}) cam {cam.transform.position:F2} {cam.transform.eulerAngles:F0} fov {cam.fieldOfView:F0}");
+                    // where the people are (their hips and heads, world), to check poses by numbers too
+                    foreach (var act in sd.set.GetComponentsInChildren<StoryActor>())
+                    {
+                        Animator an = null;
+                        foreach (var a2 in act.GetComponentsInChildren<Animator>()) if (a2.isHuman) { an = a2; break; }
+                        var hips = an && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Hips) : null;
+                        var head = an && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Head) : null;
+                        float gy = StoryWalker.Ground(act.transform.position + Vector3.up * 30f).y;
+                        Debug.Log($"[Nainital]   {act.actorName}: root {act.transform.position:F2} rot {act.transform.eulerAngles:F0}" +
+                                  (hips ? $" hips {hips.position:F2}" : "") + (head ? $" head {head.position:F2} (ground {gy:F2})" : "") +
+                                  BodyBox(act) + (act.GetComponent<SeatedLegs>() ? " legs: " + act.GetComponent<SeatedLegs>().last : ""));
+                    }
                     n++;
                 }
             }
             finally
             {
                 AnimationMode.StopAnimationMode();
+                ucd.renderPostProcessing = ppBefore;
+                StoryCinema.Release();
                 cam.targetTexture = before;
                 rt.Release();
                 Object.DestroyImmediate(rt);

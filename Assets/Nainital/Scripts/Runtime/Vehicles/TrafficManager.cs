@@ -50,6 +50,7 @@ namespace Nainital
                     thinned = far;
                 }
                 if (far && BusPassenger.Carries(car.gameObject)) far = false;   // the player rides in it
+                if (far && AutoRide.Carries(car.gameObject)) far = false;       // (a hired auto too)
                 if (far)
                 {
                     Destroy(car.gameObject);

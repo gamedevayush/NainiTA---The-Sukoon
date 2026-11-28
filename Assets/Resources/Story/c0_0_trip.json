@@ -9,7 +9,7 @@
       "name": "papa",
       "nameKey": "Papa",
       "nameEn": "Dad",
-      "look": "m_man_flannel",
+      "look": "m_papa",
       "color": "#8fc7ff",
       "hidden": true
     },
@@ -17,7 +17,7 @@
       "name": "mummy",
       "nameKey": "Mummy",
       "nameEn": "Mum",
-      "look": "goan_didi",
+      "look": "f_mummy",
       "female": true,
       "color": "#ffb3c7",
       "hidden": true

@@ -131,6 +131,9 @@ namespace Nainital.EditorTools
                 for (int k = 0; k < 7; k++) AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("", typeof(Transform), props[k]), cs[k]);
                 if (fov) AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("", typeof(Camera), "field of view"), cs[7]);
                 clip.EnsureQuaternionContinuity();
+                // EnsureQuaternionContinuity rebuilds the rotation curves with smooth tangents: a cut's 4 ms flip then
+                // swung the camera through the whole shot before it (28 Nov 2026). Straight lines again, cuts held.
+                StoryAnimFix.Straighten(clip);
                 return clip;
             }
         }
@@ -232,6 +235,53 @@ namespace Nainital.EditorTools
                 return a;
             }
 
+            /// <summary>The actor posed by a clip at `time` (sampled as the Timeline window shows it), measured in `frame`:
+            /// its hips, its eyes (about) and the top of its head (the skinned mesh's highest point).</summary>
+            public bool Measure(StoryActor a, string clip, float time, Transform frame, out Vector3 hips, out Vector3 eyes, out float top)
+            {
+                hips = eyes = Vector3.zero; top = 0f;
+                var model = a.transform.Find("Model");
+                var an = model ? model.GetComponentInChildren<Animator>() : null;
+                var ac = Clip(clip);
+                if (!an || !an.isHuman || !ac) return false;
+                AnimationMode.StartAnimationMode();
+                try
+                {
+                    AnimationMode.BeginSampling();
+                    AnimationMode.SampleAnimationClip(an.gameObject, ac, Mathf.Min(time, ac.length));
+                    AnimationMode.EndSampling();
+                    var hb = an.GetBoneTransform(HumanBodyBones.Hips);
+                    var head = an.GetBoneTransform(HumanBodyBones.Head);
+                    hips = frame.InverseTransformPoint(hb.position);
+                    eyes = frame.InverseTransformPoint(head.position + head.up * 0.09f);
+                    float t = float.MinValue;
+                    foreach (var smr in a.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    {
+                        var m = new Mesh();
+                        smr.BakeMesh(m, true);
+                        var mat = smr.transform.localToWorldMatrix;
+                        foreach (var v in m.vertices) t = Mathf.Max(t, frame.InverseTransformPoint(mat.MultiplyPoint3x4(v)).y);
+                        Object.DestroyImmediate(m);
+                    }
+                    top = t;
+                }
+                finally { AnimationMode.StopAnimationMode(); }
+                return true;
+            }
+
+            /// <summary>Sits an actor (a child of `frame`, a vehicle) at the right height for its own body (28 Nov 2026: the
+            /// Tripo people sit differently - Nikhil's head went through the roof, Papa's face hid behind the roof line,
+            /// Mummy sank): the hips on the cushion, the head under the roof lining. Returns the eyes in `frame`.</summary>
+            public Vector3 FitSeated(StoryActor a, string clip, Transform frame, float hipsY, float maxTop)
+            {
+                if (!Measure(a, clip, 0.3f, frame, out var hips, out var eyes, out var top)) return a.transform.localPosition + Vector3.up * 1.2f;
+                float dy = hipsY - hips.y;
+                if (top + dy > maxTop) dy = maxTop - top;
+                a.transform.localPosition += Vector3.up * dy;
+                Debug.Log($"[Nainital] story bake {id}: {a.actorName} seated {dy:+0.00;-0.00} m (hips {hips.y + dy:F2}, top {top + dy:F2}, eyes {eyes.y + dy:F2})");
+                return eyes + Vector3.up * dy;
+            }
+
             /// <summary>A track that keys this object's position / rotation (an Animator is added for it).</summary>
             public Rec Moves(GameObject go)
             {
@@ -252,19 +302,33 @@ namespace Nainital.EditorTools
 
             AudioTrack sfx;
             GameObject sfxRoot;
-            public void Sound(string res, float at, Vector3? where = null, float vol = 1f)
+            /// <summary>A sound on its own Audio track: at `where` in 3D (else 2D, heard as-is), for `dur` seconds (0: the
+            /// clip's length) looping if `loop`, fading in / out, and riding on `follow` (a siren on its vehicle).</summary>
+            public void Sound(string res, float at, Vector3? where = null, float vol = 1f, float dur = 0f, bool loop = false,
+                              Transform follow = null, float fadeIn = 0f, float fadeOut = 0f, float minDist = 6f)
             {
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Resources/{res}.ogg") ?? AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Resources/{res}.mp3");
                 if (!clip) { Debug.LogWarning("[Nainital] story bake: no sound " + res); return; }
                 var go = Child("Sound " + Path.GetFileName(res) + " " + at.ToString("F1"), sfxRoot ? sfxRoot.transform : (sfxRoot = Child("Sounds")).transform);
-                if (where.HasValue) go.transform.position = where.Value;
+                bool in3d = where.HasValue || follow;
+                if (follow) { go.transform.SetParent(follow, false); go.transform.localPosition = Vector3.up; }
+                else if (where.HasValue) go.transform.position = where.Value;
                 var src = go.AddComponent<AudioSource>();
-                src.playOnAwake = false; src.volume = vol; src.spatialBlend = where.HasValue ? 1f : 0f; src.minDistance = 6f; src.maxDistance = 300f;
+                src.playOnAwake = false; src.volume = vol; src.spatialBlend = in3d ? 1f : 0f; src.minDistance = minDist; src.maxDistance = 300f;
+                src.dopplerLevel = 0f;
                 var tr = tl.CreateTrack<AudioTrack>(null, "Sound " + Path.GetFileName(res));
                 var c = tr.CreateClip(clip);
                 c.start = at;
+                if (dur > 0f) c.duration = dur;
+                if (loop && c.asset is AudioPlayableAsset ap) ap.loop = true;
+                c.easeInDuration = Mathf.Min(fadeIn, (float)c.duration * 0.5f);
+                c.easeOutDuration = Mathf.Min(fadeOut, (float)c.duration * 0.5f);
                 pd.SetGenericBinding(tr, src);
             }
+
+            /// <summary>A bed of sound under a scene (2D, looped, faded in and out).</summary>
+            public void Bed(string res, float from, float to, float vol, float fadeIn = 1.5f, float fadeOut = 1.5f)
+                => Sound(res, from, null, vol, Mathf.Max(0.1f, to - from), true, null, fadeIn, fadeOut);
 
             readonly Dictionary<StoryActor, (AnimationTrack tr, TimelineClip last)> bodies = new Dictionary<StoryActor, (AnimationTrack, TimelineClip)>();
 
@@ -278,8 +342,11 @@ namespace Nainital.EditorTools
 
             /// <summary>The actor's body plays a clip from `from` to `to` (loop: repeats; else holds its last frame),
             /// blending 0.3 s out of the one before. Call in time order per actor.</summary>
-            public void Anim(StoryActor a, float from, float to, string clip, bool loop = true, bool fromLastFrame = false)
+            public void Anim(StoryActor a, float from, float to, string clip, bool loop = true, bool fromLastFrame = false, bool holdFirst = false)
             {
+                // the talking clip waved the arms about (owner, 29 Nov 2026: "talk animation khraab hai..simple idle
+                // dikhaado"): a talker stands in a plain idle; the voice and the moving mouth do the talking
+                if (clip == "talking") clip = a.female ? "f_idle" : "m_idle";
                 var model = a.transform.Find("Model");
                 var ac = Clip(clip);
                 if (!model || !ac) return;
@@ -302,6 +369,9 @@ namespace Nainital.EditorTools
                 tc.duration = Mathf.Max(0.1f, to - start);
                 tc.displayName = clip;
                 if (fromLastFrame) { tc.clipIn = Mathf.Max(0f, ac.length - 0.05f); tc.displayName = clip + " (held)"; }
+                // a clip's first pose held (28 Nov 2026: getting_up's first frame is the one flat lying pose; the last frames
+                // of death_back and knocked_down have a leg up in the air)
+                if (holdFirst) { tc.clipIn = 0; tc.timeScale = 0.001; tc.displayName = clip + " (first frame, held)"; }
                 if (tc.asset is AnimationPlayableAsset apa)
                 {
                     apa.loop = loop ? AnimationPlayableAsset.LoopMode.On : AnimationPlayableAsset.LoopMode.Off;
@@ -359,6 +429,14 @@ namespace Nainital.EditorTools
                 c.start = at; c.duration = dur;
                 c.displayName = (string.IsNullOrEmpty(l.nameEn) ? "" : l.nameEn + ": ") + l.en;
                 return at + dur;
+            }
+
+            /// <summary>A place's name low on the screen (a film's location card).</summary>
+            public void Place(float at, float dur, string key, string en)
+            {
+                var c = lines.CreateClip<StoryLineClip>();
+                var l = (StoryLineClip)c.asset; l.kind = StoryLineKind.Place; l.key = key; l.en = en;
+                c.start = at; c.duration = dur; c.displayName = "Place: " + en;
             }
 
             public void Objective(float at, float dur, string key, string en)
@@ -484,6 +562,14 @@ namespace Nainital.EditorTools
             return new[] { driver, front, back };
         }
 
+        /// <summary>The roof's height of a vehicle's model (VehicleLibrary size, as StorySets.CarInside reads it).</summary>
+        static float CarRoof(StoryVehicle v)
+        {
+            var lib = VehicleLibrary.Instance;
+            int idx = v && !string.IsNullOrEmpty(v.model) ? PoliceManager.ModelIndex(v.model) : -1;
+            return lib && idx >= 0 && lib.entries[idx].size.sqrMagnitude > 0.1f ? lib.entries[idx].size.y : 1.48f;
+        }
+
         /// <summary>An actor put in a seat of a vehicle (its place in the vehicle's own frame).</summary>
         static void PutInSeat(StoryActor a, StoryVehicle v, int seat)
         {
@@ -500,6 +586,7 @@ namespace Nainital.EditorTools
         static void Trip(Cut c)
         {
             c.sd.hour = 15.5f; c.sd.endBlack = true; c.sd.weather = WeatherSystem.Kind.Cloudy;
+            c.sd.vignette = 0f;   // set below: only from the crash on (29 Nov 2026)
             var car = c.Vehicle("Family car", "", CarType.Sedan, Px.CarRed, needSeats: true);
             familyModel = car.model;
             { var ins = c.Child("Inside", car.transform).AddComponent<StorySet>(); ins.kind = StorySet.Kind.CarInside; ins.Rebuild(); }
@@ -508,11 +595,18 @@ namespace Nainital.EditorTools
             var amb = c.Vehicle("108 Ambulance", kit ? kit.ambulanceModel : "car_van", CarType.Suv, Px.CarWhite, StoryVehicle.Emergency.Ambulance);
             var pol = c.Vehicle("Police Bolero", kit ? kit.policeCarModel : "car_suv_boxy", CarType.Suv, Px.CarWhite, StoryVehicle.Emergency.Police);
             int[] seats = Seats(car.Parts);
-            var papa = c.Actor("papa", "m_man_flannel", parent: car.transform, seat: seats[0]);
-            var mummy = c.Actor("mummy", "goan_didi", female: true, parent: car.transform, seat: seats[1]);
+            // the story's own people (28 Nov 2026; they were the town's flannel man and a G.O.A.N. villager)
+            var papa = c.Actor("papa", "m_papa", parent: car.transform, seat: seats[0]);
+            var mummy = c.Actor("mummy", "f_mummy", female: true, parent: car.transform, seat: seats[1]);
             var nikhil = c.Actor("nikhil", "m_player", parent: car.transform);
             PutInSeat(papa, car, seats[0]); PutInSeat(mummy, car, seats[1]); PutInSeat(nikhil, car, seats[2]);
-            mummy.transform.localPosition += new Vector3(0f, 0.18f, 0f);
+            // their feet kept above the cabin floor while they sit (the clips reach the road; 29 Nov 2026)
+            foreach (var who in new[] { papa, mummy, nikhil }) who.gameObject.AddComponent<SeatedLegs>().vehicle = car;
+            // each at the height its own body needs: hips on the cushion, the head under the lining (CarInside: roof - 0.09)
+            float headroom = CarRoof(car) - 0.14f;
+            Vector3 ePapa = c.FitSeated(papa, "driving", car.transform, 0.5f, headroom);
+            Vector3 eMum = c.FitSeated(mummy, "sitting_idle", car.transform, 0.5f, headroom);
+            Vector3 eNik = c.FitSeated(nikhil, "sitting_idle", car.transform, 0.5f, headroom);
             var fire = c.Child("Engine fire", car.transform);
             fire.transform.localPosition = new Vector3(0f, 0.85f, 1.7f);
             fire.AddComponent<StoryFire>();
@@ -565,6 +659,7 @@ namespace Nainital.EditorTools
             carRec.Key(tI, car.transform); othRec.Key(tI, other.transform);
             c.Say(tA + 1.5f, 1.3f, 1.3f);                                      // Papa: Arre! galat side se
             Vector3 hit = (car.transform.position + other.transform.position) * 0.5f + Vector3.up * 0.7f;
+            c.sd.vignette = 0.22f; c.sd.vignetteFrom = tI;   // no vignette till the car turns over (owner, 29 Nov 2026)
             c.Sound("Audio/crash_1", tI, hit); c.Sound("Audio/veh/hit_heavy_1", tI, hit); c.Sound("Audio/veh/glass_1", tI, hit);
 
             // --- the hit spins it and it rolls over onto its roof ON THE ROAD, a few metres on, across its own lane (owner,
@@ -604,20 +699,23 @@ namespace Nainital.EditorTools
                 {
                     case 0: { carRec.Eval(0f, out var cp, out var cr); var m = Matrix4x4.TRS(cp, cr, Vector3.one); c.CamAt(s.from, m.MultiplyPoint3x4(new Vector3(-30, 24, 62)), m.MultiplyPoint3x4(new Vector3(0, 1, 6)), 42f); c.camRec.Hold(s.to); break; }
                     case 1: c.CamRide(s.from, s.to, carRec, new Vector3(-6.5f, 2.2f, 7.5f), new Vector3(0, 1.0f, 0), 50f); break;
-                    case 2: c.CamRide(s.from, s.to, carRec, new Vector3(1.15f, 1.22f, -0.42f), new Vector3(0.48f, 1.14f, -0.76f), 34f); break;   // Nikhil, through his window
-                    case 3: c.CamRide(s.from, s.to, carRec, new Vector3(1.1f, 1.24f, 0.62f), new Vector3(0.4f, 1.16f, 0.28f), 32f); break;   // Papa, his side, close
-                    case 4: c.CamRide(s.from, s.to, carRec, new Vector3(-1.1f, 1.2f, 0.5f), new Vector3(-0.4f, 1.1f, 0.08f), 32f); break;   // Mummy, her side, close
-                    case 5: c.CamRide(s.from, s.to, carRec, new Vector3(-1.45f, 1.35f, 0.9f), new Vector3(0.15f, 1.05f, -0.5f), 46f); break;
+                    // framed on the measured eyes (28 Nov 2026), from just outside each one's window, a little ahead
+                    case 2: c.CamRide(s.from, s.to, carRec, eNik + new Vector3(0.72f, 0.02f, 0.5f), eNik + new Vector3(0f, -0.04f, 0f), 34f); break;    // Nikhil, through his window
+                    case 3: c.CamRide(s.from, s.to, carRec, ePapa + new Vector3(0.72f, 0.0f, 0.5f), ePapa + new Vector3(0f, -0.05f, 0f), 32f); break;  // Papa, his side, close
+                    case 4: c.CamRide(s.from, s.to, carRec, eMum + new Vector3(-0.72f, 0.0f, 0.5f), eMum + new Vector3(0f, -0.05f, 0f), 32f); break;   // Mummy, her side, close
+                    case 5: c.CamRide(s.from, s.to, carRec, eMum + new Vector3(-1.05f, 0.12f, 0.8f), new Vector3(0.1f, eMum.y - 0.12f, -0.55f), 46f); break;   // Mummy, the others behind
                     case 6: c.CamRide(s.from, s.to, carRec, new Vector3(4.5f, 1.8f, 6f), new Vector3(0, 1.0f, 0), 48f); break;
                 }
             }
-            c.CamRide(tA, tI + 0.2f, carRec, new Vector3(0.12f, 1.3f, 0.55f), new Vector3(0.2f, 1.05f, 30f), 58f);
+            // the approach from the back seat, between the parents' heads, out through the windscreen (it sat above the roof
+            // lining before, and the lining filled the frame)
+            c.CamRide(tA, tI + 0.2f, carRec, new Vector3(0.05f, (ePapa.y + eMum.y) * 0.5f + 0.02f, ePapa.z - 0.6f), new Vector3(0.1f, 1.0f, 30f), 62f);
             c.CamShake(tI, 0.6f, 0.3f);
             c.Screen(tI, 0.2f, 0f, 1f, 0f, 0f);
             c.Anim(papa, 0f, tI, "driving");
-            c.Anim(papa, tI, tI + 30f, "car_passenger_jostled", false);
+            c.Anim(papa, tI, tI + 1.2f, "car_passenger_jostled", false);
             c.Anim(mummy, 0f, tI, "sitting_idle");
-            c.Anim(mummy, tI, tI + 30f, "car_passenger_jostled", false);
+            c.Anim(mummy, tI, tI + 1.2f, "car_passenger_jostled", false);
 
             // --- after: the car on its roof, burning; his calls from inside; the QTE: out through the broken side window
             // (owner, 27 Nov 2026: "vo ldka seeshe me se bhaar aaye")
@@ -633,37 +731,95 @@ namespace Nainital.EditorTools
             Quaternion outward = Quaternion.LookRotation(F.right, Vector3.up);    // head first, out of the window, to the road's side
             Vector3 Lp(Vector3 w) => car.transform.InverseTransformPoint(w);
             Quaternion Lr(Quaternion w) => Quaternion.Inverse(crashRot) * w;
+            // 29 Nov 2026 (owner: "papa mumy jameen pe pde honge..naaki seat pe static..or player ... sitting nhi, laying
+            // position se bhaar aaygea..or vo bhi proper window ke andr se"): in the roll (the screen is black) the parents
+            // drop from their seats onto the roof's inside, now the ground, and lie there; Nikhil lies face down by his
+            // window and crawls out of it head first through the QTE, his body slanting across the cabin (it is narrower
+            // than he is tall), the swimming clip scrubbed as a crawl
+            var papaRec = c.Moves(papa.gameObject); var mumRec = c.Moves(mummy.gameObject);
+            papaRec.Key(0f, papa.transform); mumRec.Key(0f, mummy.transform);
+            papaRec.Key(tI + 1.15f, papa.transform); mumRec.Key(tI + 1.15f, mummy.transform);
+            // in the frame F (upright on the ground, z = the nose): the car's right (the driver, Papa) is F's left now
+            Vector3 papaW = F.TransformPoint(new Vector3(-0.42f, 0.16f, -0.7f)), mumW = F.TransformPoint(new Vector3(0.36f, 0.16f, -0.62f));
+            // (measured 29 Nov: death_back's last frame lies behind its root, ~0.9 m to the body's middle: facing the back,
+            // each lies along the car with the head under the dashboard - the back half is where Nikhil crawls)
+            Quaternion papaR = Quaternion.LookRotation(Quaternion.AngleAxis(-6f, Vector3.up) * -F.forward, Vector3.up);
+            Quaternion mumR = Quaternion.LookRotation(Quaternion.AngleAxis(8f, Vector3.up) * -F.forward, Vector3.up);
+            papaRec.Key(tI + 1.2f, Lp(papaW), Lr(papaR)); mumRec.Key(tI + 1.2f, Lp(mumW), Lr(mumR));
+            c.Anim(papa, tI + 1.2f, 9999f, "death_back", false, true);
+            c.Anim(mummy, tI + 1.2f, 9999f, "death_back", false, true);
+            // Nikhil's crawl: out through the rear window on F's right, head first, face down. The swimming clip keeps the
+            // body upright (the game tilts the swimmer), so the actor is tipped onto its front: its up = the crawl, its
+            // forward = down, its root at his feet. Slanting back across the cabin (narrower than he is tall), his feet
+            // stay inside at the start; at the end they are clear of the car.
+            const float tall = 1.72f;
+            Vector3 crawl = (F.right - F.forward * 0.9f).normalized;
+            Quaternion crawlR = Quaternion.LookRotation(crawl, Vector3.up);   // (the swimming clip already lies face down)
+            Vector3 headIn = F.TransformPoint(new Vector3(0.6f, 0f, -0.75f));                         // his head at the window
+            // (measured 29 Nov: the swimming clip lies centred on the root - the hips - with the body's underside 0.97 m
+            // above it, at a swimmer's water line)
+            Vector3 Feet(float along, bool inside)
+            {
+                Vector3 h = headIn + crawl * along - crawl * tall * 0.5f;
+                float gy = inside ? F.position.y + 0.09f : StoryWalker.Ground(h + Vector3.up * 30f).y;   // the roof inside, the road out
+                return new Vector3(h.x, gy - 0.95f, h.z);
+            }
+            Vector3 crawlIn = Feet(0f, true), crawlMid = Feet(1.2f, true), crawlOut = Feet(2.4f, false);
+            // after it: up on the road where his body lay, ready to get up (getting_up starts on his back)
+            Vector3 lieAt = StoryWalker.Ground(headIn + crawl * (2.4f - tall * 0.5f) + Vector3.up * 30f);
+            Quaternion lieR = Quaternion.LookRotation(-crawl, Vector3.up);
             nikRec.Key(tI + 1.0f, seatL, seatR);
-            nikRec.Key(tI + 1.9f, Lp(inW), Lr(outward));                         // (the screen is black: thrown down there)
+            nikRec.Key(tI + 1.9f, Lp(crawlIn), Lr(crawlR));                      // (the screen is black: thrown down there)
             t = tP + 2.6f;
-            c.CamStill(t, t + 0.1f, F, new Vector3(2.1f, 0.4f, -0.25f), new Vector3(0.4f, 0.35f, -0.75f), 42f);   // low, through the window
+            // his calls from inside: the upturned car's broken window, low from the road's side, a little down onto it
+            // (28 Nov 2026: the shot through the window looked at the door pillar, then at his shoes)
+            c.CamStill(t, t + 0.1f, F, new Vector3(2.6f, 0.75f, -1.45f), new Vector3(0.6f, 0.3f, -0.75f), 38f);
             float l8 = t; e = c.Say(t); t = e;
             float l9 = t; e = c.Say(t); t = e;
             c.camRec.Hold(t);
             float tQ = t + 0.3f, q = 3f;
             c.CamStill(tQ - 0.3f, tQ + q, F, new Vector3(3.6f, 1.1f, -2.4f), new Vector3(1.0f, 0.4f, -0.75f), 40f);
             var qte = c.Cue(StoryCueKind.Qte, tQ, q, "Sheesha todke bahar niklo!", "Break out through the glass!");
-            qte.per = 6f; qte.decay = 9f; qte.limit = 15f; qte.flag = "c0_qte";
+            qte.per = 10f; qte.decay = 3f; qte.limit = 10f; qte.flag = "c0_qte";   // (29 Nov: 10 presses, slow decay; never twice)
             // the presses drag him out through the window (scrubbed inside the QTE clip)
-            nikRec.Key(tQ, Lp(inW), Lr(outward));
-            nikRec.Key(tQ + q * 0.5f, Lp(winW), Lr(outward));
-            nikRec.Key(tQ + q, Lp(outW), Lr(outward));
+            nikRec.Key(tQ, Lp(crawlIn), Lr(crawlR));
+            nikRec.Key(tQ + q * 0.5f, Lp(crawlMid), Lr(crawlR));
+            nikRec.Key(tQ + q, Lp(crawlOut), Lr(crawlR));
             c.Anim(nikhil, 0f, tI, "sitting_idle");
             c.Anim(nikhil, tI, tI + 1.8f, "car_passenger_jostled", false);
-            c.Anim(nikhil, tI + 1.8f, tQ + q, "death_back", false, true);          // lying, as he lands
-            // out: he tries to get up and falls again by the burning car; it flares
-            float tC = tQ + q;
-            nikRec.Key(tC + 3.6f, Lp(outW), Lr(outward));
-            c.Anim(nikhil, tC, tC + 2.3f, "getting_up", false);
-            c.Anim(nikhil, tC + 2.3f, tC + 3.6f, "knocked_down", false);
-            c.Anim(nikhil, tC + 3.6f, tC + 4f, "death_back", false, true);
-            c.CamStill(tC, tC + 3.6f, F, new Vector3(6.2f, 1.1f, 1.6f), new Vector3(2.3f, 0.7f, -0.8f), 46f);
-            c.Sound("Audio/explode_1", tC + 2.4f, crashPos);
-            c.CamShake(tC + 2.4f, 0.9f, 0.18f);
+            c.Anim(nikhil, tI + 1.8f, tQ, "swimming", false, false, true);        // face down, still
+            c.Anim(nikhil, tQ, tQ + q, "swimming", true);                          // the crawl (scrubbed by the presses)
+            // out (29 Nov 2026, owner: "uske niklte hi blast dikhaao..aag poore me..ragdoll on kro..ya basic giraado"): he
+            // starts to get up, the car goes up in a fireball and burns end to end, the blast throws him away from it
+            float tC = tQ + q, tB = tC + 1.4f;
+            Vector3 lie2 = StoryWalker.Ground(lieAt + crawl * 2.0f + Vector3.up * 30f);
+            nikRec.Key(tC + 0.02f, Lp(lieAt), Lr(lieR));
+            nikRec.Key(tB, Lp(lieAt), Lr(lieR));
+            nikRec.Key(tB + 0.45f, Lp(Vector3.Lerp(lieAt, lie2, 0.55f) + Vector3.up * 0.35f), Lr(lieR));   // thrown: an arc
+            nikRec.Key(tB + 0.9f, Lp(lie2), Lr(lieR));
+            c.Anim(nikhil, tC, tB, "getting_up", false);
+            c.Anim(nikhil, tB, tB + 1.3f, "knocked_down", false);
+            c.Anim(nikhil, tB + 1.3f, 9999f, "death_back", false, true);     // lying where the blast threw him (death_back's last frame; knocked_down's sits up)
+            c.CamStill(tC, tB + 1.8f, F, new Vector3(6.2f, 1.1f, 1.6f), F.InverseTransformPoint(Vector3.Lerp(lieAt, crashPos, 0.4f)) + new Vector3(0f, 0.8f, 0f), 48f);
+            // the whole car on fire: flames along it, in the upright frame (the car's own frame is upside down)
+            var fireRoot = c.Child("Blast fires", F);
+            int fi = 0;
+            foreach (var fp in new[] { new Vector3(0f, 0.35f, 0f), new Vector3(0f, 0.4f, 1.5f), new Vector3(0f, 0.35f, -1.5f), new Vector3(0.75f, 0.2f, 0.4f), new Vector3(-0.75f, 0.2f, -0.4f) })
+            {
+                var fgo = c.Child("Fire " + fi, fireRoot.transform);
+                fgo.transform.localPosition = fp;
+                var sf = fgo.AddComponent<StoryFire>(); sf.grow = 0.6f; sf.blast = fi == 0;
+                c.Show(fgo, tB, 9999f);
+                fi++;
+            }
+            c.Sound("Audio/explode_1", tB, crashPos, 1f);
+            c.Sound("Audio/cine/boom", tB, null, 0.9f);
+            c.CamShake(tB, 1.1f, 0.25f);
             // lying there: the 108 and the police come down from Nainital, sirens
-            float tR = tC + 3.9f;
+            lieAt = lie2;   // (the cameras below are set where he now lies)
+            float tR = tB + 2.0f;
             Vector3 roadDir = tan;   // up the road, where the 108 and the police come from
-            var down = Matrix4x4.TRS(outW, Quaternion.LookRotation(roadDir, Vector3.up), Vector3.one);
+            var down = Matrix4x4.TRS(lieAt, Quaternion.LookRotation(roadDir, Vector3.up), Vector3.one);   // (where he lies since 29 Nov)
             c.CamAt(tR, down.MultiplyPoint3x4(new Vector3(0.2f, 0.45f, 0.9f)), down.MultiplyPoint3x4(new Vector3(0, 3f, 12f)), 60f);
             c.Screen(tR, 1f, 0f, 0f, 0.35f, 0.6f);
             float aStop = sImpact + 13f, pStop = sImpact + 24f, aS = aStop + 150f, pS = pStop + 165f, tk = 0f;
@@ -677,11 +833,36 @@ namespace Nainital.EditorTools
                 ambRec.Key(tR + tk, amb.transform); polRec.Key(tR + tk, pol.transform);
                 tk += dt;
             }
+            // (28 Nov 2026: 17 s on one view was too long) his POV up the empty road, then him lying by the wreck for
+            // "Mummy..." (in his own frame: he lies where he fell, round his feet), then his POV again as the 108 and the
+            // police arrive
+            float lineAt = tR + tk * 0.55f;
+            c.camRec.Hold(tR + 3.2f);
+            var lying = Matrix4x4.TRS(lieAt, lieR, Vector3.one);
+            c.CamAt(tR + 3.2f, lying.MultiplyPoint3x4(new Vector3(1.8f, 0.9f, 0.4f)), lying.MultiplyPoint3x4(new Vector3(-0.1f, 0.25f, -0.9f)), 40f);   // on his body (it lies behind the root)
+            c.camRec.Hold(lineAt + 3.4f);
+            c.CamAt(lineAt + 3.4f, down.MultiplyPoint3x4(new Vector3(0.2f, 0.45f, 0.9f)), down.MultiplyPoint3x4(new Vector3(0, 3f, 12f)), 60f);
             c.camRec.Hold(tR + tk);
-            e = c.Say(tR + tk * 0.55f, 2.5f);                                  // Mummy...
+            e = c.Say(lineAt, 2.5f);                                           // Mummy...
             float tEnd = Mathf.Max(e, tR + tk) + 0.3f;
             c.Screen(tEnd, 2.5f, 0f, 1f, 0.6f, 1f);
             c.end = tEnd + 2.6f;
+            // --- the sound (29 Nov 2026, owner: "SFX lgskte hain koi..to lgaado"): the hills and the engine on the drive;
+            // a whoosh into a sub boom on the hit, then ringing ears; fire by the car; his heartbeat through the QTE; the
+            // blast; the sirens riding on the 108 and the Bolero; a low drone under "Mummy..."
+            c.Bed("Audio/amb_forest", 0f, tI, 0.32f, 2.5f, 0.15f);
+            c.Bed("Audio/amb_wind_high", 0f, tI, 0.16f, 2.5f, 0.15f);
+            c.Sound("Audio/veh/eng_car_a", 0f, null, 0.6f, tI, true, car.transform, 2f, 0.1f, 4f);
+            c.Sound("Audio/cine/whoosh", tI - 1.25f, null, 0.55f);
+            c.Sound("Audio/cine/boom", tI, null, 0.95f);
+            c.Sound("Audio/cine/ring", tI + 0.2f, null, 0.28f, 7f, false, null, 0.05f, 2.5f);
+            c.Bed("Audio/amb_forest", tP, c.end, 0.22f, 4f, 2f);
+            c.Sound("Audio/loop_fire", tP, null, 0.85f, c.end - tP, true, fire.transform, 1.5f, 2f, 3f);
+            c.Sound("Audio/cine/heart", tQ - 0.4f, null, 0.75f, tC + 0.4f - (tQ - 0.4f), true, null, 0.4f, 0.4f);
+            // (the blast's boom is with the fireball above)
+            c.Sound("Audio/siren_ambulance", tR, null, 1f, c.end - tR, true, amb.transform, 3f, 2f, 12f);
+            c.Sound("Audio/siren_police", tR + 0.7f, null, 0.75f, c.end - tR - 0.7f, true, pol.transform, 3f, 2f, 12f);
+            c.Bed("Audio/cine/drone", lineAt - 2f, c.end, 0.5f, 3f, 2.5f);
             // the police / 108 stay where they stopped, for the next scene's start
             ambRec.Hold(c.end); polRec.Hold(c.end);
         }
@@ -704,14 +885,31 @@ namespace Nainital.EditorTools
             var inside = c.Child("Inside", amb.transform);
             { var ins = inside.AddComponent<StorySet>(); ins.kind = StorySet.Kind.AmbulanceInside; ins.Rebuild(); }
             var ambRec = c.Moves(amb.gameObject);
+            // 29 Nov 2026 (owner: "ambualnce ke frame me starting me jlti hui gaadi me 2 second rukega phir ambuialnce
+            // chlegi"): first the burning car, the whole of it (upright fires: the car's own frame is upside down), then
+            // inside the 108 as it pulls away
+            const float hold = 2.2f;
+            Vector3 cf = crashRot * Vector3.forward; cf.y = 0f;
+            var Fc = c.Child("Crash frame").transform;
+            Fc.SetPositionAndRotation(StoryWalker.Ground(car.transform.position + Vector3.up * 30f), Quaternion.LookRotation(cf.sqrMagnitude > 1e-4f ? cf.normalized : Vector3.forward, Vector3.up));
+            int fi = 0;
+            foreach (var fp in new[] { new Vector3(0f, 0.35f, 0f), new Vector3(0f, 0.4f, 1.5f), new Vector3(0f, 0.35f, -1.5f), new Vector3(0.75f, 0.2f, 0.4f), new Vector3(-0.75f, 0.2f, -0.4f) })
+            {
+                var fgo = c.Child("Fire " + fi++, Fc);
+                fgo.transform.localPosition = fp;
+                fgo.AddComponent<StoryFire>().grow = 0.1f;
+            }
+            c.CamStill(0f, hold, Fc, new Vector3(-6.5f, 2.2f, 5.5f), new Vector3(0f, 0.6f, 0f), 44f);
+            c.sd.vignette = 0.28f; c.sd.vignetteFrom = hold;
 
-            float t = 3.7f;
+            float t = 4.2f;
             float e = c.Say(t);                                                // Maa... maa...
             var look1 = c.Cue(StoryCueKind.Look, e, 7f); t = e + 7f;
             e = c.Say(t); t = e;                                               // Papa...
             e = c.Say(t, 3.5f, 3.5f); t = e;                                   // (he sobs)
             c.Cue(StoryCueKind.Look, t, 5f); t += 5f;
-            c.Screen(0f, 2.5f, 1f, 0f, 0.75f, 0.75f);
+            c.Screen(0f, 0.8f, 1f, 0f, 0f, 0f);
+            c.Screen(hold, 1.2f, 0f, 0f, 0.75f, 0.75f);
             c.Screen(t, 1f, 0f, 0f, 0.75f, 1f);
             c.Screen(t + 1f, 3f, 0f, 1f, 1f, 1f);
             c.end = t + 4.1f;
@@ -721,52 +919,72 @@ namespace Nainital.EditorTools
             {
                 Chapter0.PlaceOnRoute(amb.gameObject, s, Chapter0.Lane, 0f);
                 ambRec.Key(k, amb.transform);
-                v = Mathf.MoveTowards(v, 11f, (1f / 15f) * 2.2f);
+                if (k >= hold) v = Mathf.MoveTowards(v, 11f, (1f / 15f) * 2.2f);   // standing till the cut
                 s = Mathf.Min(s + v / 15f, Chapter0.RouteLength - 5f);
             }
-            c.CamRide(0f, c.end, ambRec, new Vector3(0.1f, 1.38f, -1.7f), new Vector3(0f, 1.05f, -12f), 62f);   // at the back window, out to the road
+            // the sound: the siren and the diesel from inside the 108, his slow heart, a low drone
+            // first outside: the fire by the car and the 108's siren beside it; then inside
+            c.Sound("Audio/loop_fire", 0f, null, 0.9f, hold + 0.4f, true, Fc, 0.3f, 0.4f, 4f);
+            c.Sound("Audio/siren_ambulance", 0f, null, 0.8f, hold + 0.3f, true, amb.transform, 0.5f, 0.3f, 12f);
+            c.Bed("Audio/siren_ambulance", hold, c.end, 0.3f, 0.3f, 2f);
+            c.Bed("Audio/veh/eng_diesel", hold, c.end, 0.32f, 0.5f, 2f);
+            c.Bed("Audio/cine/heart", hold, c.end, 0.4f, 1f, 2f);
+            c.Bed("Audio/cine/drone", 0f, c.end, 0.42f, 3f, 3f);
+            // his eyes as he lies on the stretcher, out through the back window to the road falling behind (29 Nov 2026: the
+            // camera sat high above the stretcher - "ambulance scene me camera bahut upr hai")
+            c.CamRide(hold, c.end, ambRec, new Vector3(0.15f, 1.18f, -0.9f), new Vector3(0f, 1.35f, -12f), 58f);
         }
 
         // ================================================================== 0.0c Waking Up
         static void Hospital(Cut c)
         {
             c.sd.hour = 11f; c.sd.endBlack = true; c.sd.clearWeather = false;
+            c.sd.vignette = 0.18f; c.sd.vignetteFrom = 0f;
             var room = c.Child("Hospital room");
             room.transform.position = StoryWalker.Ground(WantedSystem.Hospital) + Vector3.up * 140f;
             { var ins = room.AddComponent<StorySet>(); ins.kind = StorySet.Kind.HospitalRoom; ins.Rebuild(); }
-            var nurse = c.Actor("nurse", "f_young_denim", female: true, parent: room.transform);
+            // (28 Nov 2026: a nurse in white and the doctor in his white coat - they wore a denim jacket and a festive vest)
+            var nurse = c.Actor("nurse", "f_nurse", female: true, parent: room.transform);
             nurse.transform.localPosition = new Vector3(-0.85f, 0f, -1.6f); nurse.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
-            var doc = c.Actor("doctor", "goan_sardar", parent: room.transform);
+            var doc = c.Actor("doctor", "m_doctor", parent: room.transform);
             doc.transform.localPosition = new Vector3(0.8f, 0f, -0.35f); doc.transform.localRotation = Quaternion.Euler(0f, 220f, 0f);
+            // they look at him while they talk (the camera is his eyes)
+            foreach (var who in new[] { nurse, doc }) { var lk = who.gameObject.AddComponent<StoryLook>(); lk.atCamera = true; lk.maxAngle = 55f; }
             var R = room.transform;
             Vector3 eye = new Vector3(0f, 1.0f, -2.3f);
             c.CamAt(0f, R.TransformPoint(eye), R.TransformPoint(new Vector3(0, 2.3f, 0.4f)), 55f);
-            c.Screen(0f, 0.5f, 1f, 1f, 1f, 1f);
-            c.Cue(StoryCueKind.Press, 0.5f, 0.1f, "Aankhein kholo", "Open your eyes");
-            float t = 0.6f;
+            // 29 Nov 2026 (owner: "next scene click pe kyun start hora? usko 3 second ke gap pe chlaado..neeche likhke bhi aaye
+            // hosptial"): black for 3 s with the place's name low on the screen, then his eyes open by themselves
+            const float gap = 3f;
+            c.Screen(0f, gap, 1f, 1f, 1f, 1f);
+            c.Place(0.4f, gap - 0.5f, "Hospital", "Hospital");
+            float t = gap;
             c.Screen(t, 2.2f, 1f, 0f, 1f, 0.5f);
             c.camRec.Hold(t + 2.2f);
-            c.CamGlide(t + 2.2f, 1.4f, R.TransformPoint(eye), R.TransformPoint(new Vector3(-0.85f, 1.5f, -1.6f)), 50f);
+            c.CamGlide(t + 2.2f, 1.4f, R.TransformPoint(eye), R.TransformPoint(new Vector3(-0.85f, 1.45f, -1.6f)), 40f);   // (29 Nov: tighter on her face)
             t += 3.6f;
             c.Screen(t, 1f, 0f, 0f, 0.5f, 0f);
             float e = c.Say(t);                                                // nurse
             c.Anim(nurse, 0f, t, "f_idle"); c.Anim(nurse, t, e, "talking"); c.Anim(nurse, e, e + 1f, "f_idle");
-            var ch = c.Cue(StoryCueKind.Choice, e, 0.1f);
-            ch.flag = "c0_ask";
-            ch.options.Add(new StoryCueClip.Option { key = "Meri mummy-papa kahan hain?", en = "Where are my mum and dad?", v = "ask" });
-            t = e + 0.2f;
+            // (no one-option choice to click: he asks by himself - 29 Nov 2026)
+            t = e + 0.4f;
             e = c.Say(t); t = e;                                               // Nikhil asks
-            c.CamGlide(t, 1.4f, R.TransformPoint(eye), R.TransformPoint(new Vector3(0.8f, 1.6f, -0.35f)), 46f);
+            c.CamGlide(t, 1.4f, R.TransformPoint(eye), R.TransformPoint(new Vector3(0.8f, 1.5f, -0.35f)), 34f);   // (29 Nov: he was small under a lot of ceiling)
             t += 1.4f;
             float d0 = t; e = c.Say(t); t = e;                                 // doctor 1
             float d1 = t; e = c.Say(t); t = e;                                 // doctor 2
             c.Anim(doc, 0f, d0, "m_idle"); c.Anim(doc, d0, d1, "talking"); c.Anim(doc, d1, e, "gesture_thoughtful_head_shake", false); c.Anim(doc, e, e + 1f, "m_idle");
-            c.CamGlide(t, 2.2f, R.TransformPoint(eye), R.TransformPoint(new Vector3(0, 2.7f, -0.6f)), 55f);
+            c.CamGlide(t, 2.2f, R.TransformPoint(eye), R.TransformPoint(new Vector3(0.55f, 2.7f, 0.2f)), 55f);   // up to the ceiling, away from the nurse (her face was cut at the edge)
             t += 0.6f;
             e = c.Say(t, 3.5f, 3.5f);                                          // (he cries)
             c.Screen(e - 1.5f, 1f, 0f, 0f, 0f, 0.6f);
             c.Screen(e, 3f, 0f, 1f, 0.6f, 0.6f);
             c.end = e + 3.1f;
+            // the sound: the monitor, faint birds outside, a heartbeat as he wakes, a drone as he cries
+            c.Bed("Audio/cine/monitor", 0f, c.end, 0.3f, 1f, 2f);
+            c.Bed("Audio/amb_birds_day", 0f, c.end, 0.08f, 3f, 2f);
+            c.Bed("Audio/cine/heart", 0f, 3.6f, 0.45f, 0.5f, 1.5f);
+            c.Bed("Audio/cine/drone", e - 3.5f, c.end, 0.45f, 2.5f, 2.5f);
         }
 
         // ================================================================== 0.1 A New Start
@@ -786,11 +1004,16 @@ namespace Nainital.EditorTools
             c.Objective(1f, 5f, "Kuch din baad...", "A few days later...");
             c.camRec.Hold(2.5f);
             c.CamGlide(2.5f, 4.5f, N.TransformPoint(new Vector3(-3.5f, 2.6f, -7.5f)), N.TransformPoint(new Vector3(0, 1.6f, 4f)), 48f);
-            c.CamGlide(7f, 1.6f, N.TransformPoint(new Vector3(0.6f, 1.7f, 2.0f)), N.TransformPoint(new Vector3(0, 1.58f, 0f)), 40f);
+            c.CamGlide(7f, 1.6f, N.TransformPoint(new Vector3(0.35f, 1.65f, 2.1f)), N.TransformPoint(new Vector3(0.35f, 1.5f, 0f)), 40f);   // (29 Nov: he sat at the frame's edge)
             float e = c.Say(8.8f);
             c.Anim(nik, 0f, e + 1f, "m_idle");
             c.Screen(e, 0.6f, 0f, 0f, 0f, 0f, false);
             c.end = e + 0.7f;
+            // the sound: the lake, morning birds, the street faintly; a soft riser under the title card
+            c.Bed("Audio/amb_lake", 0f, c.end, 0.35f, 2.5f, 0.5f);
+            c.Bed("Audio/amb_birds_morning", 0f, c.end, 0.28f, 2.5f, 0.5f);
+            c.Bed("Audio/amb_street", 0f, c.end, 0.12f, 2.5f, 0.5f);
+            c.Sound("Audio/cine/riser", 0.6f, null, 0.3f);
         }
 
         // ================================================================== 0.2 the lake: Uncle
@@ -800,7 +1023,7 @@ namespace Nainital.EditorTools
             Vector3 stand = StoryWalker.Ground(Chapter0.UncleSpot + lake * 0.6f);   // by the railing, on the road's side of it
             Vector3 along = Vector3.Cross(Vector3.up, lake);
             Vector3 nikAt = StoryWalker.Ground(stand - lake * 2.2f + along * 1.2f);
-            var uncle = c.Actor("uncle", "m_old_sweater", elder: true);
+            var uncle = c.Actor("uncle", "m_uncle", elder: true);
             uncle.transform.SetPositionAndRotation(stand, Quaternion.LookRotation(lake));
             var nik = c.Actor("nikhil", "m_player");
             Vector3 toU = stand - nikAt; toU.y = 0f;
@@ -809,9 +1032,14 @@ namespace Nainital.EditorTools
             end.transform.SetPositionAndRotation(nikAt, nik.transform.rotation);
             c.sd.playerEnd = end.transform;
             var U = uncle.transform; var N = nik.transform;
+            // they look at each other as they talk (29 Nov 2026)
+            { var lk = uncle.gameObject.AddComponent<StoryLook>(); lk.atCamera = false; lk.atActor = "nikhil"; }
+            { var lk = nik.gameObject.AddComponent<StoryLook>(); lk.atCamera = false; lk.atActor = "uncle"; }
             var uRec = c.Moves(uncle.gameObject);
             uRec.Key(0f, U);
-            c.CamStill(0f, 2.2f, U, new Vector3(3.4f, 1.7f, 0.8f), new Vector3(-0.6f, 1.4f, -1.0f), 45f);
+            // from the lake's side, over the railing: his face as he speaks without turning, Nikhil behind him on the road
+            // (28 Nov 2026: the old view was his back)
+            c.CamStill(0f, 2.2f, U, new Vector3(0.85f, 1.7f, 2.3f), new Vector3(-0.35f, 1.45f, -1.2f), 42f);
             c.Screen(0f, 1.2f, 1f, 0f, 0f, 0f);
             c.sd.clearWeather = false;
             float e = c.Say(2.2f);                                             // watching you
@@ -832,23 +1060,29 @@ namespace Nainital.EditorTools
             c.Anim(uncle, u0, t - 1.6f, "talking"); c.Anim(uncle, t - 1.6f, t, "gesture_head_nod_yes", false); c.Anim(uncle, t, t + 0.5f, "m_idle");
             c.Screen(t, 0.5f, 0f, 0f, 0f, 0f, false);
             c.end = t + 0.6f;
+            // the sound: the lake, birds, the street faintly
+            c.Bed("Audio/amb_lake", 0f, c.end, 0.42f, 1.5f, 0.5f);
+            c.Bed("Audio/amb_birds_day", 0f, c.end, 0.22f, 1.5f, 0.5f);
+            c.Bed("Audio/amb_street", 0f, c.end, 0.1f, 1.5f, 0.5f);
         }
 
         // ================================================================== 0.2 the house: the landlord, Uncle gone
         static void HouseScene(Cut c)
         {
             Vector3 hf = Chapter0.HouseFront;
-            var land = c.Actor("landlord", "m_old_kurta", elder: true);
+            var land = c.Actor("landlord", "m_landlord", elder: true);
             land.transform.SetPositionAndRotation(StoryWalker.Ground(hf + new Vector3(0f, 0f, 0.9f)), Quaternion.Euler(0f, 0f, 0f));
             var nik = c.Actor("nikhil", "m_player");
             Vector3 nAt = StoryWalker.Ground(hf + new Vector3(0.3f, 0f, 3.4f));
             nik.transform.SetPositionAndRotation(nAt, Quaternion.Euler(0f, 180f, 0f));
-            var uncle = c.Actor("uncle", "m_old_sweater", elder: true);
+            var uncle = c.Actor("uncle", "m_uncle", elder: true);
             uncle.transform.SetPositionAndRotation(StoryWalker.Ground(nAt + new Vector3(-1.3f, 0f, 1.6f)), Quaternion.Euler(0f, 160f, 0f));
             var end = c.Child("Player end");
             end.transform.SetPositionAndRotation(nAt, Quaternion.Euler(0f, 0f, 0f));
             c.sd.playerEnd = end.transform;
             var N = nik.transform; var L = land.transform;
+            { var lk = land.gameObject.AddComponent<StoryLook>(); lk.atCamera = false; lk.atActor = "nikhil"; }
+            { var lk = nik.gameObject.AddComponent<StoryLook>(); lk.atCamera = false; lk.atActor = "landlord"; lk.weight = 0.8f; }
             var nRec = c.Moves(nik.gameObject);
             nRec.Key(0f, N);
             c.Screen(0f, 1.8f, 1f, 1f, 0f, 0f);
@@ -857,13 +1091,15 @@ namespace Nainital.EditorTools
             c.CamStill(0f, 1.8f, N, new Vector3(0.65f, 1.75f, -1.7f), new Vector3(0, 1.5f, 3.2f), 45f);
             c.sd.clearWeather = false;
             float t = 2.6f;
+            // on the landlord as he greets him (28 Nov 2026: he was a small figure far behind Nikhil's back)
+            c.CamStill(t, t + 0.1f, L, new Vector3(-0.85f, 1.6f, 2.5f), new Vector3(0.1f, 1.35f, 0f), 42f);
             float e = c.Say(t); t = e;                                          // landlord: aa gaye
             c.Anim(land, 0f, 2.6f, "m_idle"); c.Anim(land, 2.6f, e, "waving", false);
             c.Anim(uncle, 0f, 30f, "m_idle");
             c.CamStill(t, t + 0.1f, N, new Vector3(0.5f, 1.65f, 1.9f), new Vector3(0, 1.58f, 0), 40f);
             float k0 = t; e = c.Say(t); t = e;                                  // Nikhil: kisse?
             c.Anim(nik, 0f, k0, "m_idle"); c.Anim(nik, k0, e, "talking"); c.Anim(land, k0, e, "m_idle");
-            c.CamStill(t, t + 0.1f, L, new Vector3(-0.5f, 1.6f, 1.7f), new Vector3(0, 1.55f, 0), 38f);
+            c.CamStill(t, t + 0.1f, L, new Vector3(-0.5f, 1.45f, 1.8f), new Vector3(0, 1.4f, 0), 38f);   // (29 Nov: his head was cut at the bottom)
             float l3 = t; e = c.Say(t); t = e;                                  // keys
             c.Anim(land, l3, e, "talking"); c.Anim(land, e, e + 1f, "m_idle"); c.Anim(nik, l3, e, "m_idle");
             // Uncle gone; Nikhil turns round to where he was
@@ -880,6 +1116,12 @@ namespace Nainital.EditorTools
             c.Anim(nik, e - 2f, e + 1f, "gesture_thoughtful_head_shake", false);
             c.Screen(t, 0.5f, 0f, 0f, 0f, 0f, false);
             c.end = t + 0.6f;
+            // the sound: the hillside and birds, a riser under the title, the keys handed over, a drone when Uncle is gone
+            c.Bed("Audio/amb_forest", 0f, c.end, 0.28f, 1.5f, 0.5f);
+            c.Bed("Audio/amb_birds_day", 0f, c.end, 0.22f, 1.5f, 0.5f);
+            c.Sound("Audio/cine/riser", 0.1f, null, 0.28f);
+            c.Sound("Audio/cine/keys", l3 + 1.1f, null, 0.75f);
+            c.Bed("Audio/cine/drone", q0 - 1.9f, c.end, 0.35f, 2f, 0.5f);
         }
     }
 }

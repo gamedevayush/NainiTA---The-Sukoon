@@ -127,6 +127,9 @@ namespace Nainital
 
         /// <summary>Drive these roads in turn (road, way), the first being the one it is on, and stop at `goal` on the last
         /// (TrafficLab.RouteDrive: bus stand to the DSA ground).</summary>
+        /// <summary>Done with a route (a hired auto set down its passenger): back to its lane like any traffic.</summary>
+        public void EndRoute() { route = null; Arrived = false; }
+
         public void FollowRoute(List<(int r, int d)> steps, Vector3 goal)
         {
             route = steps;

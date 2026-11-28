@@ -9,7 +9,7 @@
       "name": "uncle",
       "nameKey": "Uncle",
       "nameEn": "Uncle",
-      "look": "m_old_sweater",
+      "look": "m_uncle",
       "elder": true,
       "color": "#f2b33d",
       "hidden": true

@@ -14,7 +14,7 @@
     { "op": "objective", "key": "Kuch din baad...", "en": "A few days later...", "hi": "कुछ दिन बाद...", "t": 5 },
     { "op": "cam", "of": "player", "pos": [-3.5, 2.6, -7.5], "look": [0, 1.6, 4], "fov": 48, "t": 4.5 },
     { "op": "cam", "of": "player", "pos": [0.6, 1.7, 2.0], "fov": 40, "t": 1.6 },
-    { "op": "say", "who": "player", "key": "Naya shehar... aur main akela.", "en": "A new town... and I'm all alone.", "hi": "नया शहर... और मैं अकेला।" },
+    { "op": "say", "who": "player", "key": "Naya shehar... aur main akela.", "en": "A new town... and I'm all alone.", "hi": "नया शहर... और मैं अकेला।", "act": "[sighs] [sadly] नया शहर... और मैं अकेला।" },
     { "op": "bars", "v": "0" },
     { "op": "end" }
   ]

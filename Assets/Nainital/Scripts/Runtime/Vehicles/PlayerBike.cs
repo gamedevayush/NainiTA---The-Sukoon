@@ -68,6 +68,7 @@ namespace Nainital
             if (p.Boarding || p.Ragdolled) return;   // still climbing on / off, or on the ground
             if (rider == p) { Exit(); return; }
             if (!CanInteract(p)) return;
+            if (StoryRules.Refuse(gameObject, true)) return;   // no licence yet (Chapter 1)
             traffic = GetComponent<TrafficBike>();
             if (Fallen)
             {
@@ -95,6 +96,7 @@ namespace Nainital
         {
             asked = false;
             if (!p || Riding) return;
+            if (StoryRules.Refuse(gameObject, true)) return;
             rider = p;
             Riding = this;
             var vl = GetComponent<VehicleLamps>();

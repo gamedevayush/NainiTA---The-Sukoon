@@ -121,6 +121,7 @@ namespace Nainital
             if (!initialised || p.Boarding || p.Ragdolled) return;
             if (!driver)
             {
+                if (StoryRules.Refuse(gameObject, false)) return;   // no licence yet (Chapter 1)
                 driver = p;
                 Driving = this;
                 rb.isKinematic = false;

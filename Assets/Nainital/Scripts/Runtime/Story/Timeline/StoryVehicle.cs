@@ -18,6 +18,8 @@ namespace Nainital
         public CarType type = CarType.Sedan;
         public int paint = Px.CarWhite;
         public Emergency emergency;
+        [Tooltip("The cabin floor's height in this frame (set by StorySets.CarInside); SeatedLegs keeps the sitters' feet above it")]
+        public float cabinFloor = 0.3f;
 
         public GameObject Model { get; private set; }
         public VehicleParts Parts { get; private set; }

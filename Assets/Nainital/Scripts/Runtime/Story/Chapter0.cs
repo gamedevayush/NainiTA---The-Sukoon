@@ -46,42 +46,92 @@ namespace Nainital
         {
             var m0 = new Mission { id = "s0_0", title = "The Last Trip", intro = "", story = true, quiet = true, giver = StoryWalker.Ground(MallStart + new Vector3(2f, 0f, 3f)) };
             m0.steps.Add(new TimelineStep(Scene, "c0_0_trip") { checkpoint = true });
+            // the intro's rules (owner, 29 Nov 2026): nobody about, no vehicles, no fighting, fed - till the chapter ends
+            m0.onBegin = _ => StoryRules.Intro(null, 0f);
             list.Add(m0);
 
             var m1 = new Mission { id = "s0_0b", title = "Sirens", story = true, quiet = true, autoStart = true };
             m1.steps.Add(new TimelineStep(Scene, "c0_0b_sirens") { checkpoint = true });
+            m1.onBegin = _ => StoryRules.Intro(null, 0f);   // (each mission of the chapter, also when a save resumes there)
             list.Add(m1);
 
             var m2 = new Mission { id = "s0_0c", title = "Waking Up", story = true, quiet = true, autoStart = true };
             m2.steps.Add(new TimelineStep(Scene, "c0_0c_hospital") { checkpoint = true });
+            m2.onBegin = _ => StoryRules.Intro(null, 0f);
             list.Add(m2);
 
             var m3 = new Mission { id = "s0_1", title = "A New Start", story = true, autoStart = true,
                 intro = "Naya shehar, nayi shuruaat. Chalna-phirna seekho aur jheel ke kinare jaao." };
+            // only the Lower Mall from where he stands to the lake's railing: the road's route, 7 m either side
+            m3.onBegin = _ => { StoryRules.Intro(null, 0f); StoryMissions.Run(IntroWay()); };
             m3.steps.Add(new TimelineStep(Scene, "c0_1_newstart") { checkpoint = true });
-            Vector3 from = Vector3.zero;
-            float ran = 0f, looked = 0f;
+            float ran = 0f, looked = 0f, held = 0f;
             bool mapSeen = false, phoneSeen = false;
-            m3.steps.Add(new WhenStep("Chalo: W A S D (ya joystick)", () => P && Flat(P.transform.position - from) > 8f, begin: () => from = P ? P.transform.position : Vector3.zero));
-            m3.steps.Add(new WhenStep("Daudo: Shift dabaake rakho", () => (ran += Speed() > 4.6f ? Time.deltaTime : 0f) > 1.2f, begin: () => { ran = 0f; lastPos = P ? P.transform.position : Vector3.zero; }));
-            m3.steps.Add(new WhenStep("Camera ghumao: mouse (ya screen pe ungli)", () => (looked += Mathf.Abs(GameInput.Look.x) + Mathf.Abs(GameInput.Look.y)) > 140f, begin: () => looked = 0f));
-            m3.steps.Add(new WhenStep("Naksha kholo aur band karo: M", () => { if (Minimap.BigMapOpen) mapSeen = true; return mapSeen && !Minimap.BigMapOpen; }, begin: () => mapSeen = false));
-            m3.steps.Add(new WhenStep("Phone kholo aur band karo: T", () => { if (Phone.IsOpen) phoneSeen = true; return phoneSeen && !Phone.IsOpen; }, begin: () => phoneSeen = false));
+            // one key at a time in the middle of the screen (owner, 29 Nov 2026: "WASD me ek ek krke mid screen pe btaao")
+            void Key(string key, string touch, string what, System.Func<bool> pressed)
+            {
+                m3.steps.Add(new WhenStep(what, () => (held = pressed() ? held + Time.deltaTime : Mathf.Max(0f, held - Time.deltaTime * 0.5f)) > 0.7f,
+                    begin: () => { held = 0f; StoryUI.Ensure().Hint(GameInput.UsingTouch ? touch : key, Loc.T(what)); },
+                    end: () => StoryUI.Ensure().Hint(null, null)));
+            }
+            Key("W", "^", "Aage chalo", () => GameInput.Move.y > 0.5f);
+            Key("S", "v", "Peeche chalo", () => GameInput.Move.y < -0.5f);
+            Key("A", "<", "Baayein chalo", () => GameInput.Move.x < -0.5f);
+            Key("D", ">", "Daayein chalo", () => GameInput.Move.x > 0.5f);
+            m3.steps.Add(new WhenStep("Daudo: Shift dabaake rakho", () => (ran += Speed() > 4.6f ? Time.deltaTime : 0f) > 1.2f,
+                begin: () => { ran = 0f; lastPos = P ? P.transform.position : Vector3.zero; StoryUI.Ensure().Hint(GameInput.UsingTouch ? "RUN" : "SHIFT", Loc.T("Daudo: dabaake rakho")); },
+                end: () => StoryUI.Ensure().Hint(null, null)));
+            m3.steps.Add(new WhenStep("Camera ghumao: mouse (ya screen pe ungli)", () => (looked += Mathf.Abs(GameInput.Look.x) + Mathf.Abs(GameInput.Look.y)) > 140f,
+                begin: () => { looked = 0f; StoryUI.Ensure().Hint(GameInput.UsingTouch ? "DRAG" : "MOUSE", Loc.T("Camera ghumao")); },
+                end: () => StoryUI.Ensure().Hint(null, null)));
+            m3.steps.Add(new WhenStep("Naksha kholo aur band karo: M", () => { if (Minimap.BigMapOpen) mapSeen = true; return mapSeen && !Minimap.BigMapOpen; },
+                begin: () => { mapSeen = false; StoryUI.Ensure().Hint("M", Loc.T("Naksha kholo, phir band karo")); }, end: () => StoryUI.Ensure().Hint(null, null)));
+            m3.steps.Add(new WhenStep("Phone kholo aur band karo: T", () => { if (Phone.IsOpen) phoneSeen = true; return phoneSeen && !Phone.IsOpen; },
+                begin: () => { phoneSeen = false; StoryUI.Ensure().Hint("T", Loc.T("Phone kholo, phir band karo")); }, end: () => StoryUI.Ensure().Hint(null, null)));
             m3.steps.Add(new GoToStep("Jheel ke kinare jaao", StoryWalker.Ground(UncleSpot), 5f));
             list.Add(m3);
 
             var m4 = new Mission { id = "s0_2", title = "A Roof Over My Head", story = true, autoStart = true, giver = StoryWalker.Ground(UncleSpot),
                 intro = "", passNote = "Ghar mil gaya - bistar pe sone se game save hota hai" };
+            m4.onBegin = _ => StoryRules.Intro(null, 0f);
             m4.steps.Add(new TimelineStep(Scene, "c0_2_uncle") { checkpoint = true });
-            m4.steps.Add(new HookStep("", StartWalk));
-            m4.steps.Add(new FollowStep("Uncle ke peeche-peeche chalo", () => walker ? walker.transform : null,
-                () => walker && walker.Arrived && P && Flat(P.transform.position - walker.transform.position) < 7f));
-            m4.steps.Add(new HookStep("", () => { StopWalk(); return null; }));
+            // 29 Nov 2026 (owner: "uncle bike pe lejaaye ghr tk. and proper road se..not wierd route...and bethne ka option
+            // dena"; on foot Uncle went through things and up over the road): Uncle waits on his bike at the road, the
+            // player gets on behind him (E), Uncle rides the roads towards the Zoo Road, then the house
+            m4.steps.Add(new HookStep("", RideReady));
+            bool asked = false;
+            m4.steps.Add(new WhenStep("Uncle ke peeche bike pe baitho", () => SitBehind(ref asked), () => uncleBike ? uncleBike.transform.position : (Vector3?)null,
+                begin: () => { asked = false; StoryUI.Ensure().Hint("E", Loc.T("Uncle ke peeche baitho")); },
+                end: () => StoryUI.Ensure().Hint(null, null)));
+            m4.steps.Add(new HookStep("", Ride));
             m4.steps.Add(new TimelineStep(Scene, "c0_2_house"));
+            m4.steps.Add(new HookStep("", () => { StoryRules.Way(new List<Vector3> { StoryWalker.Ground(HouseFront), Bed() ?? StoryWalker.Ground(HouseFront) }, 12f); return null; }));
             m4.steps.Add(new WhenStep("Ghar ke andar bistar pe so jao (save)", () => HouseBed.SleepCount > sleeps, () => Bed(),
                 begin: () => sleeps = HouseBed.SleepCount));
-            m4.onEnd = ok => StopWalk();
+            m4.onEnd = ok => { StopWalk(); EndRide(); StoryRules.Clear(); };   // the chapter's end: the town opens up
             list.Add(m4);
+        }
+
+        /// <summary>The intro's corridor once the road graph is ready (a straight line could cut across a bend of the road).</summary>
+        static IEnumerator IntroWay()
+        {
+            for (float w = 0f; w < 20f; w += 0.5f)
+            {
+                var pts = new List<Vector3>();
+                if (RoadRoute.ReadyAny() && RoadRoute.Find(StoryWalker.Ground(MallStart), StoryWalker.Ground(UncleSpot), pts) && pts.Count > 1)
+                { StoryRules.Way(pts, 7f); Debug.Log($"[Nainital] chapter 0: the intro's way {pts.Count} points"); yield break; }
+                yield return new WaitForSecondsRealtime(0.5f);
+            }
+            Debug.LogWarning("[Nainital] chapter 0: no road route for the intro's way - left open");
+        }
+
+        /// <summary>The way along the roads from a to b (RoadRoute), else the straight line: the intro's corridor.</summary>
+        static List<Vector3> WayTo(Vector3 a, Vector3 b)
+        {
+            var pts = new List<Vector3>();
+            if (!(RoadRoute.ReadyAny() && RoadRoute.Find(StoryWalker.Ground(a), StoryWalker.Ground(b), pts) && pts.Count > 1))
+            { pts.Clear(); pts.Add(StoryWalker.Ground(a)); pts.Add(StoryWalker.Ground(b)); }
+            return pts;
         }
 
         static int sleeps;
@@ -194,13 +244,148 @@ namespace Nainital
             return dir.sqrMagnitude > 1e-4f ? dir.normalized : Vector3.right;
         }
 
-        // ------------------------------------------------------------------ 0.2: Uncle's walk
+        // ------------------------------------------------------------------ 0.2: Uncle's bike (29 Nov 2026)
+        static BikeRide uncleBike;
+        /// <summary>Tests: an E press by the bike (StoryTest.GetOnBike).</summary>
+        public static bool TestPress;
+        public static Transform UncleBike => uncleBike ? uncleBike.transform : null;
+        static GameObject uncleRider;
+        static List<Vector3> rideWay;
+        const float RideSpeed = 9f;
+
+        /// <summary>Uncle on his bike at the road's left edge by the lake, facing the way to the house (the roads' route).</summary>
+        static IEnumerator RideReady()
+        {
+            EndRide();
+            var lib = VehicleLibrary.Instance;
+            var e = lib ? (lib.Bike("bike_commuter125") ?? lib.PickBike(0.5f)) : null;
+            if (e == null) { Debug.LogWarning("[Nainital] chapter 0: no bike in the library"); yield break; }
+            // the roads' route, never a straight line (29 Nov 2026: just after a start the road graph was not ready yet,
+            // the way came out as 2 points through the houses): wait for it, try again
+            rideWay = null;
+            for (float w = 0f; w < 20f; w += 0.5f)
+            {
+                var pts = new List<Vector3>();
+                if (RoadRoute.ReadyAny() && RoadRoute.Find(StoryWalker.Ground(UncleSpot), StoryWalker.Ground(HouseFront), pts) && pts.Count > 4) { rideWay = pts; break; }
+                yield return new WaitForSecondsRealtime(0.5f);
+            }
+            if (rideWay == null) { Debug.LogWarning("[Nainital] chapter 0: no road route to the house"); rideWay = WayTo(UncleSpot, HouseFront); }
+            Vector3 dir = rideWay.Count > 1 ? rideWay[Mathf.Min(2, rideWay.Count - 1)] - rideWay[0] : Vector3.forward; dir.y = 0f;
+            dir = dir.sqrMagnitude > 1e-4f ? dir.normalized : Vector3.forward;
+            Vector3 at = StoryWalker.Ground(rideWay[0] + LeftOf(dir) * 1.6f + Vector3.up * 2f);
+            var go = BikeRide.Create(e, "Story: Uncle's bike");
+            uncleBike = go.GetComponent<BikeRide>();
+            uncleBike.Place(at, dir);
+            uncleBike.Park();
+            uncleRider = Cutscene.MakePerson("Story: Uncle riding", "m_uncle", false, true, false, out var rig);
+            if (uncleBike.Parts) uncleBike.Parts.Sit(uncleRider.transform, rig, 0);
+            else { uncleRider.transform.SetParent(uncleBike.model, false); uncleRider.transform.localPosition = uncleBike.SeatLocal; }
+            StoryRules.AllowRide = true;
+            // only the way from the railing to the bike
+            StoryRules.Way(new List<Vector3> { StoryWalker.Ground(UncleSpot), at }, 6f);
+            float len = 0f; for (int i = 1; i < rideWay.Count; i++) len += Flat(rideWay[i] - rideWay[i - 1]);
+            Debug.Log($"[Nainital] chapter 0: Uncle's bike at {at:F0}, the ride {rideWay.Count} points, {len:F0} m on the roads");
+            yield break;
+        }
+
+        /// <summary>The player's E by the bike puts him on its back seat; done once he sits there.</summary>
+        static bool SitBehind(ref bool asked)
+        {
+            if (!P || !uncleBike) return false;
+            if (P.CurrentMode == PlayerController.Mode.Mount && !P.Boarding) return true;
+            if (!asked && (GameInput.InteractPressed || TestPress) && Flat(P.transform.position - uncleBike.transform.position) < 3f)
+            {
+                asked = true;
+                if (uncleBike.Parts && uncleBike.Parts.SeatCount > 1) P.BoardPassenger(uncleBike.Parts, 1);
+                else asked = false;
+            }
+            return false;
+        }
+
+        /// <summary>Uncle rides the roads all the way and stops at the road outside the house (owner, 29 Nov 2026: "bike
+        /// properly us ghr ke bhaar hi ruke..ye yaad rkhna"): the bike steers for a point ahead on the way, keeping left,
+        /// slows over the last 25 m and stands. The engine is heard (its pitch with the speed). The ride is long, so it can be
+        /// skipped (hold Esc / Tab, "jo pahucne se 2 second pehle krdega sbkuch"): a short fade and the bike is ~2 s from
+        /// the house, riding on to stop there. Then the screen goes dark and he gets off.</summary>
+        static IEnumerator Ride()
+        {
+            if (!uncleBike || rideWay == null || rideWay.Count < 2) yield break;
+            StoryRules.Corridor.Clear();
+            var ui = StoryUI.Ensure();
+            // the way's length from its start to each point (how far there is still to go)
+            var S = new float[rideWay.Count];
+            for (int k = 1; k < rideWay.Count; k++) S[k] = S[k - 1] + Flat(rideWay[k] - rideWay[k - 1]);
+            float total = S[S.Length - 1];
+            Vector3 KeepLeft(int k)
+            {
+                Vector3 d = rideWay[Mathf.Min(k + 1, rideWay.Count - 1)] - rideWay[Mathf.Max(0, k - 1)]; d.y = 0f;
+                return rideWay[k] + (d.sqrMagnitude > 1e-4f ? LeftOf(d.normalized) * 1.4f : Vector3.zero);
+            }
+            // the engine
+            var eng = uncleBike.gameObject.AddComponent<AudioSource>();
+            eng.clip = Resources.Load<AudioClip>("Audio/veh/eng_bike");
+            eng.loop = true; eng.spatialBlend = 0.6f; eng.minDistance = 4f; eng.maxDistance = 80f; eng.dopplerLevel = 0f;
+            eng.volume = 0.75f * GameSettings.Master; eng.pitch = 0.7f;
+            if (eng.clip) eng.Play();
+            ui.SkipAllowed = true; ui.SkipRequested = false;
+            StoryRules.SkipOffered = true;
+            int i = 1;
+            float t = 0f, still = 0f;
+            while (uncleBike)
+            {
+                Vector3 pos = uncleBike.transform.position;
+                while (i < rideWay.Count - 1 && Flat(rideWay[i] - pos) < 7f) i++;
+                float left = total - S[i] + Flat(rideWay[i] - pos);
+                if (ui.SkipRequested)
+                {
+                    ui.SkipRequested = false;
+                    if (left > 30f)
+                    {
+                        // to ~2 s (20 m) before the stop, behind a short fade
+                        yield return ui.Fade(1f, 0.35f);
+                        int k = S.Length - 1;
+                        while (k > 1 && total - S[k] < 20f) k--;
+                        Vector3 d = rideWay[Mathf.Min(k + 1, rideWay.Count - 1)] - rideWay[k]; d.y = 0f;
+                        uncleBike.Place(StoryWalker.Ground(KeepLeft(k) + Vector3.up * 2f), d.sqrMagnitude > 1e-4f ? d.normalized : uncleBike.Forward);
+                        i = Mathf.Min(k + 1, rideWay.Count - 1);
+                        yield return ui.Fade(0f, 0.35f);
+                        continue;
+                    }
+                }
+                bool last = i >= rideWay.Count - 1;
+                float want = left < 25f ? Mathf.Lerp(0f, RideSpeed, Mathf.Clamp01((left - 2f) / 23f)) : Mathf.Min(RideSpeed, 1.5f + t * 2.2f);
+                uncleBike.Drive(last ? KeepLeft(rideWay.Count - 1) : KeepLeft(i), want, Time.fixedDeltaTime);
+                if (eng) eng.pitch = Mathf.Lerp(eng.pitch, 0.7f + Mathf.Clamp01(uncleBike.Speed / RideSpeed) * 0.6f, Time.fixedDeltaTime * 3f);
+                t += Time.fixedDeltaTime;
+                // there: standing at the road outside the house
+                if (left < 4f && uncleBike.Speed < 0.4f) { if ((still += Time.fixedDeltaTime) > 0.8f) break; }
+                if (t > total / 3f + 60f) break;   // (a safety net: never ride for ever)
+                yield return new WaitForFixedUpdate();
+            }
+            ui.SkipAllowed = false; ui.SkipRequested = false;
+            StoryRules.SkipOffered = false;
+            Debug.Log($"[Nainital] chapter 0: Uncle's bike stopped at {(uncleBike ? uncleBike.transform.position : Vector3.zero):F1}, {t:F0} s");
+            yield return ui.Fade(1f, 0.9f);
+            if (P && uncleBike && uncleBike.Parts) { uncleBike.Parts.Leave(P.transform); P.AlightPassenger(uncleBike.Parts, StoryWalker.Ground(HouseFront)); }
+            yield return new WaitForSecondsRealtime(1.6f);
+            EndRide();
+            StoryRules.AllowRide = false;
+        }
+
+        static void EndRide()
+        {
+            if (uncleRider) Object.Destroy(uncleRider);
+            if (uncleBike) Object.Destroy(uncleBike.gameObject);
+            uncleRider = null; uncleBike = null;
+        }
+
+        // ------------------------------------------------------------------ 0.2: Uncle's walk (before 29 Nov 2026)
         static StoryWalker walker;
 
         static IEnumerator StartWalk()
         {
             StopWalk();
-            var go = Cutscene.MakePerson("Story: Uncle", "m_old_sweater", false, true, false, out var rig);
+            var go = Cutscene.MakePerson("Story: Uncle", "m_uncle", false, true, false, out var rig);
             walker = go.AddComponent<StoryWalker>();
             walker.rig = rig;
             walker.follower = P ? P.transform : null;

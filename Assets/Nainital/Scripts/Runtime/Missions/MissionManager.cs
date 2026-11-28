@@ -17,6 +17,8 @@ namespace Nainital
         public readonly List<Mission> missions = new List<Mission>();
         public Mission Active { get; private set; }
         public MissionStep Step => Active != null && stepIndex < Active.steps.Count ? Active.steps[stepIndex] : null;
+        /// <summary>The step running now (the mission tracker).</summary>
+        public int StepIndex => stepIndex;
         public float TimeLeft { get; private set; }
         public bool Timed { get; private set; }
         public Vector3? CurrentTarget => Step?.Target;
@@ -120,6 +122,8 @@ namespace Nainital
                 GameEvents.ShowToast("Ye mission sirf raat mein milega. (N dabake raat karo)", 3f);
                 return;
             }
+            string no = m.canBegin?.Invoke(fromStep);
+            if (!string.IsNullOrEmpty(no)) { GameEvents.ShowToast(Loc.T(no), 3.5f); return; }
             Active = m;
             stepIndex = Mathf.Clamp(fromStep, 0, Mathf.Max(0, m.steps.Count - 1));
             Timed = false;
@@ -134,6 +138,7 @@ namespace Nainital
         {
             var s = Step;
             if (s == null) return;
+            s.ResetProgress();
             s.Begin();
             if (s.timeLimit > 0f) { TimeLeft = s.timeLimit; Timed = true; }
         }

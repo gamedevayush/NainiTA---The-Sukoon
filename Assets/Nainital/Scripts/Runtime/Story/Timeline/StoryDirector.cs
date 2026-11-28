@@ -46,6 +46,10 @@ namespace Nainital
         public GameObject set;
         [Tooltip("The camera keyed in the timeline; the game camera copies it while the scene plays")]
         public Camera storyCamera;
+        [Tooltip("The film look's vignette in this scene (0 = none) and from which second (29 Nov 2026, owner: no vignette in the trip until the car turns over)")]
+        public float vignette = 0f, vignetteFrom = 0f;
+        /// <summary>The scene's time now (seconds), or -1.</summary>
+        public double Time01 => dir ? dir.time : -1;
         [Tooltip("Where the player is put when the scene ends (empty: he stays where he was)")]
         public Transform playerEnd;
         [Tooltip("The time of day while it plays (-1: as it is)")]
@@ -158,7 +162,9 @@ namespace Nainital
                     dir.Pause();
                     dir.time = q.start;
                     dir.Evaluate();
+                    var held = HoldSounds(q.start);
                     yield return Stop(q);
+                    foreach (var h in held) if (h) { h.Stop(); h.clip = null; h.loop = false; }
                     dir.time = q.end;
                     dir.Evaluate();
                     dir.Resume();
@@ -169,6 +175,33 @@ namespace Nainital
                 yield return null;
             }
             Finish("done");
+        }
+
+        /// <summary>While the timeline waits at a stop (a press, a choice, a QTE) its Audio tracks are paused with it: the
+        /// sounds running at that moment (the fire, the hills, his heartbeat) go on looping on their own sources until it
+        /// moves again (29 Nov 2026).</summary>
+        List<AudioSource> HoldSounds(double t)
+        {
+            var list = new List<AudioSource>();
+            if (!(dir.playableAsset is TimelineAsset tl)) return list;
+            foreach (var tr in tl.GetOutputTracks())
+            {
+                if (!(tr is AudioTrack) || tr.muted) continue;
+                var src = dir.GetGenericBinding(tr) as AudioSource;
+                if (!src) continue;
+                foreach (var c in tr.GetClips())
+                {
+                    if (t < c.start || t >= c.end - 0.25 || !(c.asset is AudioPlayableAsset ap) || !ap.clip) continue;
+                    // a one-shot that is nearly over is not held
+                    if (!ap.loop && c.end - t < 1.0) continue;
+                    src.clip = ap.clip; src.loop = true;
+                    src.time = (float)((t - c.start + c.clipIn) % ap.clip.length);
+                    src.Play();
+                    list.Add(src);
+                    break;
+                }
+            }
+            return list;
         }
 
         IEnumerator Stop((double start, double end, StoryCueClip c) q)
@@ -201,11 +234,11 @@ namespace Nainital
                         if (!string.IsNullOrEmpty(c.flag)) StoryFlags.Set(c.flag, ok ? "1" : "0");
                         Debug.Log($"[Nainital] story timeline {id}: QTE {(ok ? "passed" : "failed")}");
                         if (ok) break;
-                        yield return ui.Fade(1f, 0.5f);
-                        dir.time = a; dir.Evaluate();
-                        ui.Objective(Loc.L("Phir se! Tez dabao", "Again! Press faster"), 3f);
-                        yield return new WaitForSecondsRealtime(0.8f);
-                        yield return ui.Fade(0f, 0.8f);
+                        // not twice (29 Nov 2026, owner: "E dbaake bhaar aane waala 2 baar kyun hua?"): when time runs out he
+                        // makes it anyway - the rest of the clip plays on its own
+                        double from = dir.time;
+                        for (float k = 0f; k < 1f; k += Time.unscaledDeltaTime / 1.2f) { dir.time = from + (a + len - from) * k; dir.Evaluate(); yield return null; }
+                        break;
                     }
                     break;
             }
@@ -217,10 +250,16 @@ namespace Nainital
         public void LineBegin(StoryLineClip l)
         {
             curLine = l;
-            if (l.kind == StoryLineKind.Objective) return;
+            if (l.kind == StoryLineKind.Objective || l.kind == StoryLineKind.Place) return;
             if (l.voice && !skipping && ui && !ui.SkipRequested) { voice.Stop(); voice.clip = l.voice; voice.volume = GameSettings.Master; voice.Play(); }
             if (!string.IsNullOrEmpty(l.who) && set)
-                foreach (var a in set.GetComponentsInChildren<StoryActor>()) if (a.actorName == l.who) { a.Gesture("Talk"); break; }
+                foreach (var a in set.GetComponentsInChildren<StoryActor>())
+                    if (a.actorName == l.who)
+                    {
+                        a.Gesture("Talk");
+                        if (voice.isPlaying && voice.clip == l.voice) MouthTalk.Speak(a.gameObject, voice, l.voice);   // lips follow the voice
+                        break;
+                    }
         }
 
         public void LineFrame(StoryLineClip l, float t, float dur)
@@ -228,6 +267,7 @@ namespace Nainital
             if (!ui) return;
             string text = Txt(l.key, l.en);
             if (l.kind == StoryLineKind.Objective) { ui.Objective(text, Mathf.Max(0.05f, dur - t)); return; }
+            if (l.kind == StoryLineKind.Place) { ui.Place(text, Mathf.Max(0.05f, dur - t)); return; }
             float typeFor = Mathf.Clamp(text.Length / 52f, 0.3f, Mathf.Max(0.3f, dur * 0.6f));
             string who = l.kind == StoryLineKind.Narrator ? "" : Txt(l.nameKey, l.nameEn);
             ui.LineShow(who, text, l.nameColor, Mathf.Clamp01(t / typeFor));
@@ -237,7 +277,7 @@ namespace Nainital
         {
             if (curLine != l) return;
             curLine = null;
-            if (ui && l.kind != StoryLineKind.Objective) ui.HideTalk();
+            if (ui && l.kind != StoryLineKind.Objective && l.kind != StoryLineKind.Place) ui.HideTalk();
         }
 
         // ------------------------------------------------------------------ the camera
@@ -265,7 +305,9 @@ namespace Nainital
                 lookPitch = Mathf.MoveTowards(lookPitch, 0f, Time.unscaledDeltaTime * 60f);
             }
             var st = storyCamera.transform;
-            cam.transform.SetPositionAndRotation(st.position, st.rotation * Quaternion.Euler(-lookPitch, lookYaw, 0f));
+            StoryCinema.Ensure();
+            // + a slow hand-held drift (StoryCinema): a camera with an operator behind it
+            cam.transform.SetPositionAndRotation(st.position, st.rotation * Quaternion.Euler(-lookPitch, lookYaw, 0f) * StoryCinema.Handheld(Time.unscaledTime));
             cam.fieldOfView = storyCamera.fieldOfView;
             cam.nearClipPlane = 0.05f;
         }

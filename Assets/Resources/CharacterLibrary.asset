@@ -151,3 +151,63 @@ MonoBehaviour:
     bodyType: 1
     height: 1.58
     weight: 0.7
+  - id: f_mummy
+    displayName: Mummy
+    prefab: {fileID: 2990681377726599247, guid: b54942c0f98731243a2c6b4be6b5e7ef, type: 3}
+    bodyType: 1
+    height: 1.58
+    weight: 0
+  - id: m_papa
+    displayName: Papa
+    prefab: {fileID: 5808997168902916698, guid: 8112f3c2ea829a148a2a435fab2ce7e2, type: 3}
+    bodyType: 0
+    height: 1.72
+    weight: 0
+  - id: m_uncle
+    displayName: Uncle
+    prefab: {fileID: 5418757616747839131, guid: 1d78c8a05f8763f488b2acc339d85bcb, type: 3}
+    bodyType: 4
+    height: 1.68
+    weight: 0
+  - id: m_doctor
+    displayName: Doctor
+    prefab: {fileID: 1367288613375765750, guid: 1a412e1c0429cc242bc6229279cb0574, type: 3}
+    bodyType: 0
+    height: 1.75
+    weight: 0
+  - id: m_landlord
+    displayName: Landlord
+    prefab: {fileID: 2419757032598954254, guid: caf638ee54117aa438d8000871d732cd, type: 3}
+    bodyType: 4
+    height: 1.66
+    weight: 0
+  - id: f_nurse
+    displayName: Nurse
+    prefab: {fileID: 3097577816279063536, guid: f685bf1715d66ba4c91b0eafeafd171d, type: 3}
+    bodyType: 1
+    height: 1.62
+    weight: 0
+  - id: m_hotel
+    displayName: Sharma ji
+    prefab: {fileID: 7287500931689934668, guid: b99d6cdf98c03764ea1522356ff8b3d0, type: 3}
+    bodyType: 0
+    height: 1.7
+    weight: 0
+  - id: m_rental
+    displayName: Bunty
+    prefab: {fileID: 8768075685104115305, guid: d116b6f3af8763c4b9f888e4d20fe030, type: 3}
+    bodyType: 0
+    height: 1.74
+    weight: 0
+  - id: m_rto
+    displayName: Babu ji
+    prefab: {fileID: 2414311240780643867, guid: cb9afac390f8d6e4b8f07e48fe3bfe90, type: 3}
+    bodyType: 0
+    height: 1.68
+    weight: 0
+  - id: m_examiner
+    displayName: Examiner
+    prefab: {fileID: 3999776404313535696, guid: 20eb1f49f23ce4c4fbb8810a242d1669, type: 3}
+    bodyType: 0
+    height: 1.76
+    weight: 0

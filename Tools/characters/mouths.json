@@ -1,0 +1,80 @@
+{
+ "_note": "Lip line z and corner x per story character (Blender world metres: x right, -y forward, z up), read off a texture map of each face (28 Nov 2026). add_mouth_shapes.py uses them; fbx/tex are file names in Assets/Nainital/Characters/Models and Textures.",
+ "m_papa": {
+  "fbx": "m_papa",
+  "tex": "m_papa",
+  "line": 1.5233,
+  "left": -0.031,
+  "right": 0.0325
+ },
+ "m_player": {
+  "fbx": "m_player",
+  "tex": "m_player",
+  "line": 1.527,
+  "left": -0.024,
+  "right": 0.0295
+ },
+ "f_mummy": {
+  "fbx": "f_mummy",
+  "tex": "f_mummy",
+  "line": 1.3865,
+  "left": -0.031,
+  "right": 0.035
+ },
+ "m_uncle": {
+  "fbx": "m_uncle",
+  "tex": "m_uncle",
+  "line": 1.4561,
+  "left": -0.0315,
+  "right": 0.032
+ },
+ "m_doctor": {
+  "fbx": "m_doctor",
+  "tex": "m_doctor",
+  "line": 1.5366,
+  "left": -0.0255,
+  "right": 0.031
+ },
+ "m_landlord": {
+  "fbx": "m_landlord",
+  "tex": "m_landlord",
+  "line": 1.4547,
+  "left": -0.028,
+  "right": 0.031
+ },
+ "f_nurse": {
+  "fbx": "f_young_denim",
+  "tex": "f_nurse",
+  "line": 1.4565,
+  "left": -0.026,
+  "right": 0.0265
+ },
+ "m_hotel": {
+  "fbx": "m_hotel",
+  "tex": "m_hotel",
+  "line": 1.4967,
+  "left": -0.029,
+  "right": 0.03
+ },
+ "m_rental": {
+  "fbx": "m_rental",
+  "tex": "m_rental",
+  "line": 1.5095,
+  "left": -0.0275,
+  "right": 0.0275
+ },
+ "m_rto": {
+  "fbx": "m_rto",
+  "tex": "m_rto",
+  "line": 1.5369,
+  "left": -0.0325,
+  "right": 0.03
+ },
+ "m_man_flannel": {
+  "fbx": "m_man_flannel",
+  "tex": "m_man_flannel",
+  "line": 1.5606,
+  "left": -0.0275,
+  "right": 0.0275
+ }
+}

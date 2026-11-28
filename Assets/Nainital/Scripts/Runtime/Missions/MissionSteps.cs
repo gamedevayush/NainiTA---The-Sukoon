@@ -14,6 +14,24 @@ namespace Nainital
         public virtual void End() { }
         public abstract bool Done();
         public virtual string Progress => "";
+        /// <summary>How far along this step is, 0..1, for the mission tracker's bar (29 Nov 2026, owner: "mission tracker
+        /// bhi side me dedo..jo task ke dot pe progress bar"); -1 = no bar. By default the way to the step's target: how much
+        /// of the distance from where the step began is behind him.</summary>
+        public virtual float Progress01
+        {
+            get
+            {
+                var t = Target;
+                if (!t.HasValue || !P) return -1f;
+                Vector3 me = P.CurrentMode == PlayerController.Mode.Vehicle && P.Car ? P.Car.transform.position : P.transform.position;
+                float d = new Vector2(me.x - t.Value.x, me.z - t.Value.z).magnitude;
+                if (startDist < 0f) startDist = Mathf.Max(d, 1f);
+                return Mathf.Clamp01(1f - (d - Radius) / Mathf.Max(1f, startDist - Radius));
+            }
+        }
+        float startDist = -1f;
+        /// <summary>The tracker's bar starts from here (MissionManager, when the step begins).</summary>
+        public void ResetProgress() => startDist = -1f;
         /// <summary>A reason when this step has failed the mission (left the uncle behind, damaged the car ...), else null.</summary>
         public virtual string Failed => null;
         /// <summary>A failed mission starts again from the last checkpoint step at or before the one that failed.</summary>
@@ -133,6 +151,7 @@ namespace Nainital
         }
         public override bool Done() => count >= need;
         public override string Progress => $"({count}/{need})";
+        public override float Progress01 => need > 0 ? Mathf.Clamp01(count / (float)need) : -1f;
     }
 
     public class Mission
@@ -147,6 +166,8 @@ namespace Nainital
         public bool story, quiet, autoStart;
         public string passNote;   // a line under MISSION PASSED ("Ghar mil gaya")
         public System.Action<int> onBegin;   // the step it begins at
+        /// <summary>Why it cannot begin now (a retest needs its fee ...), else null; asked before every start and retry.</summary>
+        public System.Func<int, string> canBegin;
         public System.Action<bool> onEnd;    // passed?
     }
 }

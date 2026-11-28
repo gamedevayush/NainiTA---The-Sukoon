@@ -36,6 +36,7 @@ namespace Nainital
         {
             if (!traffic) traffic = GetComponent<TrafficCar>();
             if (!traffic || asked) return;
+            if (StoryRules.Refuse(gameObject, false)) return;   // no licence yet: J rides it as a passenger (AutoRide)
             asked = true;
             traffic.RequestTakeover(p);
             GameEvents.ShowToast("Gaadi ruk rahi hai... driver utrega, phir aap baithoge", 2f);

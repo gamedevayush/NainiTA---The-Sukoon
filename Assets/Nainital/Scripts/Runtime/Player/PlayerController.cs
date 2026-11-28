@@ -155,6 +155,7 @@ namespace Nainital
         /// (no doors - an auto: sitting down), then EnterVehicle.</summary>
         public void BoardVehicle(CarController c)
         {
+            if (StoryRules.Refuse(c.gameObject, false)) return;
             var vp = c.GetComponent<VehicleParts>();
             bool setup = vp && vp.HasSetup, door = setup && OpenCab(vp) == false;
             car = c;
@@ -169,6 +170,7 @@ namespace Nainital
         /// onto the seat, then EnterBike.</summary>
         public void BoardBike(PlayerBike b)
         {
+            if (StoryRules.Refuse(b.gameObject, true)) return;
             var vp = b.Bike.Parts;
             bool setup = vp && vp.HasSetup;
             CurrentMode = Mode.Bike;
@@ -182,6 +184,7 @@ namespace Nainital
         /// does not steer, like the ropeway), then SitPassenger.</summary>
         public void BoardPassenger(VehicleParts vp, int seat)
         {
+            if (StoryRules.NoVehicles && !StoryRules.AllowRide) { GameEvents.ShowToast(Loc.L("Abhi gaadi nahi - pehle ye kaam", "No driving yet - finish this first"), 2f); return; }
             CurrentMode = Mode.Mount;
             Vector3 entry = vp.WayOut(seat, out _);   // (opens the bus's doors)
             Begin(BoardRoutine(entry, () => vp.SeatWorld(seat), () => vp.SeatRotWorld(seat), "StandToSit", 1.1f, 1.6f, vp.PoseOf(seat),
@@ -196,7 +199,11 @@ namespace Nainital
             motor.Controller.enabled = false;
             vp.Sit(transform, rig, seat);
             rig.speed = 0f;
-            if (ThirdPersonCamera.Instance) ThirdPersonCamera.Instance.SetOverride(vp.transform, 13f);
+            // a bus is seen from far behind; a bike's back seat close (29 Nov 2026: Uncle's bike was a speck at 13 m)
+            // (an auto / the tirri: small, close too)
+            var vinfo = vp.GetComponentInParent<VehicleInfo>();
+            float camDist = vp.GetComponentInParent<BikeRide>() ? 5.5f : vinfo && vinfo.length < 4.2f ? 6.5f : 13f;
+            if (ThirdPersonCamera.Instance) ThirdPersonCamera.Instance.SetOverride(vp.transform, camDist);
         }
 
         /// <summary>Off a bus that stands (BusPassenger): up from the seat (SitToStand) and out to its door, then on foot.</summary>
@@ -597,6 +604,7 @@ namespace Nainital
         // ---------------------------------------------------------------- boat
         public void EnterBoat(BoatController b)
         {
+            if (StoryRules.NoVehicles) { GameEvents.ShowToast(Loc.L("Abhi gaadi nahi - pehle ye kaam", "No driving yet - finish this first"), 2f); return; }
             boat = b;
             CurrentMode = Mode.Boat;
             motor.Controller.enabled = false;

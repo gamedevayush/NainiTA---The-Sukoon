@@ -9,9 +9,17 @@ This file holds what was decided after it and how far the missions are built.
   section E (owner picked "Bible jaisi hai waisi").
 - **The 8 old demo missions go** (Nainital Darshan, Gunda Raj Khatam, Naav Race, Taxi Driver, Snow View Parcel, Bandar
   Bhagao, Photo Tour, Raat ki Gasht). Their parts that the story needs (markers, timer, HUD mission card) are reused.
-- **Dialogue: Hindi text + AI voice**, every line voiced, each character with its own voice. Voice engine: Microsoft
-  neural voices through `edge-tts` (hi-IN Madhur / Swara, pitch and rate per character), generated once to files that
-  ship in the game. (The Windows Hindi voices Kalpana / Hemant are not installed since the 26 Nov reinstall.)
+- **Dialogue: Hindi text + AI voice**, every line voiced, each character with its own voice, generated once to files
+  that ship in the game. **Since 28 Nov 2026 (owner: "saare voice isi se... with emotions... perfect lge") the voices
+  are ElevenLabs**: a Hindi voice-library voice per character (`Tools/story/cast.json`: Nikhil = Laksh, Papa = Yatin,
+  Mummy = Kanika, nurse = Zara, doctor = Aakash Aryan, Uncle = Danish Khan, landlord = Kabir), model `eleven_v3`, the
+  emotion from audio tags in each line's `"act"` field in `Tools/story/scenes/*.json` (`[crying]`, `[whispering]`,
+  `[shouting, panicked]` ...; the subtitle stays `"hi"`). Run: `ELEVENLABS_API_KEY=... python Tools/story/build_story.py`
+  (the key only in the environment - this repo is public; the owner's key has TTS + speech-to-text rights only, no
+  voices / user read). Each take is brought to -18 LUFS (whisper / sob lines -20, needs ffmpeg). v3 takes vary: check
+  every new line by ElevenLabs speech-to-text (scribe_v1) against the Hindi - one take dropped half a sentence, one
+  laughed before a sob - and that it ends before the next voiced line on its Timeline. The old edge-tts voices are kept
+  as `"edge"` in cast.json (set `_engine` to anything but `eleven` to use them).
 - **Names:**
   | Who | Name |
   |---|---|
@@ -81,8 +89,127 @@ Code `Assets/Nainital/Scripts/Runtime/Story/Chapter0.cs`; scenes `Tools/story/sc
 **Changed from the bible (tell the owner):** the house's only way in is the Zoo Road from the Snow View Road - ~800 m on
 foot from any point by the lake - so the follow is the first ~300 m and the scene cuts to the house.
 
-**Open:** the doctor and the nurse wear the library's looks (the doctor is "Sardar ji" in a bright festive vest) - a
-white coat outfit would be right; the family car is white (the model's paint); Mummy's head sits low in her seat.
+**Story cast (28 Nov 2026):** each story person has a look of their own in the character library: `m_papa`, `f_mummy`,
+`m_uncle`, `m_doctor` (white coat), `m_landlord`, `f_nurse` (the `f_young_denim` model with its denim recoloured white by
+`Tools/characters/make_nurse_texture.py`). Made by `call CharacterLibraryBuilder.AddStoryCast` (prefabs in
+`Characters/Prefabs`, body meshes straight from the FBX). After any rebuild check each prefab's `m_Mesh` guid resolves to
+an FBX `.meta` - on 28 Nov they pointed at deleted lipsync copies and the cast would have been invisible.
+
+**Timelines (28 Nov 2026):** "weird / empty shots" came from Unity's `EnsureQuaternionContinuity` re-smoothing the
+rotation curves, so every cut swung the camera through the shot held before it. `Editor/StoryAnimFix.cs` makes the keys
+linear and holds cuts; `StoryTimelineBaker` calls it after every bake. The baker also seats people by measurement
+(`FitSeated`: hips 0.5, head under roof - 0.14), frames shots on measured eye points, and holds a first frame where asked
+(`holdFirst`: lying Nikhil = getting_up's first frame). `StorySets.CarInside`: roof lining only over the heads, the
+underbody only under the cabin, dark seats with rounded head rests. Probes: `call StoryProbe.Heads`,
+`call StoryProbe.Renderers` (stray boxes); pictures: `call StoryTimelineShots.Render` (arg `c0_0_trip every 9`).
+
+**Mouths (29 Nov 2026, owner: "blender se iske blendshape bnvaalo ... proper bnaake", "andar teeth jroor lgaana"):** the 7
+story people (m_player, m_papa, f_mummy, m_uncle, m_doctor, m_landlord, and the nurse's f_young_denim) have a real mouth
+built into their FBX in Blender by `Tools/characters/add_mouth_shapes.py` (positions per character in
+`Tools/characters/mouths.json`). The Tripo faces are low-poly with painted lips, so on `Body` (LOD0) it cuts out the
+mouth area and fills it with a ring patch (loops round the lips, a slit between them; positions on the old surface,
+UVs from ONE UV island per face, skin weights from the old surface), a dark-red mouth pocket, upper and lower teeth
+(separate crowns on an arch) and gums. Shape keys: **Jaw_Open, Mouth_O, Mouth_Wide, Mouth_Press** (weight 0 = the face as
+before). `Body_Low`, the armature and the object names are unchanged, so the avatar and the prefabs' references stay.
+Unity: `CharacterAssetImport` turns Import BlendShapes on for these 7 models only. Checks: `call MouthCheck.Check`
+(shapes per prefab), `call MouthCheck.Shots` (Shots/mouth_[id].png), `call MouthCheck.Reimport` after new FBX files.
+- Re-run: `blender -b --factory-startup --python-exit-code 1 -P Tools/characters/add_mouth_shapes.py -- <ORIGINAL fbx>
+  <texture> <out fbx> '<params json>' [preview prefix]`. Input must be the FBX WITHOUT a mouth (it refuses one with shape
+  keys): take it from git history (before 29 Nov). Look at the previews (back-face culling on, as Unity draws).
+- Traps met: the FBX mesh is split at every UV seam (weld first); a new bmesh face's normal is zero until
+  `normal_update()` (inside faces came out culled in Unity); the old custom normals do not survive (cleared); a hole edge
+  that doubles back crosses spokes (fins) - the cut grows until it runs round the mouth; a lip that slopes back under a
+  moustache (landlord) - the pocket goes straight back first; Blender's FBX re-import shows every shape at 1 (Unity: 0).
+- The old `LipSyncBuilder` (mesh copies in Characters/LipSync) is gone.
+- **Driven by the voices (29 Nov):** `Runtime/Story/MouthTalk.cs` on the speaker (added on first use). StoryDirector.LineBegin
+  (Timelines) and Cutscene.Say call `MouthTalk.Speak(person, source, clip)`; while that source plays that clip it reads
+  the output each frame: loudness (against the line's own floor / peak) -> Jaw_Open, bright sound (1.8-4 kHz vs 0.25-1 kHz)
+  -> Mouth_Wide, dark -> Mouth_O, a pause over 0.1 s -> Mouth_Press; it eases shut when the line ends. Unscaled time
+  (story scenes pause the game). Empty output buffers (exactly 0) mid-word are held 0.15 s, else the mouth flaps.
+  Test: `call PlayTest.Begin`, arg `c0_2_uncle` + `call StoryTest.PlayTimeline`, `call StoryTest.Mouths` (weights, level,
+  audio state). Checked 29 Nov: Uncle 0.1-0.99 open with his words, Nikhil's lips on his lines, shut when silent.
+
+**Film look (29 Nov 2026, owner: "cinematic look chahiye proper..best ever...even saare cutscenes"):**
+`Runtime/Story/StoryCinema.cs`, on while any story scene plays (StoryDirector or Cutscene), fading over 0.6 s:
+- a global Volume at priority 10 (base grade 0, High 0.5, night 1 < it < story blur 20) with its OWN profile (so
+  GameSettings.ApplyGraphics does not switch its depth of field off): ACES, cool shadows / warm light (Split Toning
+  0.5 grey = neutral - the first try at 0.40 crushed every face to black), contrast 14, exposure +0.42, a rounded
+  vignette 0.15, film grain Thin1 0.12, chromatic aberration 0.04, bloom 0.65, and NO motion blur (the world's
+  camera-only motion blur smeared the whole frame while the camera rode the moving car - owner, 29 Nov: "itta bhnkr
+  blur kyun aara..or vignette bhi bahut hain"; checked in Play with `call StoryTest.Volumes`);
+- focus: the speaker (MouthTalk.Talking) if on screen, else the face nearest the middle, else the centre ray; racks in
+  0.28 s, snaps on a cut. Gaussian only behind the subject (from 1.6 x focus + 1.5 m): faces always sharp (a Bokeh
+  f/2 focus at 0.9 m blurred the faces themselves);
+- a key light: a warm spot from above-left of the lens on the face in focus (within 12 m), no shadows - the faces in
+  the car were black before;
+- a hand-held drift (StoryCinema.Handheld, a fraction of a degree) added in StoryDirector.LateUpdate;
+- true 2.39:1 bars on any screen (StoryUI, `StoryCinema.BarFraction`, at least 3.5% on a wide phone).
+`StoryTimelineShots` now renders as the game shows it (post-processing on, the film look, focus, key light, bars);
+arg ` post` = post-processing without the film look, ` plain` = the raw camera as before. Before / after of the trip
+every 5 s: `Shots/trip_har5sec_pehle/`, `Shots/trip_har5sec_cinematic/` (`_sheet.jpg` in each).
+
+**Sound design (29 Nov 2026, owner: "SFX lgskte hain koi..to lgaado"):** each scene's bake adds Audio tracks
+(`Cut.Sound` with length / loop / fades / a vehicle to ride on, `Cut.Bed` for 2D loops): the trip has the hills and wind,
+the engine riding on the car, a whoosh into a sub boom at the hit then ringing ears, the fire on the car, a heartbeat
+through the QTE, the blast, both sirens riding on their vehicles and a drone under "Mummy..."; the 108 inside (siren,
+diesel, heart, drone); the hospital monitor, birds, a heartbeat as he wakes and a drone as he cries; lake / birds /
+street beds at Lower Mall and the lake; hills, birds, the keys at "chaabi" and a drone when Uncle has gone at the house;
+a riser under the title cards. New sounds are made from scratch (no licence): `python Tools/story/make_cine_sfx.py` ->
+`Resources/Audio/cine/` (whoosh, boom, ring, heart, monitor, drone, keys, riser). At a stop (press / choice / QTE) the
+timeline is paused, so StoryDirector.HoldSounds keeps the sounds running then looping on their sources until it moves on.
+Check: `call StoryTest.Sounds` in Play (what is playing and the scene time).
+
+**The crash, fixed 29 Nov 2026** (owner: "front seesha white hai..transparent krdo", "car ulti hai to ek cube plane",
+"papa mumy jameen pe pde honge", "laying position se bhaar ... proper window ke andr se"):
+- the car model (car_sedan_compact) paints its front / back windscreens on the body (only the side windows are glass):
+  `StorySets.ClearWindscreens` moves those triangles (above the beltline, sloped, facing ahead / back, off the pillars;
+  1281) into the glass submesh in a copy kept at `Resources/StoryMeshes/<model>_<mesh>_clearglass.asset` (made in the
+  editor, loaded on the phone - vehicle models are not readable there). Delete the file to remake it;
+- the black underbody plate hung at the road's height and stood on the upturned car like a table top; then just inside
+  the body's lowest point it still showed under the doors ("chalti gaadi pe ... cube jameen se thoda upr"): now a
+  car's floor - a ground clearance up (sills - 0.08, measured: sills 0.23, floor 0.15), dark, set in 0.15 m from the
+  sides, no skirts; `StoryVehicle.cabinFloor` keeps its height;
+- the sitters' feet reached the road under the open-bottomed body ("player ka leg bhi dikhra bhaar"):
+  `Runtime/Story/Timeline/SeatedLegs.cs` (on Papa, Mummy, Nikhil while seated upright) turns each lower leg about the
+  knee after the animation, back under the seat first, forward only if that cannot lift it (the driver's pedal leg),
+  until the sole is above the cabin floor; StoryTimelineShots applies it too and logs what it did ("legs:"). Trap: an
+  actor's root carries a plain Animator of its own (the timeline's Move track) - always pick the human one (also fixed
+  in StoryCinema's focus and the shot log);
+- in the roll (screen black, tI+1.2) Papa and Mummy drop onto the roof's inside and lie there (death_back's last frame,
+  which lies ~0.9 m behind its root: facing the back, heads under the dashboard);
+- Nikhil lies face down by the rear window on F's right and crawls out head first through the QTE (the swimming clip
+  scrubbed: it lies face down centred on its root, its underside 0.97 m above it - measured with the new body boxes in
+  StoryTimelineShots' log), slanting across the cabin so his feet stay inside; he gets up by the car; then lies flat
+  (death_back's last frame - getting_up's first frame half sat up in the air); the cameras follow where he now lies.
+Checks: `call StoryProbe.Car` (materials, glass triangles by direction, the body's lowest point vs the ground), peek
+shots `StoryTimelineShots` arg `"56 @After the crash (frame for the shots)|x,y,z|x,y,z"`, and each actor's root / body
+box in the shot log.
+
+**Mission rules (owner, 29 Nov 2026: "ye hmesha yaad rkhna ki kis mission me kitna restrict krna hai...and cutscene me
+kitna rkhan hai"):** `Runtime/Story/StoryRules.cs`. Chapter 0, every mission (also when a save resumes there): no
+vehicles / boats / passenger seats (AllowRide only for Uncle's bike), no attack / kick / block, nobody about (the
+pedestrian, traffic, animal, police, incident managers and the buses switched off), hunger kept full; 0.1's way = the
+roads' route from where he stands to the lake, 7 m wide (pushed back with "Abhi bas nishaan ki taraf chalo"); 0.2: the
+railing to the bike, then the house to the bed. Cleared when the chapter ends (the bed). Each new mission writes its own
+line here. Trap: RoadRoute found the road graph through the TrafficManager - with the traffic off it found none and every
+route was a straight line (fixed: inactive included).
+
+**0.1 tutorial:** W, S, A, D one at a time, a big key in the middle of the screen (`StoryUI.Hint`), then Shift, the
+camera, M, T, the lake.
+
+**0.2 Uncle's bike (29 Nov 2026):** after the lake scene Uncle waits on a bike (bike_commuter125) at the road's left
+edge; "E: Uncle ke peeche baitho" puts the player on its back seat; Uncle rides the roads' route (Lower Mall one-way to
+Tallital, the Mall Road back to Mallital, the Snow View Road, the Zoo Road: 1521 m, ~3 min) keeping left and **stops at
+the road outside the house** (owner's rule: a ride ends where it is going); the engine is heard; "Skip: hold Esc" jumps
+to ~2 s before the stop. Then the house scene. Test: `StoryTest.Mission` arg `s0_2 1`, `StoryTest.GetOnBike`,
+`StoryTest.Skip`.
+
+**Cutscene details now standard:** no click to start a scene (an auto gap + a place card low on the screen:
+`Cut.Place`); talkers in a plain idle and looking at whom they talk to (`StoryLook`, the neck turns); vignette only
+where the mood needs it (`StoryDirector.vignette` / `vignetteFrom`); no blur. The teaser's CinematicAnimation must not
+play on awake (it moved the game's camera).
+
+**Open:** the family car is white (the model's paint).
 
 ## How to test (bridge, Play mode)
 

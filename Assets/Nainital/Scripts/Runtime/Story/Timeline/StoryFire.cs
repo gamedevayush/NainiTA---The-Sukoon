@@ -10,6 +10,8 @@ namespace Nainital
     public class StoryFire : MonoBehaviour
     {
         public float grow = 30f;
+        [Tooltip("Switched on with a blast: a fireball, then burning at full size at once (29 Nov 2026: the car going up)")]
+        public bool blast;
         ParticleSystem flames;
         Light glow;
         AudioSource loop;
@@ -18,6 +20,7 @@ namespace Nainital
         void OnEnable()
         {
             age = 0f;
+            if (blast && Application.isPlaying) { VehicleDamage.Fireball(transform.position + Vector3.up * 0.5f); age = grow; }
             if (flames) return;
             flames = VehicleDamage.Fire(transform, Vector3.zero);
             VehicleDamage.Smoke(transform, new Vector3(0f, 0.6f, -0.2f), true);

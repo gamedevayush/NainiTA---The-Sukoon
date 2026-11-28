@@ -30,8 +30,10 @@ namespace Nainital
         Canvas canvas;
         RectTransform barTop, barBottom;
         Image fade;
-        CanvasGroup talkGroup, choiceGroup, skipGroup, qteGroup, objGroup;
-        Text nameText, bodyText, nextMark, objText, skipText, qteText, qteKey;
+        CanvasGroup talkGroup, choiceGroup, skipGroup, qteGroup, objGroup, placeGroup, hintGroup;
+        Text nameText, bodyText, nextMark, objText, skipText, qteText, qteKey, placeText;
+        float placeLife;
+        Text hintKey, hintText; bool hintOn;
         Image skipFill, qteFill, talkPanel;
         RectTransform choiceRoot;
         TapButton screenTap;
@@ -94,6 +96,10 @@ namespace Nainital
             skipText = UiKit.Txt("Skip text", skipGroup.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-106f, -44f), new Vector2(420f, 36f), 24, TextAnchor.MiddleRight, HudStyle.InkDim);
 
             // the QTE: a big key and a bar in the middle
+            // a tutorial's key in the middle of the screen (29 Nov 2026, owner: "WASD me ek ek krke mid screen pe btaao")
+            hintGroup = Group("Hint", root);
+            hintKey = UiKit.Txt("Hint key", hintGroup.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 90f), new Vector2(420f, 140f), 96, TextAnchor.MiddleCenter, HudStyle.Marigold, true);
+            hintText = UiKit.Txt("Hint text", hintGroup.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(1000f, 60f), 34, TextAnchor.MiddleCenter, HudStyle.Ink, true);
             qteGroup = Group("QTE", root);
             qteKey = UiKit.Txt("QTE key", qteGroup.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(240f, 120f), 86, TextAnchor.MiddleCenter, HudStyle.Marigold, true);
             qteText = UiKit.Txt("QTE text", qteGroup.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), new Vector2(900f, 50f), 32, TextAnchor.MiddleCenter, HudStyle.Ink, true);
@@ -105,6 +111,9 @@ namespace Nainital
             // the objective (top middle, under the bar)
             objGroup = Group("Objective", root);
             objText = UiKit.Txt("Objective", objGroup.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(1200f, 60f), 34, TextAnchor.MiddleCenter, HudStyle.Ink, true);
+            // a place's name low on the screen, as a film puts it (29 Nov 2026, owner: "neeche likhke bhi aaye hosptial")
+            placeGroup = Group("Place", root);
+            placeText = UiKit.Txt("Place", placeGroup.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 210f), new Vector2(1200f, 70f), 40, TextAnchor.MiddleCenter, HudStyle.Ink, true);
 
             fade = UiKit.FullImg("Fade", root, new Color(0, 0, 0, 0));
             fade.transform.SetAsLastSibling();
@@ -139,6 +148,20 @@ namespace Nainital
         /// <summary>0 sharp .. 1 a half-awake blur with dark edges.</summary>
         public void Blur(float v) => blurTarget = Mathf.Clamp01(v);
         public void BlurNow(float v) { blurTarget = blur = Mathf.Clamp01(v); ApplyBlur(); }
+
+        /// <summary>A tutorial hint in the middle of the screen: a big key and what it does; null hides it.</summary>
+        public void Hint(string key, string text)
+        {
+            hintOn = !string.IsNullOrEmpty(key) || !string.IsNullOrEmpty(text);
+            if (hintOn) { hintKey.text = key ?? ""; hintText.text = text ?? ""; }
+        }
+
+        /// <summary>A place's name low in the frame for `seconds` (fades in and out).</summary>
+        public void Place(string text, float seconds = 3f)
+        {
+            placeText.text = text;
+            placeLife = string.IsNullOrEmpty(text) ? 0f : seconds;
+        }
 
         public void Objective(string text, float seconds = 6f)
         {
@@ -334,12 +357,19 @@ namespace Nainital
         {
             float dt = Time.unscaledDeltaTime;
             bars = Mathf.MoveTowards(bars, barsTarget, dt * 2.2f);
-            float h = UiKit.EaseInOut(bars) * BarFrac * ((RectTransform)canvas.transform).rect.height;
+            var cr = ((RectTransform)canvas.transform).rect;
+            // true 2.39:1 on any screen (StoryCinema), at least a thin bar on a phone that is already wide
+            float frac = Mathf.Max(0.035f, StoryCinema.BarFraction(cr.width / Mathf.Max(1f, cr.height)));
+            float h = UiKit.EaseInOut(bars) * frac * cr.height;
             barTop.sizeDelta = new Vector2(0f, h);
             barBottom.sizeDelta = new Vector2(0f, h);
 
             if (objLife > 0f) { objLife -= dt; objGroup.alpha = Mathf.Clamp01(objLife * 2f) * Mathf.Clamp01(objGroup.alpha + dt * 4f); }
             else objGroup.alpha = 0f;
+            hintGroup.alpha = Mathf.MoveTowards(hintGroup.alpha, hintOn ? 1f : 0f, dt * 4f);
+            if (hintOn) hintKey.rectTransform.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(Time.unscaledTime * 4f));
+            if (placeLife > 0f) { placeLife -= dt; placeGroup.alpha = Mathf.Clamp01(placeLife * 1.5f) * Mathf.Clamp01(placeGroup.alpha + dt * 1.5f); }
+            else placeGroup.alpha = 0f;
 
             // hold to skip
             var kb = Keyboard.current; var pad = Gamepad.current;
@@ -364,8 +394,9 @@ namespace Nainital
                 blurVol.isGlobal = true;
                 blurVol.priority = 20f;
                 var p = ScriptableObject.CreateInstance<VolumeProfile>();
+                // (29 Nov 2026: no blur anywhere - the "blur" of a story moment is a vignette only)
                 dof = p.Add<DepthOfField>(true);
-                dof.mode.Override(DepthOfFieldMode.Gaussian);
+                dof.mode.Override(DepthOfFieldMode.Off);
                 dof.gaussianStart.Override(0f);
                 dof.gaussianEnd.Override(1f);
                 dof.gaussianMaxRadius.Override(1.5f);
@@ -377,7 +408,6 @@ namespace Nainital
             }
             blurVol.weight = blur;
             blurVol.enabled = blur > 0.001f;
-            if (dof) { dof.gaussianEnd.Override(Mathf.Lerp(30f, 0.5f, blur)); dof.gaussianMaxRadius.Override(Mathf.Lerp(0.5f, 1.5f, blur)); }
             if (vig) vig.intensity.Override(Mathf.Lerp(0f, 0.55f, blur));
         }
 

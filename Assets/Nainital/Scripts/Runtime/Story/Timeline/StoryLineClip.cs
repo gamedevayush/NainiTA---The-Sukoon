@@ -5,7 +5,7 @@ using UnityEngine.Timeline;
 
 namespace Nainital
 {
-    public enum StoryLineKind { Say, Narrator, Objective }
+    public enum StoryLineKind { Say, Narrator, Objective, Place }
 
     /// <summary>
     /// One line of a story timeline (owner, 26 Nov 2026: "timeline pe shift krdo"): who says it, the Hinglish key, the

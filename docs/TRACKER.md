@@ -1188,3 +1188,124 @@ bike_commuter100.json / bus_roadways.json (20:38) kept.
   sunrise (MorningShot 6-10 s), then the 10 timeline shots each day -> strobe -> night at its midpoint, place titles
   "Name (Day/Night)" flipping with the strobe, hook / title / clue / "Directed by @gamedevayush" / CTA / end card,
   progress bar, game ambience + synth SFX. The day / night films: python build.py films (not made yet).
+
+## 28 Nov 2026 (night, main PC) - Chapter 0 voices from ElevenLabs, with emotion
+
+- Owner: "game me jitne voice hain vo isise leke change krdo..but with emotions..perfect lge ...mummy papa and saare scene
+  ka..filhaal mission first ka kro" (his ElevenLabs key; it has TTS + speech-to-text rights only, no voice / user listing).
+- Voices from the ElevenLabs Hindi voice library (ids from json2video's listing; TTS with them works without adding them),
+  model eleven_v3 with emotion tags per line (`"act"` in Tools/story/scenes/*.json). build_story.py: `tts_eleven`, key from
+  ELEVENLABS_API_KEY only, loudness evened to -18 LUFS (-20 whisper / sob) because takes differed by 12 dB (-11.9 .. -24).
+- Checked every line with ElevenLabs speech-to-text against the Hindi (scratch voiceqc.py): first takes dropped
+  "मिलेंगे, उस दिन" from Mummy's line (1.76 s) and laughed before Nikhil's sob "पापा..." - both retaken; Nikhil's
+  "अंकल, मेरे साथ..." (7.9 s) ran past Uncle's next line at 6.9 s - a 6.2 s take kept. All 27 now say the Hindi (STT writes
+  Uncle / please / side in English letters - same words).
+- Timeline fit: every line ends before the next voiced clip; two run past their own clip end (Papa's "अरे!" 1.8 / 1.3 s,
+  sirens "पापा..." 3.0 / 2.3 s) - the voice plays on (it stops only at the next voiced line or the scene's end), as before.
+- Not yet heard in Play mode.
+
+## 28 Nov 2026 (night, later) - story cast, timeline cuts, lipsync parked
+
+- Story cast looks in the library (m_papa, f_mummy, m_uncle, m_doctor, m_landlord, f_nurse) and every Chapter 0 timeline
+  re-baked with "force" (trip now 83.2 s). Cuts fixed: `StoryAnimFix` (linear keys, cuts held) undoes
+  EnsureQuaternionContinuity, which had swung the camera through each held shot. Car inside: no extra cubes over the seats.
+- Lipsync tried (`LipSyncBuilder`, MouthOpen blend shape): the shape builds, but after rebuilds the prefabs' meshes
+  loaded as null. Copies deleted, m_player.prefab restored from git; the 6 story prefabs still pointed at the deleted
+  meshes (fileID 4300000, guids not in any .meta). Fixed 23:30 with `call CharacterLibraryBuilder.AddStoryCast`: every
+  prefab's body mesh now resolves to its FBX; `StoryTimelineShots` of trip / hospital / house / uncle show all six.
+- Open: lipsync (see STORY.md), voices + cuts not yet heard / seen in Play by the owner.
+
+## 29 Nov 2026 (after midnight) - real mouths from Blender, with teeth
+
+- Owner: "blender se iske blendshape bnvaalo... proper bnaake", then "andar teeth jroor lgaana...vrna gnda lgeag".
+- `Tools/characters/add_mouth_shapes.py` + `mouths.json`: ring patch round the lips with a slit, mouth pocket, teeth
+  (8 crowns per row on an arch, lower row rides the jaw), gums; shape keys Jaw_Open / Mouth_O / Mouth_Wide / Mouth_Press
+  on Body of the 7 story models. Checked in Blender (front + three-quarter, back-face culling) and in Unity
+  (`MouthCheck.Check`: all 7 prefabs show the 4 shapes, 21 bones, LOD1 unchanged; `MouthCheck.Shots`).
+- Fixed on the way: UV-island smears, blotchy normals, fins at the corners (hole edge doubling back; cos-spaced spokes),
+  landlord's lip behind the moustache, inside faces culled in Unity (zero normals of new faces).
+- Voice -> mouth: `MouthTalk` (live loudness + brightness of the playing line), hooked into StoryDirector.LineBegin and
+  Cutscene.Say. Play test of c0_2_uncle: weights follow the words, speakers switch right. Bugs on the way: Time.deltaTime
+  is 0 in story scenes (timeScale 0) -> unscaled; GetOutputData returns empty buffers on some frames -> hold 0.15 s.
+- Open: the owner's look at it in Play (close-ups would show it best); all uncommitted.
+
+## 29 Nov 2026 (~00:30-01:00) - film look and sound for every cutscene; trip pictures every 5 s
+
+- Owner: "cinematic look chahiye proper..best ever...even saare cutscenes..and yaar mujhe 5 sec ke photos dedo first
+  timeline ke", then "SFX lgskte hain koi..to lgaado".
+- Found: the timeline pictures came from the Story Camera with post-processing off, while the game shows the game camera
+  (post on) - the shot tool now renders the game's look.
+- StoryCinema (grade, focus, key light, hand-held, 2.39 bars) - see STORY.md "Film look". First grade crushed faces
+  (Split Toning colours below 0.5 grey darken); fixed and compared plain / post / film on three trip frames.
+- Sound design for all six timelines + make_cine_sfx.py; all six re-baked with "force" (they were unchanged since the
+  28 Nov 23:02 bake). Play test of the trip: every sound on time; at the QTE stop all sound went silent (timeline
+  paused) -> StoryDirector.HoldSounds; after: sirens, fire and drone to the end.
+- Open: the crash pose (car above the road, Nikhil tilted, 60-75 s); the owner to hear it in Play; all uncommitted.
+
+## 29 Nov 2026 (~01:10) - the crash: clear windscreen, no slab, parents lying, Nikhil crawls out
+
+- Owner: front glass white, a cube/plane on the upturned car, parents lying not seated, Nikhil out lying down through
+  the window. Found by probes, not guesses: the windscreens are painted body (glass submesh = side windows only); the
+  plate hung below the floor; death_back lies behind its root; swimming lies face down 0.97 m above its root.
+- Fixed in StorySets (clear-glass mesh asset, plate inside the floor) and the trip bake (parents, crawl, flat lying,
+  cameras). Trip re-baked with force; peek shots from front / both sides / back and the shot log's body boxes checked.
+- Open: not yet seen in Play by the owner; all uncommitted.
+
+## 29 Nov 2026 (~01:17) - cutscene blur and vignette toned down
+
+- Owner's Play screenshot: very blurry, heavy vignette. `call StoryTest.Volumes` in Play: the world's camera-only motion
+  blur (0.22 / High 0.26) smeared everything while the camera rode the car, plus a Bokeh focus 0.91 m f/2. StoryCinema
+  now: motion blur 0, Gaussian background-only focus, vignette 0.15, grain / chroma / bloom down. Before / after Play
+  captures: Shots/play_blurcheck.png (before), play_blurcheck2/3.png (after) - the faces sharp.
+
+## 29 Nov 2026 (~01:27) - the moving car: no slab, no feet under it
+
+- Owner: "chlti gaadi pe abhi bhi ek cube aara jameen se thoda upr..and appne player ka leg bhi dikhra bhaar". Low side
+  peeks at 12 s / 30 s showed the plate and the shoes under the doors. Floor now at a ground clearance and set in;
+  SeatedLegs folds the legs (log: Mummy / Nikhil 81-96 deg back, Papa's left 93 back, his pedal leg 36 forward; all soles
+  above the 0.19 m floor). Found on the way: the actor root's non-human Animator was picked before the body's.
+
+## 29 Nov 2026 (~01:30-02:25) - the owner's 23-point list after playing Chapter 0
+
+- List with his words and what was done: docs/owner_issues_2026-11-29/LIST.md (all 23 ticked; 4 = the blast's look and
+  9 = the doctor's voice want his eyes / ears).
+- New: StoryRules, StoryLook, StoryUI.Hint / Place, StoryFire.blast, Uncle's bike ride (Chapter0), SeatedLegs-era cameras;
+  all six timelines re-baked with force. Play-tested: the trip's QTE once + the sounds, the hospital voices, the ride (full
+  and skipped), the restriction rules' road-graph bug.
+
+## 29 Nov 2026 (~02:30-03:30) - Chapter 1 started (pushed half-way on the owner's word)
+
+Owner: "theek hai...ab next missions ki trf bhdo...agla bhi krdo..acche se krna ..limitation restirction pe dhyaan dena";
+plan approved ("thjesahi hai sab"): 1.1 Rooms for Tourists, 1.2 Wheels for Hire, 1.3 Paperwork, 1.4 Car Test, 1.5 Scooty
+Test; medium money (commission Rs 200 / 400 / 500, rental cut Rs 150, expired-DL fine Rs 500, DL fees Rs 600, retest
+Rs 300); no driving till the DL; no fighting in missions. Plus "mission tracker bhi side me dedo..jo task ke dot pe
+progress bar" and "tirri chlaane ka E dedo..or bhethne ka J".
+
+Done (compiles; not play-tested yet):
+- Mission tracker on the HUD's side: each step a dot (done teal, now marigold pulsing with a bar, to come hollow);
+  `MissionStep.Progress01` (the way to the target by default), `MissionManager.StepIndex`, `HUD.UpdateTracker`.
+- `AutoRide`: J by a slow auto / tirri rides it as a passenger to the mission's target (else pick Mallital / Tallital /
+  Mall Road / Snow View); fare Rs 30 + Rs 15 a km on arrival; J again gets off; a story companion rides along. E still
+  takes the wheel (TrafficCarEntry) - only with a car licence.
+- Licence lock: `StoryRules.Refuse(vehicle, twoWheeler)` in CarController / TrafficCarEntry / PlayerBike /
+  PlayerController: after the prologue no car before flag `dl_car` (1.4), no bike before `dl_bike` (1.5);
+  `StoryRules.Allowed` = the test vehicle. `VehicleDamage.Knocked` (static event) for the test's touch meter.
+- Cast: m_hotel (Sharma ji), m_rental (Bunty), m_rto (Babu ji), m_man_flannel (examiner) got Blender mouths + teeth
+  (Tools/characters/mouths.json), story prefabs rebuilt (33). Voices picked (ElevenLabs Hindi library, from the
+  json2video list): Sharma ji = Raju zT03pEAEi0VHKciJODfn, Bunty = Bunty 7b9mYhmnp0y2qSH1FnBL, Babu ji = Grandpa Danish
+  iBRcUZbbi4hxPMzDCm71, examiner = Taksh qDuRKMlYmrm8trt5QyBn; tourists Leo / Simran / Manav / Bhoomika, customers
+  Samay / Abhii / Sara. The key is in the user env var ELEVENLABS_API_KEY (TTS works; listing voices is refused).
+- `StoryNpc` (a story person in the world: "?" / "!" mark, E to talk, follows his footsteps, rides along in an auto,
+  barks a line with voice + subtitle + mouth), `StoryTalk` (face to face, then a code scene), Cutscene: world people as
+  actors (`prop`), everyone looks at the speaker (`StoryLook.target`), no talking gesture, `placecard` op;
+  `Mission.canBegin` (a retest needs its fee); `LicenceCard` (photo rendered from the customer's face, name, number,
+  classes, valid till, today's date).
+- Places measured (world.json + shots `Shots/c1p_sheet.jpg`, `c1q_sheet.jpg`): Hotel Jheel Darshan = the 5-storey
+  building on the Upper Mall, front (740.3, -516.8) facing (-0.92, -0.40); Pahadi Basera = the blue building by the
+  Bhawali road, front (916.1, -1227.5) facing (0.84, 0.55); Parivaar Inn = Zoo Road, front (978.3, -986.7) facing
+  (-0.77, -0.63); tourists at the New Bus Station shelter (~879, -1180); Ghumakkad Rentals in front of the Tallital
+  Roadways station, front (820.8, -1170.6) facing (0.97, 0.22); ARTO counter at (838.8, -1138.5) facing (0.11, 0.99).
+
+Next: Chapter1.cs (missions + jobs + the driving tests), the scene line files c1_*.json + voices (build_story.py),
+signboards (3D letters baked in the editor), the stall / counter sets, then play tests of every mission and frame checks.
+

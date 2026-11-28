@@ -63,6 +63,9 @@ namespace Nainital
             bonnet = new Vector3(0f, H * 0.72f, L * 0.36f);
         }
 
+        /// <summary>Any vehicle knocked into something (how hard, where): the driving test's touch meter (Chapter 1).</summary>
+        public static event System.Action<VehicleDamage, float, Vector3> Knocked;
+
         void OnCollisionEnter(Collision c)
         {
             if (Wrecked || rb.isKinematic && c.rigidbody == null) return;
@@ -74,6 +77,7 @@ namespace Nainital
             if (dv < 2.5f || cooldown > 0f) return;
             cooldown = 0.6f;
             Vector3 at = c.contactCount > 0 ? c.GetContact(0).point : transform.position;
+            Knocked?.Invoke(this, dv, at);
             // a traffic car working its way out of a tight spot (braking, backing out: TrafficCar.Touched) bumps
             // the walls again and again - those bumps are not crashes: a thud, no count towards smoke and fire (five
             // traffic cars on road 90 caught fire that way, 22 Nov 2026); a real knock (over 6 m/s) still counts
@@ -329,7 +333,7 @@ namespace Nainital
             return ps;
         }
 
-        static void Fireball(Vector3 at)
+        internal static void Fireball(Vector3 at)   // (also the story's blast, StoryFire.blast)
         {
             var root = new GameObject("Explosion");
             root.transform.position = at;

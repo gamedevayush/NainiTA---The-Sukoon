@@ -43,6 +43,129 @@ namespace Nainital.EditorTools
             Debug.Log(d.Play(null) ? "[Nainital] story test: playing " + d.id : "[Nainital] story test: could not play " + d.id);
         }
 
+        /// <summary>Play mode: play a Story_C0 timeline scene by id (arg.txt, e.g. c0_2_uncle). Bridge: call StoryTest.PlayTimeline.</summary>
+        public static void PlayTimeline()
+        {
+            if (!Application.isPlaying) { Debug.Log("[Nainital] story test: not in Play mode"); return; }
+            string id = Arg();
+            foreach (var d in Object.FindObjectsByType<StoryDirector>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (d.id != id && d.name != id) continue;
+                var mm = MissionManager.Instance;
+                if (mm && mm.Active != null) mm.Abort();
+                if (StoryDirector.Current) StoryDirector.Current.StopNow();
+                Debug.Log(d.Play(null) ? "[Nainital] story test: playing timeline " + id : "[Nainital] story test: could not play " + id);
+                return;
+            }
+            Debug.Log("[Nainital] story test: no timeline scene " + id);
+        }
+
+        /// <summary>Play mode, mission s0_2: the player next to Uncle's bike and E pressed (tests). Bridge: call StoryTest.GetOnBike.</summary>
+        public static void GetOnBike()
+        {
+            var b = Chapter0.UncleBike; var p = PlayerController.Instance;
+            if (!b || !p) { Debug.Log("[Nainital] story test: no bike / player"); return; }
+            var cc = p.GetComponent<CharacterController>(); if (cc) cc.enabled = false;
+            p.transform.position = b.position - b.right * 1.2f + Vector3.up * 0.2f;
+            if (cc) cc.enabled = true;
+            Chapter0.TestPress = true;
+            EditorApplication.delayCall += () => { Chapter0.TestPress = false; };
+            Debug.Log($"[Nainital] story test: by the bike at {b.position:F1}, E");
+        }
+
+        /// <summary>The teaser's timelines (CinematicAnimation, MorningShot) must not play when the game starts (owner, 29 Nov
+        /// 2026: "camera shake ... vo cinematic teaser ... uski clips chlri thi ... usko bnd kro"): Play On Awake off, the
+        /// world scene saved. CinemaRunner still plays them for a render. Bridge: call StoryTest.TeaserOff (edit mode).</summary>
+        public static void TeaserOff()
+        {
+            if (Application.isPlaying) { Debug.Log("[Nainital] teaser off: leave Play mode first"); return; }
+            var sb = new System.Text.StringBuilder();
+            foreach (var d in Object.FindObjectsByType<UnityEngine.Playables.PlayableDirector>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (d.name != "CinematicAnimation" && d.name != "MorningShot") continue;
+                sb.Append($"{d.name}: play on awake {d.playOnAwake}");
+                if (d.playOnAwake)
+                {
+                    d.playOnAwake = false;
+                    EditorUtility.SetDirty(d);
+                    UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(d.gameObject.scene);
+                    UnityEditor.SceneManagement.EditorSceneManager.SaveScene(d.gameObject.scene);
+                    sb.Append(" -> off, scene saved");
+                }
+                sb.AppendLine();
+            }
+            Debug.Log("[Nainital] teaser off\n" + sb);
+        }
+
+        /// <summary>Every story voice clip as Unity has it imported (frequency, length): 44.1 kHz = ElevenLabs, 24 kHz = the
+        /// old edge-tts. Bridge: call StoryTest.Clips.</summary>
+        public static void Clips()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var g in AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Resources/Voices/Story" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(g);
+                var c = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                if (c) sb.AppendLine($"{path.Replace("Assets/Resources/Voices/Story/", "")}: {c.frequency} Hz {c.length:F2} s");
+            }
+            Debug.Log("[Nainital] voice clips\n" + sb);
+        }
+
+        /// <summary>Play mode: every Volume that is on (priority, weight) with its depth of field and vignette, and the
+        /// camera's post-processing. Bridge: call StoryTest.Volumes.</summary>
+        public static void Volumes()
+        {
+            var sb = new System.Text.StringBuilder();
+            var cam = Camera.main;
+            if (cam) { var cd = cam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); sb.AppendLine($"camera {cam.name} post {(cd ? cd.renderPostProcessing : false)} fov {cam.fieldOfView:F0} size {cam.pixelWidth}x{cam.pixelHeight}"); }
+            foreach (var v in Object.FindObjectsByType<UnityEngine.Rendering.Volume>(FindObjectsSortMode.None))
+            {
+                if (!v.isActiveAndEnabled || v.weight <= 0f) continue;
+                var p = v.HasInstantiatedProfile() ? v.profile : v.sharedProfile;
+                sb.Append($"{v.name} prio {v.priority} weight {v.weight:F2}");
+                if (p && p.TryGet<UnityEngine.Rendering.Universal.DepthOfField>(out var d) && d.active)
+                    sb.Append($" | DOF {d.mode.value} (set {d.mode.overrideState}) focus {d.focusDistance.value:F2} f/{d.aperture.value:F1} {d.focalLength.value:F0}mm gauss {d.gaussianStart.value:F1}-{d.gaussianEnd.value:F1} r{d.gaussianMaxRadius.value:F1}");
+                if (p && p.TryGet<UnityEngine.Rendering.Universal.Vignette>(out var vg) && vg.active && vg.intensity.overrideState) sb.Append($" | vignette {vg.intensity.value:F2}");
+                if (p && p.TryGet<UnityEngine.Rendering.Universal.MotionBlur>(out var mb) && mb.active && mb.intensity.overrideState) sb.Append($" | motion blur {mb.intensity.value:F2}");
+                sb.AppendLine();
+            }
+            Debug.Log("[Nainital] volumes\n" + sb);
+        }
+
+        /// <summary>Play mode: the story's sounds playing right now (the timeline's "Sound ..." sources) and the scene time.
+        /// Bridge: call StoryTest.Sounds.</summary>
+        public static void Sounds()
+        {
+            var sb = new System.Text.StringBuilder();
+            var d = StoryDirector.Current;
+            var pd = d ? d.GetComponent<UnityEngine.Playables.PlayableDirector>() : null;
+            sb.Append(pd ? $"t {pd.time:F1}:" : "no story:");
+            foreach (var s in Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+                if (s.isPlaying && s.name.StartsWith("Sound ")) sb.Append(' ').Append(s.name.Substring(6)).Append(s.clip ? "" : "?");
+            Debug.Log("[Nainital] sounds " + sb);
+        }
+
+        /// <summary>Play mode: every talking mouth's weights right now (Jaw_Open / Mouth_O / Mouth_Wide / Mouth_Press).
+        /// Bridge: call StoryTest.Mouths.</summary>
+        public static void Mouths()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var m in Object.FindObjectsByType<MouthTalk>(FindObjectsSortMode.None))
+            {
+                sb.Append(m.name).Append(':');
+                foreach (var r in m.GetComponentsInChildren<SkinnedMeshRenderer>())
+                {
+                    var mesh = r.sharedMesh;
+                    if (!mesh || mesh.GetBlendShapeIndex("Jaw_Open") < 0) continue;
+                    foreach (var s in new[] { "Jaw_Open", "Mouth_O", "Mouth_Wide", "Mouth_Press" })
+                        sb.Append($" {s} {r.GetBlendShapeWeight(mesh.GetBlendShapeIndex(s)):F0}");
+                }
+                sb.Append("  | ").AppendLine(m.State);
+            }
+            sb.AppendLine($"audio: volume {AudioListener.volume} paused {AudioListener.pause} listeners {Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length} muted {UnityEditor.EditorUtility.audioMasterMute}");
+            Debug.Log("[Nainital] mouths " + (sb.Length == 0 ? "(none talking yet)" : "\n" + sb));
+        }
+
         [MenuItem("Nainital/Story/Stop the story scene (Play mode)")]
         public static void StopMenu() => Stop();
 

@@ -89,7 +89,12 @@ namespace Nainital
                 t.lod0Distance = new[] { 55f, 85f, 110f }[q];
             }
             foreach (var v in Object.FindObjectsByType<Volume>(FindObjectsSortMode.None))
-                if (v.sharedProfile && v.sharedProfile.TryGet<DepthOfField>(out var dof)) dof.active = q == 2;
+            {
+                // no blur in the game (29 Nov 2026, owner: "blur htaado har jagah se ..sirf vignette dena in game also"):
+                // depth of field and motion blur off in every grade
+                if (v.sharedProfile && v.sharedProfile.TryGet<DepthOfField>(out var dof)) dof.active = false;
+                if (v.sharedProfile && v.sharedProfile.TryGet<MotionBlur>(out var mbl)) mbl.active = false;
+            }
             HighGrade(q == 2);
             ApplyCull(Camera.main);
             ApplyPhoneShadows(q);
@@ -167,7 +172,7 @@ namespace Nainital
                 var vig = p.Add<Vignette>(true);
                 vig.intensity.Override(0.22f);
                 vig.smoothness.Override(0.45f);
-                var mb = p.Add<MotionBlur>(true);
+                var mb = p.Add<MotionBlur>(false);   // (off since 29 Nov 2026: no blur in the game)
                 mb.quality.Override(MotionBlurQuality.Medium);
                 mb.intensity.Override(0.26f);
                 highVol.sharedProfile = p;

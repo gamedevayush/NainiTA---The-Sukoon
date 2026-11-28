@@ -43,7 +43,8 @@ namespace Nainital
         public static bool ReadyAny()
         {
             if (net && pos != null) return true;
-            var tm = Object.FindAnyObjectByType<TrafficManager>();
+            // (also when the traffic is switched off - a story mission's StoryRules: the network is an asset, 29 Nov 2026)
+            var tm = Object.FindAnyObjectByType<TrafficManager>(FindObjectsInactive.Include);
             return tm && Ready(tm.network);
         }
 

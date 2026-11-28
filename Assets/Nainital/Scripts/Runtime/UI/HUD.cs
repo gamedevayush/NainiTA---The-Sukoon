@@ -26,6 +26,11 @@ namespace Nainital
         Image vignette;
         Text placeText, clockText, promptText, promptKey, dialogTitle, dialogBody, helpText, moneyText, moneyDelta;
         Text objTitle, objText, timerText, bannerTitle, bannerSub, revealText;
+        // the mission tracker (29 Nov 2026, owner: "mission tracker bhi side me dedo..jo task ke dot pe progress bar"): one
+        // row per task - a dot (done / now / next), its words, a bar under the one being done
+        const int TrackRows = 8;
+        readonly System.Collections.Generic.List<(RectTransform row, Image dot, Image ring, Text text, Image barBg, Image barFill)> trackRows =
+            new System.Collections.Generic.List<(RectTransform, Image, Image, Text, Image, Image)>();
         RectTransform promptPanel, objPanel, timerPill, bannerRt, revealLine, toastRoot, moneyDeltaRt, sideButtons, tray;
         GameObject dialogPanel, helpPanel, promptKeyChip, areaInfo;
         CanvasGroup hudGroup;
@@ -303,6 +308,20 @@ namespace Nainital
                 .GetComponent<Shadow>().enabled = false;
             objTitle = TxtB("ObjTitle", op.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -46), new Vector2(516, 42), 34, TextAnchor.MiddleLeft, HudStyle.Ink);
             objText = Txt("ObjText", op.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -90), new Vector2(516, 60), 27, TextAnchor.UpperLeft, HudStyle.InkDim);
+            for (int k = 0; k < TrackRows; k++)
+            {
+                var row = Rect("Task " + k, op.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -88 - k * 40), new Vector2(530, 40));
+                var ring = Img("Ring", row, new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(16, 0), new Vector2(18, 18), HudStyle.InkDim);
+                ring.sprite = HudStyle.RingSprite; ring.raycastTarget = false;
+                var dot = Img("Dot", row, new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(16, 0), new Vector2(12, 12), HudStyle.Marigold);
+                dot.sprite = HudStyle.Disc; dot.raycastTarget = false;
+                var tx = Txt("Text", row, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(38, 0), new Vector2(490, 38), 24, TextAnchor.MiddleLeft, HudStyle.InkDim);
+                var bg = Img("Bar", row, new Vector2(0, 0), new Vector2(0, 0.5f), new Vector2(38, -4), new Vector2(300, 6), new Color(1f, 1f, 1f, 0.14f));
+                bg.sprite = HudStyle.RoundedSmall; bg.type = Image.Type.Sliced; bg.raycastTarget = false;
+                var fill = Img("Fill", bg.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(0, 6), HudStyle.Marigold);
+                fill.sprite = HudStyle.RoundedSmall; fill.type = Image.Type.Sliced; fill.raycastTarget = false;
+                trackRows.Add((row, dot, ring, tx, bg, fill));
+            }
             objPanel.gameObject.SetActive(false);
 
             var tp = Panel("Timer", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(200, 66), HudStyle.Glass);
@@ -644,9 +663,7 @@ namespace Nainital
             if (active)
             {
                 objTitle.text = Loc.T(mmgr.Active.title);
-                string prog = Loc.T(mmgr.Step.Progress);
-                objText.text = Loc.T(mmgr.Step.text) + (prog.Length > 0 ? "  <color=#FFB829>" + prog + "</color>" : "");
-                objPanel.sizeDelta = new Vector2(560, Mathf.Max(150f, 104f + objText.preferredHeight + 10f));
+                UpdateTracker(mmgr, t);
             }
             bool timed = active && mmgr.Timed;
             if (timerPill.gameObject.activeSelf != timed) timerPill.gameObject.SetActive(timed);
@@ -697,6 +714,53 @@ namespace Nainital
             }
             for (int i = toasts.Count - 1; i >= 0; i--)
                 if (toasts[i].age > toasts[i].life) { Destroy(toasts[i].rt.gameObject); toasts.RemoveAt(i); }
+        }
+
+        /// <summary>The tracker's rows: the tasks with words (hooks and scenes have none), a window round the one being done.</summary>
+        void UpdateTracker(MissionManager mmgr, float time)
+        {
+            var steps = mmgr.Active.steps;
+            int cur = mmgr.StepIndex;
+            var vis = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < steps.Count; i++) if (!string.IsNullOrEmpty(steps[i].text)) vis.Add(i);
+            // the current row: the step running, else (a scene / hook runs) the next one with words
+            int curRow = vis.FindIndex(i => i >= cur);
+            if (curRow < 0) curRow = vis.Count;
+            int first = Mathf.Clamp(curRow - 2, 0, Mathf.Max(0, vis.Count - TrackRows));
+            float y = -88f;
+            objText.text = "";
+            for (int k = 0; k < TrackRows; k++)
+            {
+                var r = trackRows[k];
+                int vi = first + k;
+                bool on = vi < vis.Count;
+                if (r.row.gameObject.activeSelf != on) r.row.gameObject.SetActive(on);
+                if (!on) continue;
+                int si = vis[vi];
+                var st = steps[si];
+                bool done = si < cur, now = si == cur;
+                r.row.anchoredPosition = new Vector2(20, y);
+                string words = Loc.T(st.text);
+                if (now) { string prog = Loc.T(st.Progress); if (prog.Length > 0) words += "  <color=#FFB829>" + prog + "</color>"; }
+                r.text.text = words;
+                r.text.color = done ? new Color(HudStyle.InkDim.r, HudStyle.InkDim.g, HudStyle.InkDim.b, 0.55f) : now ? HudStyle.Ink : HudStyle.InkDim;
+                r.text.fontSize = now ? 26 : 23;
+                r.ring.enabled = !done;
+                r.ring.color = now ? HudStyle.Marigold : new Color(1f, 1f, 1f, 0.35f);
+                r.dot.enabled = done || now;
+                r.dot.color = done ? HudStyle.Teal : HudStyle.Marigold;
+                r.dot.rectTransform.sizeDelta = Vector2.one * (now ? 10f + 2f * Mathf.Sin(time * 4f) : 9f);
+                float p = now ? st.Progress01 : -1f;
+                bool bar = p >= 0f;
+                if (r.barBg.gameObject.activeSelf != bar) r.barBg.gameObject.SetActive(bar);
+                if (bar)
+                {
+                    r.barFill.rectTransform.sizeDelta = new Vector2(Mathf.Lerp(r.barFill.rectTransform.sizeDelta.x, 300f * p, Time.unscaledDeltaTime * 6f), 6f);
+                    r.barFill.color = Color.Lerp(HudStyle.Marigold, HudStyle.Teal, p);
+                }
+                y -= now && bar ? 50f : 38f;
+            }
+            objPanel.sizeDelta = new Vector2(560, Mathf.Max(130f, -y + 18f));
         }
 
         void UpdateSpeedometer()

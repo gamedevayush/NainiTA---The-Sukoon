@@ -414,7 +414,7 @@ namespace Nainital
             {
                 if (!vol) MakeVolume();
                 float w = Mathf.SmoothStep(0f, 1f, blurShown);
-                if (blurShown > 0.5f) w += 0.12f * (blurShown - 0.5f) * 2f * Mathf.Sin(Time.unscaledTime * 1.3f);
+                // (no woozy swell since 29 Nov 2026: it read as the camera shaking)
                 vol.weight = Mathf.Clamp01(w);
                 if (!vol.enabled) vol.enabled = true;
             }
@@ -435,14 +435,15 @@ namespace Nainital
             vol.weight = 0f;
             prof = ScriptableObject.CreateInstance<VolumeProfile>();
             prof.name = "HungerBlur";
+            // no blur (29 Nov 2026, owner: "blur htaado har jagah se ..sirf vignette dena in game also"): vignette and colour only
             var dof = prof.Add<DepthOfField>(false);
-            dof.mode.Override(DepthOfFieldMode.Gaussian);
+            dof.mode.Override(DepthOfFieldMode.Off);
             dof.gaussianStart.Override(0.3f);
             dof.gaussianEnd.Override(5f);
             dof.gaussianMaxRadius.Override(1.5f);
             dof.highQualitySampling.Override(false);
             var vig = prof.Add<Vignette>(false);
-            vig.intensity.Override(0.48f);
+            vig.intensity.Override(0.36f);
             vig.smoothness.Override(0.6f);
             var col = prof.Add<ColorAdjustments>(false);
             col.saturation.Override(-40f);

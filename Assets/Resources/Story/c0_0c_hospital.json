@@ -9,7 +9,7 @@
       "name": "nurse",
       "nameKey": "Nurse",
       "nameEn": "Nurse",
-      "look": "f_young_denim",
+      "look": "f_nurse",
       "female": true,
       "color": "#9be7c4",
       "hidden": true
@@ -18,7 +18,7 @@
       "name": "doctor",
       "nameKey": "Doctor",
       "nameEn": "Doctor",
-      "look": "goan_sardar",
+      "look": "m_doctor",
       "color": "#e8e8e8",
       "hidden": true
     },

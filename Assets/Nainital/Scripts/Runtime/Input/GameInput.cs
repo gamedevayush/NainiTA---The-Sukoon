@@ -142,6 +142,8 @@ namespace Nainital
             RollPressed = tRoll || (kb != null && (kb.leftCtrlKey.wasPressedThisFrame || kb.cKey.wasPressedThisFrame)) ||
                           (pad != null && pad.buttonEast.wasPressedThisFrame);
             InteractPressed = tInteract || (kb != null && kb.eKey.wasPressedThisFrame) || (pad != null && pad.rightShoulder.wasPressedThisFrame);
+            // J: a ride as a passenger (an auto / the tirri: AutoRide; owner, 29 Nov 2026: "tirri chlaane ka E dedo..or bhethne ka J")
+            RidePressed = Take(ref TouchRide) || (kb != null && kb.jKey.wasPressedThisFrame) || (pad != null && pad.dpad.down.wasPressedThisFrame);
             NightTogglePressed = (kb != null && kb.nKey.wasPressedThisFrame) || (pad != null && pad.selectButton.wasPressedThisFrame);
             BlockHeld = rmb || (kb != null && kb.qKey.isPressed) || (pad != null && pad.leftTrigger.isPressed) || TouchBlock;
             SprintHeld = (kb != null && kb.leftShiftKey.isPressed) || (pad != null && (pad.leftStickButton.isPressed || pad.rightTrigger.isPressed)) || TouchSprint;
@@ -155,13 +157,18 @@ namespace Nainital
             {
                 // a cutscene runs (Story/Cutscene.cs): the game hears nothing; the story UI reads the keys itself
                 Move = Look = Vector2.zero; Zoom = 0f;
-                JumpPressed = AttackPressed = KickPressed = RollPressed = InteractPressed = NightTogglePressed = false;
+                JumpPressed = AttackPressed = KickPressed = RollPressed = InteractPressed = NightTogglePressed = RidePressed = false;
                 BlockHeld = SprintHeld = WalkHeld = JumpHeld = MapPressed = PausePressed = HornPressed = CameraPressed = false;
             }
+            // a story mission without fighting (StoryRules, the intro): no punches, kicks or blocks
+            if (StoryRules.NoCombat) { AttackPressed = KickPressed = false; BlockHeld = false; }
+            if (StoryRules.SkipOffered) PausePressed = false;   // (held Esc skips the ride)
         }
 
         /// <summary>A cutscene has the controls (Cutscene): every gameplay input reads as nothing.</summary>
         public static bool StoryLock;
+        /// <summary>J this frame: get in an auto / the tirri as a passenger (or out of it). TouchRide: the on-screen button.</summary>
+        public static bool RidePressed, TouchRide;
 
         /// <summary>The view in a vehicle: behind it / through his own eyes (ThirdPersonCamera, V / the Camera button).</summary>
         public static bool CameraPressed, TouchCamera;

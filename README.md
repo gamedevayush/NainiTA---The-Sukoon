@@ -115,6 +115,22 @@ The quick way: close Unity and run `Tools/pipeline/make_ipa.ps1` (see the helper
   (hour 6) in the woods (birds + rooster near) and on Mall Road (no rooster, birds faint).
 
 - The barricades of the Mallital one-way are BACK (26 Nov, below).
+- 28 Nov: Chapter 0's 27 voice lines are now ElevenLabs voices with emotion (docs/STORY.md, "Dialogue"). Same files and
+  GUIDs, so the Timelines took them as they are. Waiting for the owner's ears; not yet heard in Play.
+- 28 Nov: story cast looks (Papa, Mummy, Uncle, doctor in a white coat, landlord, nurse in white), all six Chapter 0
+  timelines re-baked, the camera no longer swings through cuts (`StoryAnimFix`), car inside without stray cubes. Lipsync
+  started and parked (docs/STORY.md): the prefabs are on the FBX meshes again.
+- 29 Nov: the 7 story people have real mouths made in Blender (lips that part, mouth inside, teeth, gums) with shapes
+  Jaw_Open / Mouth_O / Mouth_Wide / Mouth_Press (docs/STORY.md "Mouths"), moved by the voice while a line plays
+  (`MouthTalk`, Timelines and Cutscene).
+- 29 Nov: every cutscene has a film look (grade, focus on the speaker, a key light on faces, hand-held camera, 2.39:1
+  bars: `StoryCinema`) and sound design (ambience, engine, crash, ringing ears, heartbeat, fire, sirens, drones, keys).
+- 29 Nov (03:30): **Chapter 1 IN PROGRESS, half built, not playable yet** (docs/TRACKER.md "Chapter 1 started"). In:
+  the side mission tracker (dots + a bar on the current step, HUD), J = ride an auto / tirri as a passenger (AutoRide,
+  fare Rs 30 + Rs 15/km), the driving licence lock (no car before the car test, no bike/scooty before the scooty test:
+  `StoryRules.Refuse`), the Chapter 1 cast with Blender mouths (Sharma ji, Bunty, Babu ji, examiner), people standing
+  in the world who talk / follow / ride along (`StoryNpc`), the DL card check (`LicenceCard`). Not yet: Chapter1.cs (the
+  five missions and the jobs), the scene lines + voices, signboards, play tests.
 
 ### 27 Nov 2026 - Timeline cutscenes, the sun fix, cinematics and the trailer (CLAUDE.md "Cinematics")
 
