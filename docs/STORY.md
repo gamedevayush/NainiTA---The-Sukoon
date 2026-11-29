@@ -217,3 +217,23 @@ play on awake (it moved the game's camera).
 `StoryTest.Mash` (QTE presses), `StoryTest.Pick` (arg 1..4), `StoryTest.Lang` (`hi` / `en`), `StoryTest.FastWalk` (arg
 factor) + `StoryTest.BehindUncle`, `FreeroamTest.Sleep`; `capture name` for shots. `StoryTest.ResetStory` forgets the
 s0_* passes. End with `call PlayTest.End` (puts the save back).
+
+## Chapter 2 - 2.1 Sightseeing Rounds: design (29 Nov 2026 night; owner away - "self decision", check with him)
+
+From the bible: the owner gives a car once; on the Mall Road a tourist picks a 6-point or 12-point package; fuel check ->
+the petrol pump; stop at every point (the tourist gets out and back in); back to the start; pay = package - petrol,
+less for damage / for running over the tourist's time.
+
+Decided here (amounts were pending in section D - change freely):
+- The "owner" = **Sharma ji** (Hotel Jheel Darshan) - his Chapter 1 end call already says "ab gaadi chala sakte ho... ek
+  bada kaam hai". Giver: his door; begins only with the car licence (flag dl_car). His hotel's white taxi (Ertiga-type),
+  given with ~5 L in it the first time so the pump is learnt (Tallital or Sukhatal, Rs 100 / L, VehicleFuel).
+- Pick-up: the Mallital boat point road (Mall Road's north end). The tourist family waits there.
+- **6-point (city) Rs 1,200**: Naina Devi Temple, Snow View, Tiffin Top (road below), Raj Bhavan, the Zoo, Tower 360.
+  **12-point Rs 2,200**: those + Eco Cave Garden, Lovers Point, Land's End, Khurpatal View Point, Sariyatal, Khurpatal.
+  The car stops at the road point nearest each place (RoadRoute.Nearest).
+- At a point: stop within 30 m, the tourist steps out, a place card + one line from them (voiced), ~6 s, back in. No
+  long waits (owner: "user bore na ho"); the order is free - the GPS takes him to the nearest point left.
+- Pay: package - Rs 100 a knock (the touch meter of the tests, no fail) - Rs 300 if over the time (6-point 12 min,
+  12-point 25 min); the car wrecked = fail, retry from the pick-up. Repeatable later as a job (new tourists).
+- Lines: Tools/story/scenes/c2_tour.json (Sharma ji, the tourist family's father "Mr. Bansal", a child), voiced.

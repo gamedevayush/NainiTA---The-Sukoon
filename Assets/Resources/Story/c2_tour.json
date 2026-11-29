@@ -1,0 +1,220 @@
+{
+  "id": "c2_tour",
+  "title": "2.1 Sightseeing Rounds (lines; put together in Chapter2.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "sharma",
+      "nameKey": "Sharma ji",
+      "nameEn": "Sharma ji",
+      "look": "m_hotel",
+      "color": "#ffd27a",
+      "prop": true
+    },
+    {
+      "name": "bansal",
+      "nameKey": "Mrs. Bansal",
+      "nameEn": "Mrs. Bansal",
+      "look": "f_mummy",
+      "female": true,
+      "color": "#f7a6c8",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "s2_1",
+      "who": "sharma",
+      "key": "Arre Nikhil, aa gaye! Licence mubarak ho. Ab suno - hotel ki ek gaadi khaali padi hai.",
+      "en": "Arre Nikhil, you came! Congrats on the licence. Now listen - one of the hotel's cars is sitting idle.",
+      "voice": "Voices/Story/c2_tour/01"
+    },
+    {
+      "op": "say",
+      "name": "s2_2",
+      "who": "sharma",
+      "key": "Tourists ko Nainital ghumana hai - chhe jagah ya baarah jagah ka package. Jitna ghumaoge, utna kamaoge.",
+      "en": "Show tourists around Nainital - a six-place or a twelve-place package. The more you show, the more you earn.",
+      "voice": "Voices/Story/c2_tour/02"
+    },
+    {
+      "op": "say",
+      "name": "nik_s2",
+      "who": "player",
+      "key": "Bilkul Sharma ji. Tourist kahan se lena hai?",
+      "en": "Sure, Sharma ji. Where do I pick the tourist up?",
+      "voice": "Voices/Story/c2_tour/03"
+    },
+    {
+      "op": "say",
+      "name": "s2_3",
+      "who": "sharma",
+      "key": "Mallital, boat point ke paas. Mrs. Bansal family ke saath wait kar rahi hain. Aur haan - petrol kam hai, pehle pump pe bharwa lena.",
+      "en": "Mallital, by the boat point. Mrs. Bansal is waiting with her family. And yes - it's low on petrol, fill it at the pump first.",
+      "voice": "Voices/Story/c2_tour/04"
+    },
+    {
+      "op": "say",
+      "name": "s2_4",
+      "who": "sharma",
+      "key": "Aur dhyan se chalana - gaadi meri hai, tumhari nahi!",
+      "en": "And drive carefully - the car is mine, not yours!",
+      "voice": "Voices/Story/c2_tour/05"
+    },
+    {
+      "op": "say",
+      "name": "b_ask",
+      "who": "bansal",
+      "key": "Namaste bhaiya! Hum pehli baar Nainital aaye hain. Kaun sa package hai aapke paas?",
+      "en": "Namaste bhaiya! It's our first time in Nainital. Which package do you have?",
+      "voice": "Voices/Story/c2_tour/06"
+    },
+    {
+      "op": "say",
+      "name": "b_6",
+      "who": "bansal",
+      "key": "Chalo, chhe wala hi theek hai. Bachche jaldi thak jaate hain.",
+      "en": "Let's take the six then. The kids tire quickly.",
+      "voice": "Voices/Story/c2_tour/07"
+    },
+    {
+      "op": "say",
+      "name": "b_12",
+      "who": "bansal",
+      "key": "Baarah wala! Jab aaye hain to poora dekh ke hi jaayenge.",
+      "en": "The twelve! Now that we're here, we'll see all of it.",
+      "voice": "Voices/Story/c2_tour/08"
+    },
+    {
+      "op": "say",
+      "name": "b_go",
+      "who": "bansal",
+      "key": "Chaliye bhaiya, aaram se chalana. Pahadi raaste se dar lagta hai.",
+      "en": "Let's go, bhaiya - drive gently. Hill roads scare me.",
+      "voice": "Voices/Story/c2_tour/09"
+    },
+    {
+      "op": "say",
+      "name": "p_naina",
+      "who": "bansal",
+      "key": "Jai Mata Di! Naina Devi ke darshan ho gaye, mann shaant ho gaya.",
+      "en": "Jai Mata Di! We saw Naina Devi - my heart feels at peace.",
+      "voice": "Voices/Story/c2_tour/10"
+    },
+    {
+      "op": "say",
+      "name": "p_snow",
+      "who": "bansal",
+      "key": "Wah! Yahan se to poora shehar dikhta hai... aur door barf wale pahad!",
+      "en": "Wow! You can see the whole town from here... and the snowy peaks far away!",
+      "voice": "Voices/Story/c2_tour/11"
+    },
+    {
+      "op": "say",
+      "name": "p_tiffin",
+      "who": "bansal",
+      "key": "Tiffin Top... naam hi kitna pyaara hai! Ek photo kheench do na bhaiya.",
+      "en": "Tiffin Top... what a sweet name! Take a photo of us, bhaiya?",
+      "voice": "Voices/Story/c2_tour/12"
+    },
+    {
+      "op": "say",
+      "name": "p_raj",
+      "who": "bansal",
+      "key": "Raj Bhavan! Angrezon ke zamane ki building, kitni sundar hai.",
+      "en": "Raj Bhavan! A building from the British days - so beautiful.",
+      "voice": "Voices/Story/c2_tour/13"
+    },
+    {
+      "op": "say",
+      "name": "p_zoo",
+      "who": "bansal",
+      "key": "Bachche to zoo dekh ke pagal ho gaye - inhe tiger dekhna hai!",
+      "en": "The kids have gone wild over the zoo - they want to see the tiger!",
+      "voice": "Voices/Story/c2_tour/14"
+    },
+    {
+      "op": "say",
+      "name": "p_tower",
+      "who": "bansal",
+      "key": "Tower 360... bachche go-kart pe jaane ki zid kar rahe hain!",
+      "en": "Tower 360... the kids are begging to go on the go-karts!",
+      "voice": "Voices/Story/c2_tour/15"
+    },
+    {
+      "op": "say",
+      "name": "p_eco",
+      "who": "bansal",
+      "key": "Eco Cave! Andar ghus ke dekhenge, bada maza aayega.",
+      "en": "Eco Cave! We'll crawl inside - it'll be fun.",
+      "voice": "Voices/Story/c2_tour/16"
+    },
+    {
+      "op": "say",
+      "name": "p_lovers",
+      "who": "bansal",
+      "key": "Lovers Point... bhaiya, yahan aapki bhi koi kahani hai kya?",
+      "en": "Lovers Point... bhaiya, do you have a story here too?",
+      "voice": "Voices/Story/c2_tour/17"
+    },
+    {
+      "op": "say",
+      "name": "p_lands",
+      "who": "bansal",
+      "key": "Land's End - lagta hai duniya yahin khatam ho jaati hai.",
+      "en": "Land's End - feels like the world ends right here.",
+      "voice": "Voices/Story/c2_tour/18"
+    },
+    {
+      "op": "say",
+      "name": "p_khview",
+      "who": "bansal",
+      "key": "Upar se Khurpatal ki jheel... hari-hari, kitni pyaari.",
+      "en": "Khurpatal lake from up here... so green, so lovely.",
+      "voice": "Voices/Story/c2_tour/19"
+    },
+    {
+      "op": "say",
+      "name": "p_sariya",
+      "who": "bansal",
+      "key": "Sariyatal ka paani kitna saaf hai! Yahan to pikanik banti hai.",
+      "en": "Sariyatal's water is so clear! This is a picnic spot.",
+      "voice": "Voices/Story/c2_tour/20"
+    },
+    {
+      "op": "say",
+      "name": "p_khur",
+      "who": "bansal",
+      "key": "Khurpatal pahunch gaye! Yahan ki shaanti... ghar jaane ka mann hi nahi.",
+      "en": "We made it to Khurpatal! The calm here... I don't want to go home.",
+      "voice": "Voices/Story/c2_tour/21"
+    },
+    {
+      "op": "say",
+      "name": "b_end",
+      "who": "bansal",
+      "key": "Bahut maza aaya bhaiya! Ye lijiye aapke paise. Agli baar phir aapke saath hi ghoomenge.",
+      "en": "That was lovely, bhaiya! Here's your money. Next time we'll go round with you again.",
+      "voice": "Voices/Story/c2_tour/22"
+    },
+    {
+      "op": "say",
+      "name": "b_dent",
+      "who": "bansal",
+      "key": "Gaadi thodi thok di aapne... thode paise kam rakhti hoon.",
+      "en": "You bumped the car a bit... I'll keep a little back.",
+      "voice": "Voices/Story/c2_tour/23"
+    },
+    {
+      "op": "say",
+      "name": "b_late",
+      "who": "bansal",
+      "key": "Bahut der ho gayi bhaiya, humari bus chhoot jaati! Thoda kam dungi.",
+      "en": "It got very late, bhaiya - we nearly missed our bus! I'll pay a bit less.",
+      "voice": "Voices/Story/c2_tour/24"
+    }
+  ]
+}

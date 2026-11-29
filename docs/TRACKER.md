@@ -1392,3 +1392,12 @@ sits right of the radar / place card (they overlapped); bus list max 6 rows; the
 "Hold Esc to skip" once Uncle's talk is done.
 Not tested: driving the tests through (needs hands on the wheel), the Load Game menu item, the AC bus (not built).
 Next: Chapter 2 - Sharma ji's "bada kaam" (docs/STORY.md Chapter 2).
+
+## 29 Nov 2026 (~22:50) - Chapter 2 started: 2.1 Sightseeing Rounds (design: docs/STORY.md, my own calls - check them)
+- Runtime/Story/Chapter2.cs (s2_1 in the chain after s1_5): Sharma ji's scene -> the hotel's taxi by the road (5 L: the
+  pump first) -> Mrs. Bansal at the Mallital boat point, talk through the window, 6-point Rs 1,200 / 12-point Rs 2,200
+  -> each point: stop within 30 m, she gets out, place card + her line, back in -> back to the boat point, paid less
+  Rs 100 a knock / Rs 300 late. 24 lines voiced (c2_tour.json; "bansal" = Mehra's voice).
+- Play-tested: the mission starts at Sharma ji, his scene plays, the tracker lists the 5 steps, the car stands on the
+  road. NOT yet: the pump step, the pick-up talk + package choice, the stops, the pay (all need driving).
+Next: drive 2.1 through (pump, Bansal, a 6-point tour), then 2.2 Tower 360 (go-karts, bumper cars).

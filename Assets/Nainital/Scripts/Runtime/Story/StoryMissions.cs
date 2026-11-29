@@ -30,6 +30,7 @@ namespace Nainital
             chain.Clear();
             Chapter0.Build(chain);
             Chapter1.Build(chain);
+            Chapter2.Build(chain);
             into.AddRange(chain);
             Debug.Log($"[Nainital] story: {chain.Count} missions, next = {(Next != null ? Next.id : "none")}");
         }

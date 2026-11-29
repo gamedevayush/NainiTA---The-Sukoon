@@ -63,7 +63,7 @@ namespace Nainital
 
             // Sharma ji: always at his door
             var sh = Ensure("c1_sharma", "sharma", "m_hotel", false, false, Chapter1.SharmaSpot, Chapter1.Hotels[1].outDir);
-            sh.Mark(free && Next("s1_1") ? "!" : null);
+            sh.Mark(free && (Next("s1_1") || Next("s2_1")) ? "!" : null);   // (2.1: his car, 29 Nov)
             sh.talkPrompt = "Sharma ji se baat karo";
             sh.talk = free && Done("s1_1") ? (Action)(() => sh.Bark("c1_sharma", "again")) : null;
 

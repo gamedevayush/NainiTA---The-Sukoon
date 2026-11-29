@@ -31,6 +31,8 @@
                 "edge": { "voice": "hi-IN-MadhurNeural", "pitch": "+2Hz", "rate": "+6%" } },
   "mehra":    { "eleven": { "id": "6kpMXeRmTQXHAKa2goju", "name": "Bhoomika (middle-aged, warm, trustworthy)", "model": "eleven_v3", "stability": 0.5 },
                 "edge": { "voice": "hi-IN-SwaraNeural", "pitch": "-8Hz", "rate": "-6%" } },
+  "bansal":   { "eleven": { "id": "6kpMXeRmTQXHAKa2goju", "name": "Bhoomika (middle-aged, warm, trustworthy)", "model": "eleven_v3", "stability": 0.5 },
+                "edge": { "voice": "hi-IN-SwaraNeural", "pitch": "-8Hz", "rate": "-6%" } },
   "kartik":   { "eleven": { "id": "ZmMj3zzbqPXpZPgBcZU8", "name": "Samay (young, casual)", "model": "eleven_v3", "stability": 0.5 },
                 "edge": { "voice": "hi-IN-MadhurNeural", "pitch": "+10Hz", "rate": "+4%" } },
   "pinku":    { "eleven": { "id": "tVeibrRmkweME2rrFZAs", "name": "Abhii (young, energetic)", "model": "eleven_v3", "stability": 0.5 },
