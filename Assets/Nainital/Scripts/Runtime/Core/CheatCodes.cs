@@ -6,7 +6,8 @@ namespace Nainital
     /// <summary>
     /// Cheat box: ` (backquote) or F1 on a keyboard, or three quick taps in the top-right corner on a phone.
     /// Codes: JEEVAN full health, AMAR god mode on/off, GAADI a car, TAXI a taxi, BUS a bus, JEEP an SUV,
-    /// UDAAN a jetpack on/off, SAFAR a list of places to teleport to (also F2), POLICE one more wanted star, SHANTI no stars.
+    /// UDAAN a jetpack on/off, SAFAR a list of places to teleport to (also F2), POLICE one more wanted star, SHANTI no stars,
+    /// PAISA Rs 10,000, LICENCE both driving licences (testing).
     /// </summary>
     public class CheatCodes : MonoBehaviour
     {
@@ -143,6 +144,14 @@ namespace Nainital
                     if (WeatherSystem.Instance) { WeatherSystem.Instance.autoCycle = true; WeatherSystem.Instance.Set(WeatherSystem.Kind.Clear); }
                     break;
                 case "KAHANI": Cutscene.Play("demo_uncle"); break;   // the story system's test scene (Story/Cutscene.cs)
+                case "PAISA":   // testing: Rs 10,000 (owner, 30 Nov 2026: "testing ke liye paise bhdaane hain")
+                    GameState.AddMoney(10000);
+                    GameEvents.ShowToast(Loc.L("Cheat: Rs 10,000 mile", "Cheat: Rs 10,000 added"), 2f);
+                    break;
+                case "LICENCE":   // testing: both driving licences (car and two-wheeler)
+                    StoryFlags.Set(StoryRules.DlCar, "1"); StoryFlags.Set(StoryRules.DlBike, "1");
+                    GameEvents.ShowToast(Loc.L("Cheat: car + scooty ka DL mil gaya", "Cheat: car + scooty licence"), 2f);
+                    break;
                 case "TEZ": Pace(+1); break;
                 case "DHEEMA": Pace(-1); break;
                 default:
