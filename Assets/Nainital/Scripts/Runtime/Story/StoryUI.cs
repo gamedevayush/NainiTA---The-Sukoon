@@ -206,12 +206,26 @@ namespace Nainital
             Talking = false;
         }
 
+        /// <summary>Over the game (a bark, a call, the talk on a ride: the HUD is up) the line's box sits right of the radar
+        /// and the place card, a little narrower and darker - it covered them and the words showed through (29 Nov 2026);
+        /// in a scene it is the full width, centred.</summary>
+        void FitTalk()
+        {
+            bool overGame = !Cutscene.Playing && !StoryDirector.Current;
+            var rt = talkPanel.rectTransform;
+            rt.anchoredPosition = overGame ? new Vector2(355f, 34f) : new Vector2(0f, 34f);
+            rt.sizeDelta = overGame ? new Vector2(1050f, 168f) : new Vector2(1320f, 168f);
+            bodyText.rectTransform.sizeDelta = new Vector2(overGame ? 980f : 1250f, 110f);
+            talkPanel.color = new Color(0.02f, 0.03f, 0.045f, overGame ? 0.88f : 0.72f);
+        }
+
         public void HideTalk() { talkGroup.alpha = 0f; screenTap.gameObject.SetActive(false); Talking = false; }
 
         /// <summary>A line driven by a timeline (StoryDirector): the name, the text typed out to `typed` (0..1); no tap.</summary>
         public void LineShow(string who, string line, Color nameColor, float typed)
         {
             Talking = true;
+            FitTalk();
             nameText.text = who ?? "";
             nameText.color = nameColor;
             string text = line ?? "";
@@ -245,7 +259,7 @@ namespace Nainital
             int n = Mathf.Clamp(options.Count, 1, 4);
             int sel = 0, chosen = -1;
             const float h = 74f, gap = 12f;
-            if (!string.IsNullOrEmpty(prompt)) { talkGroup.alpha = 1f; nameText.text = ""; bodyText.text = prompt; nextMark.enabled = false; }
+            if (!string.IsNullOrEmpty(prompt)) { FitTalk(); talkGroup.alpha = 1f; nameText.text = ""; bodyText.text = prompt; nextMark.enabled = false; }
             for (int i = 0; i < n; i++)
             {
                 int idx = i;
@@ -318,6 +332,18 @@ namespace Nainital
             if (!string.IsNullOrEmpty(prompt)) talkGroup.alpha = 0f;
             Choosing = false;
             picked?.Invoke(chosen);
+        }
+
+        /// <summary>Takes an open choice off the screen at once (its coroutine was stopped: Uncle's ride skipped, 29 Nov).</summary>
+        public void CancelChoice()
+        {
+            choiceGroup.alpha = 0f;
+            choiceGroup.blocksRaycasts = false;
+            foreach (var r in rows) if (r.bg) Destroy(r.bg.gameObject);
+            rows.Clear();
+            foreach (Transform c in choiceRoot) if (c.name == "Timer") Destroy(c.gameObject);
+            talkGroup.alpha = 0f;
+            Choosing = false;
         }
 
         // ------------------------------------------------------------------ QTE

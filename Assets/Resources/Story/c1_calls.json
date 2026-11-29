@@ -1,0 +1,124 @@
+{
+  "id": "c1_calls",
+  "title": "Calls after missions (owner 29 Nov 2026: ~10 s after a mission, a call that says where the next one is; StoryCall)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "uncle",
+      "nameKey": "Uncle",
+      "nameEn": "Uncle",
+      "look": "m_uncle",
+      "elder": true,
+      "color": "#f2b33d",
+      "hidden": true
+    },
+    {
+      "name": "sharma",
+      "nameKey": "Sharma ji",
+      "nameEn": "Sharma ji",
+      "look": "m_hotel",
+      "color": "#ffd27a",
+      "hidden": true
+    },
+    {
+      "name": "bunty",
+      "nameKey": "Bunty",
+      "nameEn": "Bunty",
+      "look": "m_rental",
+      "color": "#7ad7ff",
+      "hidden": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "s0_2_a",
+      "who": "uncle",
+      "key": "Haan beta, pahunch gaye? Suno, maine Upper Mall pe Hotel Jheel Darshan waale Sharma ji ko tumhare baare mein bataya tha.",
+      "en": "Yes son, settled in? Listen, I told Sharma ji of Hotel Jheel Darshan on the Upper Mall about you.",
+      "voice": "Voices/Story/c1_calls/01"
+    },
+    {
+      "op": "say",
+      "name": "s0_2_b",
+      "who": "uncle",
+      "key": "Unke paas chale jaao. Kuch kaam seekh lena, chaar paise bhi aa jaayenge.",
+      "en": "Go and see him. Learn some work - you'll earn a little too.",
+      "voice": "Voices/Story/c1_calls/02"
+    },
+    {
+      "op": "say",
+      "name": "s1_1_a",
+      "who": "sharma",
+      "key": "Arre Nikhil! Pehla din hi badhiya raha. Suno, mera dost Bunty Tallital mein scooty rental chalata hai.",
+      "en": "Arre Nikhil! A great first day. Listen, my friend Bunty runs a scooty rental in Tallital.",
+      "voice": "Voices/Story/c1_calls/03"
+    },
+    {
+      "op": "say",
+      "name": "s1_1_b",
+      "who": "sharma",
+      "key": "Roadways station ke saamne. Use ek samajhdaar ladka chahiye. Jaake mil lo, main bol deta hoon.",
+      "en": "In front of the Roadways station. He needs a sensible lad. Go and meet him - I'll tell him you're coming.",
+      "voice": "Voices/Story/c1_calls/04"
+    },
+    {
+      "op": "say",
+      "name": "s1_2_a",
+      "who": "bunty",
+      "key": "Oye! DL ki baat yaad hai na? Tallital traffic chowki ke paas ARTO hai. Babu ji ko mera naam bolna.",
+      "en": "Oye! Remember the licence? The ARTO is by the Tallital traffic post. Tell Babu ji I sent you.",
+      "voice": "Voices/Story/c1_calls/05"
+    },
+    {
+      "op": "say",
+      "name": "s1_2_b",
+      "who": "bunty",
+      "key": "Fees chhe sau hai. Token lena mat bhoolna, warna din bhar line mein khade rahoge!",
+      "en": "The fee is six hundred. Don't forget to take a token, or you'll stand in line all day!",
+      "voice": "Voices/Story/c1_calls/06"
+    },
+    {
+      "op": "say",
+      "name": "s1_3_a",
+      "who": "bunty",
+      "key": "Learner ban gaya? Shabaash! Ab car ka test - Tallital bus stand pe examiner saab baithe hain.",
+      "en": "Got your learner's? Well done! Now the car test - the examiner sits at the Tallital bus stand.",
+      "voice": "Voices/Story/c1_calls/07"
+    },
+    {
+      "op": "say",
+      "name": "s1_3_b",
+      "who": "bunty",
+      "key": "Aaram se chalana, kuch thokna mat. Wo bahut kadak hain!",
+      "en": "Drive gently, don't hit anything. He's very strict!",
+      "voice": "Voices/Story/c1_calls/08"
+    },
+    {
+      "op": "say",
+      "name": "s1_4_a",
+      "who": "bunty",
+      "key": "Car pass? Kamaal hai! Ab scooty ka test bhi de daal, wahin bus stand pe.",
+      "en": "Passed the car? Brilliant! Now take the scooty test too, right there at the bus stand.",
+      "voice": "Voices/Story/c1_calls/09"
+    },
+    {
+      "op": "say",
+      "name": "s1_5_a",
+      "who": "sharma",
+      "key": "Suna hai licence mil gaya! Badhai ho. Ab jab gaadi chala sakte ho... mere paas ek bada kaam hai.",
+      "en": "I hear you got your licence! Congratulations. Now that you can drive... I have a big job for you.",
+      "voice": "Voices/Story/c1_calls/10"
+    },
+    {
+      "op": "say",
+      "name": "s1_5_b",
+      "who": "sharma",
+      "key": "Fursat mein hotel aa jaana. Baaki wahin baat karenge.",
+      "en": "Come by the hotel when you're free. We'll talk the rest there.",
+      "voice": "Voices/Story/c1_calls/11"
+    }
+  ]
+}

@@ -20,19 +20,28 @@ namespace Nainital.EditorTools
     {
         const string Live = "nt_testsave_live", ProbeKey = "nt_test_probe";
 
-        static readonly string[] Ints =
+        static readonly string[] Ints = WithSlots(new[]
         {
             "nt_money", "nt_radio", "nt_lang", "nt_lang_en", "nt_lang_set", "nt_phone_wall", "nt_invert_y", "nt_haptics", "nt_fps60", "nt_quality", ProbeKey,
-        };
-        static readonly string[] Floats =
+        }, "nt_money");
+        static readonly string[] Floats = WithSlots(new[]
         {
             "nt_stat_stamina", "nt_stat_muscle", "nt_stat_fat", "nt_stat_drive", "nt_stat_bike", "nt_stat_swim", "nt_stat_hunger",
             "nt_vol_master", "nt_vol_amb", "nt_vol_fx", "nt_look",
-        };
+        }, "nt_stat_stamina", "nt_stat_muscle", "nt_stat_fat", "nt_stat_drive", "nt_stat_bike", "nt_stat_swim", "nt_stat_hunger");
         /// <summary>PlayTest's own switches: never the player's, so every restore takes them off. They outlived the 22 Nov
         /// power cut (PlayTest.End never ran): the owner's next Play had phone buttons and no menu.</summary>
         static readonly string[] Switches = { PlayTest.TouchPref, PlayTest.SkipMenuPref };
-        static readonly string[] Strings = { "nt_save", "nt_done", "nt_inv", "nt_outfit", "nt_story" };
+        static readonly string[] Strings = WithSlots(new[] { "nt_save", "nt_done", "nt_inv", "nt_outfit", "nt_story" },
+            "nt_save", "nt_done", "nt_inv", "nt_outfit", "nt_story", "card");
+
+        /// <summary>The list plus the save slots' copies of `slotKeys` (SaveSlots: "nt_slot&lt;n&gt;_&lt;key&gt;", 29 Nov 2026).</summary>
+        static string[] WithSlots(string[] keys, params string[] slotKeys)
+        {
+            var all = new List<string>(keys);
+            for (int n = 0; n < SaveSlots.Count; n++) foreach (var k in slotKeys) all.Add($"nt_slot{n}_{k}");
+            return all.ToArray();
+        }
 
         [Serializable]
         class Entry
@@ -103,7 +112,15 @@ namespace Nainital.EditorTools
 
         static void Restore(string why)
         {
-            if (!File.Exists(FilePath)) { SessionState.SetBool(Live, false); return; }
+            if (!File.Exists(FilePath))
+            {
+                // no snapshot (a test whose Play was taken over by hand, 29 Nov 2026): its switches still go, or the
+                // owner's next Play has no main menu
+                foreach (var k in Switches) PlayerPrefs.DeleteKey(k);
+                PlayerPrefs.Save();
+                SessionState.SetBool(Live, false);
+                return;
+            }
             var snap = JsonUtility.FromJson<Snapshot>(File.ReadAllText(FilePath));
             foreach (var e in snap.all)
             {

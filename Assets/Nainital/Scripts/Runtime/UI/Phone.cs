@@ -20,7 +20,7 @@ namespace Nainital
     /// Selfie (PhoneCamera), Gallery, Map, Weather, Wallet, Settings (wallpaper, language). Everything slides, springs and
     /// fades on unscaled time; every word goes through Loc.
     /// </summary>
-    public class Phone : MonoBehaviour
+    public partial class Phone : MonoBehaviour
     {
         public static Phone Instance { get; private set; }
         public static bool IsOpen => Instance && Instance.open;
@@ -305,6 +305,7 @@ namespace Nainital
             if (statusClock.text != now) statusClock.text = now;
             if (homeClock && homeClock.text != now) homeClock.text = now;
             UpdateCall();
+            UpdateNapido();
         }
 
         void LateUpdate()
@@ -363,6 +364,9 @@ namespace Nainital
                 case "sos": BuildSos(p); break;
                 case "stats": BuildStats(p); break;
                 case "radio": BuildRadio(p); break;
+                case "napido": BuildNapido(p); break;
+                case "napido_ride": BuildNapidoRide(p); break;
+                case "napido_bus": BuildNapidoBus(p); break;
             }
             if (current != p) return;   // the build moved on (a call that had ended went home)
             var g = p.GetComponent<CanvasGroup>();
@@ -455,7 +459,7 @@ namespace Nainital
         static readonly (string id, string label)[] GridApps =
         {
             ("selfie", "Selfie"), ("gallery", "Gallery"), ("weather", "Weather"), ("wallet", "Wallet"),
-            ("settings", "Settings"), ("stats", "Stats"), ("radio", "Radio"),
+            ("settings", "Settings"), ("stats", "Stats"), ("radio", "Radio"), ("napido", "Napido"),
         };
         static readonly string[] DockApps = { "phone", "sos", "camera", "map" };
 
@@ -520,6 +524,7 @@ namespace Nainital
                 case "wallet": Go("wallet", icon); break;
                 case "stats": Go("stats", icon); break;
                 case "radio": Go("radio", icon); break;
+                case "napido": Go(Napido.Ensure().Current != Napido.State.None ? "napido_ride" : "napido", icon); break;
                 case "map": Close(); GameInput.TouchMap = true; break;
                 case "camera": Close(); PhoneCamera.Ensure().Open(false); break;
                 case "selfie": Close(); PhoneCamera.Ensure().Open(true); break;

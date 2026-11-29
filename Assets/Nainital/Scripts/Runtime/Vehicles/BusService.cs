@@ -247,6 +247,47 @@ namespace Nainital
             return lo;
         }
 
+        // ------------------------------------------------------------------ the timetable for the phone (Napido, 29 Nov 2026)
+        public struct Arrival { public string title, from, to, stop; public float secs; public bool local; }
+
+        /// <summary>The next buses at the stop nearest `near` (within 600 m) on each line: on the road now or leaving in the
+        /// next 25 min, soonest first. A line whose last stop that is (it ends there) is left out.</summary>
+        public List<Arrival> Arrivals(Vector3 near, int max = 6)
+        {
+            var list = new List<Arrival>();
+            if (!ready) return list;
+            float now = Time.time;
+            var cand = new List<(Route r, float t0)>();
+            foreach (var tr in trips) if (tr.endedAt < 0f && tr.route != null) cand.Add((tr.route, tr.t0));
+            foreach (var l in BusLines.All)
+            {
+                if (l.every <= 0f || !nextLocal.TryGetValue(l.id, out var t)) continue;
+                var r = Get(l.id);
+                if (r != null) for (float k = t; k < now + 1500f; k += l.every) cand.Add((r, k));
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                var ro = Get(BusLines.OutRota[(outRota + i) % BusLines.OutRota.Length]);
+                if (ro != null) cand.Add((ro, nextOut + i * BusLines.IntercityEvery));
+                var ri = Get(BusLines.InRota[(inRota + i) % BusLines.InRota.Length]);
+                if (ri != null) cand.Add((ri, nextIn + i * BusLines.IntercityEvery));
+            }
+            var at2 = new Vector2(near.x, near.z);
+            foreach (var (r, t0) in cand)
+            {
+                var stops = r.line.stops;
+                int best = -1; float bd = 600f;
+                for (int k = 0; k < stops.Length - 1; k++) { float d = Vector2.Distance(stops[k].at, at2); if (d < bd) { bd = d; best = k; } }
+                if (best < 0 || best >= r.stopS.Length) continue;
+                float when = t0 + (best == 0 ? 0f : TimeAt(r, r.stopS[best])) - now;
+                if (when < -10f || when > 1800f) continue;
+                list.Add(new Arrival { title = r.line.title, from = stops[0].name, to = stops[stops.Length - 1].name, stop = stops[best].name, secs = Mathf.Max(0f, when), local = r.line.local });
+            }
+            list.Sort((a, b) => a.secs.CompareTo(b.secs));
+            if (list.Count > max) list.RemoveRange(max, list.Count - max);
+            return list;
+        }
+
         // ------------------------------------------------------------------ the timetable and the ghosts
         void Update()
         {

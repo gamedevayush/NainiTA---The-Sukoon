@@ -54,6 +54,8 @@ namespace Nainital
 
         // ---------------------------------------------------------------- read
         public static float Get(Stat s) { if (!loaded) Load(); return vals[(int)s]; }
+        /// <summary>Read again from PlayerPrefs (a save slot was loaded: SaveSlots).</summary>
+        public static void Reload() { loaded = false; dirty = false; }
         public static float Get01(Stat s) => Get(s) * 0.01f;
         /// <summary>The hunger bar, 1 = full, 0 = starving.</summary>
         public static float Hunger01 { get { if (!loaded) Load(); return hunger; } }

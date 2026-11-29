@@ -135,7 +135,9 @@ namespace Nainital
                 if (!free || Time.time < rentAt) return;
                 var c = Chapter1.Customers[UnityEngine.Random.Range(0, Chapter1.Customers.Length)];
                 if (StoryNpc.Get(c.id)) return;
-                n = Chapter1.Spawn(c.file, c.id, c.look, c.female, c.elder, Chapter1.CustomerSpot, -Chapter1.StationOut);
+                // about Tallital, not at the stall (owner, 29 Nov 2026): he finds them and walks them over
+                Vector3 at = Chapter1.CustomerPlace(c);
+                n = Chapter1.Spawn(c.file, c.id, c.look, c.female, c.elder, at, Chapter1.StationFront - at);
                 jobCustomer = c.id;
             }
             var cc = Array.Find(Chapter1.Customers, x => x.id == jobCustomer);
@@ -181,8 +183,10 @@ namespace Nainital
             // the hotels' boards over their doors
             foreach (var h in Chapter1.Hotels)
             {
-                Vector3 at = h.front + h.Along * (h.id == "jheel" ? 1.6f : 0f) + h.outDir * 0.07f;
-                Sign(root, "c1_sign_" + h.id, Ground(h.front + h.outDir * 0.8f, at) + Vector3.up * 2.95f, h.outDir);
+                // Jheel Darshan: the Upper Mall's shop awnings hid the board at 2.95 m (play test, 29 Nov): above them
+                bool jheel = h.id == "jheel";
+                Vector3 at = h.front + h.Along * (jheel ? 1.6f : 0f) + h.outDir * (jheel ? 0.35f : 0.07f);
+                Sign(root, "c1_sign_" + h.id, Ground(h.front + h.outDir * 0.8f, at) + Vector3.up * (jheel ? 4.05f : 2.95f), h.outDir);
             }
             // Ghumakkad Rentals: a table, a canopy on four poles, the sign on its front
             Vector3 o = Chapter1.StationOut, a = Chapter1.StationAlong;
@@ -204,8 +208,14 @@ namespace Nainital
             Quaternion arot = Quaternion.LookRotation(ao);
             Vector3 desk = Chapter1.ArtoFront + ao * 1.2f;
             Box(root, Ground(desk, desk), new Vector3(1.9f, 0.9f, 0.6f), arot, Pal.WoodDark, true);
-            Vector3 board = Chapter1.ArtoFront + ao * 0.07f;
-            Sign(root, "c1_sign_arto", Ground(Chapter1.ArtoFront + ao * 0.8f, board) + Vector3.up * 2.85f, ao);
+            // the board on two poles just behind the desk: on the wall it sank into the restaurant's front boards (29 Nov)
+            Vector3 board = Chapter1.ArtoFront + ao * 0.75f;
+            foreach (var sx in new[] { -1f, 1f })
+            {
+                Vector3 pole = board + aa * (1.35f * sx) - ao * 0.05f;
+                Box(root, Ground(pole, pole), new Vector3(0.06f, 2.9f, 0.06f), arot, Pal.IronBlack, false);
+            }
+            Sign(root, "c1_sign_arto", Ground(board, board) + Vector3.up * 2.1f, ao);
             Vector3 tk = Chapter1.TokenSpot;
             var machine = Box(root, Ground(tk, tk), new Vector3(0.4f, 1.15f, 0.32f), arot, Pal.StoneGrey, true);
             Box(machine.transform, machine.transform.position + Vector3.up * 1.15f, new Vector3(0.42f, 0.14f, 0.34f), arot, Pal.TempleRed, false);

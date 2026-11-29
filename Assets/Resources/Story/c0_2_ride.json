@@ -1,0 +1,132 @@
+{
+  "id": "c0_2_ride",
+  "title": "0.2 On Uncle's bike - talk on the way (lines; played by Chapter0.RideTalk, owner 29 Nov 2026)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "uncle",
+      "nameKey": "Uncle",
+      "nameEn": "Uncle",
+      "look": "m_uncle",
+      "elder": true,
+      "color": "#f2b33d",
+      "hidden": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "ride1",
+      "who": "uncle",
+      "key": "Pakad ke baithna, pahadi sadak hai. Yahan har mod ke baad naya nazara milta hai.",
+      "en": "Hold on tight, it's a hill road. Every bend here gives you a new view.",
+      "voice": "Voices/Story/c0_2_ride/01"
+    },
+    {
+      "op": "say",
+      "name": "ride2",
+      "who": "player",
+      "key": "Bachpan mein mummy-papa ke saath aaya tha yahan. Tab sab kitna alag lagta tha.",
+      "en": "I came here as a kid with mummy and papa. Everything felt so different then.",
+      "voice": "Voices/Story/c0_2_ride/02"
+    },
+    {
+      "op": "say",
+      "name": "ride3",
+      "who": "uncle",
+      "key": "Shehar wahi hai, beta. Bas dekhne waali aankhein badal jaati hain.",
+      "en": "The town is the same, son. It's the eyes looking at it that change.",
+      "voice": "Voices/Story/c0_2_ride/03"
+    },
+    {
+      "op": "say",
+      "name": "ride4",
+      "who": "uncle",
+      "key": "Yahan kaam ki kami nahi. Hotel waale, scooty rental, naav, dhaabe... jo mehnat kare, uska guzaara ho jaata hai.",
+      "en": "There's no shortage of work here. Hotels, scooty rentals, boats, dhabas... whoever works hard gets by.",
+      "voice": "Voices/Story/c0_2_ride/04"
+    },
+    {
+      "op": "say",
+      "name": "ride5",
+      "who": "player",
+      "key": "Par mujhe toh kuch aata hi nahi...",
+      "en": "But I don't know how to do anything...",
+      "voice": "Voices/Story/c0_2_ride/05"
+    },
+    {
+      "op": "say",
+      "name": "ride6",
+      "who": "uncle",
+      "key": "Seekh jaoge. Aur suno... us ghar mein tum hamesha reh sakte ho. Koi kiraya nahi, koi sawaal nahi.",
+      "en": "You'll learn. And listen... you can always stay in that house. No rent, no questions.",
+      "voice": "Voices/Story/c0_2_ride/06"
+    },
+    {
+      "op": "say",
+      "name": "ride7",
+      "who": "player",
+      "key": "Uncle... ek baat poochhoon?",
+      "en": "Uncle... can I ask you something?",
+      "voice": "Voices/Story/c0_2_ride/07"
+    },
+    {
+      "op": "say",
+      "name": "q_far",
+      "who": "player",
+      "key": "Aapka ghar kitna door hai?",
+      "en": "How far is your house?",
+      "voice": "Voices/Story/c0_2_ride/08"
+    },
+    {
+      "op": "say",
+      "name": "a_far",
+      "who": "uncle",
+      "key": "Bas thodi der aur. Zoo Road ki chadhai pe ek purana ghar hai. Main wahan kam hi rehta hoon, tum aaram se rehna.",
+      "en": "Just a little longer. It's an old house up the Zoo Road climb. I'm hardly ever there - make yourself at home.",
+      "voice": "Voices/Story/c0_2_ride/09"
+    },
+    {
+      "op": "say",
+      "name": "q_who",
+      "who": "player",
+      "key": "Aap... hain kaun?",
+      "en": "Who... are you?",
+      "voice": "Voices/Story/c0_2_ride/10"
+    },
+    {
+      "op": "say",
+      "name": "a_who",
+      "who": "uncle",
+      "key": "Bas samajh lo, ek purana jaankar. Nainital mein sab ek doosre ko jaante hain. Waqt aane pe sab bataunga.",
+      "en": "Let's just say an old acquaintance. In Nainital everyone knows everyone. I'll tell you everything when the time comes.",
+      "voice": "Voices/Story/c0_2_ride/11"
+    },
+    {
+      "op": "say",
+      "name": "q_parents",
+      "who": "player",
+      "key": "Aapko mere mummy-papa ke baare mein kaise pata?",
+      "en": "How do you know about my mummy and papa?",
+      "voice": "Voices/Story/c0_2_ride/12"
+    },
+    {
+      "op": "say",
+      "name": "a_parents",
+      "who": "uncle",
+      "key": "Tumhare papa ko main bahut pehle se jaanta tha... Is shehar mein khabar jaldi phailti hai. Bas itna samjho, main tumhare saath hoon.",
+      "en": "I knew your papa from long ago... News travels fast in this town. Just know that I'm with you.",
+      "voice": "Voices/Story/c0_2_ride/13"
+    },
+    {
+      "op": "say",
+      "name": "ride_end",
+      "who": "uncle",
+      "key": "Thak gaye hoge. Ghar pahunch ke aaram karna.",
+      "en": "You must be tired. Rest when we get home.",
+      "voice": "Voices/Story/c0_2_ride/14"
+    }
+  ]
+}

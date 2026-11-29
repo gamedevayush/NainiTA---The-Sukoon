@@ -85,8 +85,8 @@
       "op": "say",
       "name": "cut",
       "who": "bunty",
-      "key": "Har sahi kiraye pe tere Rs 150. Chal, pehla customer aa raha hai.",
-      "en": "Rs 150 for you on every right rental. Come on, here comes the first customer.",
+      "key": "Har sahi kiraye pe tere Rs 150. Customer yahan nahi aate - bus stand, ARTO ke paas dhoond, DL dekh aur yahan le aa.",
+      "en": "Rs 150 for you on every right rental. Customers don't come here - find them at the bus stand or by the ARTO, check the licence and bring them here.",
       "voice": "Voices/Story/c1_bunty/06"
     },
     {
@@ -99,11 +99,19 @@
     },
     {
       "op": "say",
+      "name": "fine_first",
+      "who": "bunty",
+      "key": "Ye kya kiya! Uska DL expire tha. Police pakadti to challan humara katta. Pehli galti hai, isliye sirf Rs 100 kaat raha hoon!",
+      "en": "What have you done! His licence had expired. If the police caught him, we'd get the fine. First mistake, so just Rs 100 off your share!",
+      "voice": "Voices/Story/c1_bunty/08"
+    },
+    {
+      "op": "say",
       "name": "good_refuse",
       "who": "bunty",
       "key": "Sahi pakda! Expired DL pe scooty kabhi nahi.",
       "en": "Good catch! Never a scooty on an expired licence.",
-      "voice": "Voices/Story/c1_bunty/08"
+      "voice": "Voices/Story/c1_bunty/09"
     },
     {
       "op": "say",
@@ -111,7 +119,7 @@
       "who": "bunty",
       "key": "Badhiya! Pehle hi din teen customer.",
       "en": "Great! Three customers on the very first day.",
-      "voice": "Voices/Story/c1_bunty/09"
+      "voice": "Voices/Story/c1_bunty/10"
     },
     {
       "op": "say",
@@ -119,7 +127,7 @@
       "who": "bunty",
       "key": "Ek baat bata... tera khud ka DL hai?",
       "en": "Tell me one thing... do you have a licence yourself?",
-      "voice": "Voices/Story/c1_bunty/10"
+      "voice": "Voices/Story/c1_bunty/11"
     },
     {
       "op": "say",
@@ -127,7 +135,7 @@
       "who": "player",
       "key": "Nahi... abhi tak nahi banwaya.",
       "en": "No... I haven't got one yet.",
-      "voice": "Voices/Story/c1_bunty/11"
+      "voice": "Voices/Story/c1_bunty/12"
     },
     {
       "op": "say",
@@ -135,7 +143,7 @@
       "who": "bunty",
       "key": "Arre! Bina DL ke gaadi ko haath bhi mat lagana. Tallital mein ARTO hai, Babu ji ko bolna Bunty ne bheja.",
       "en": "Whoa! Don't even touch a vehicle without a licence. The ARTO is in Tallital - tell Babu ji that Bunty sent you.",
-      "voice": "Voices/Story/c1_bunty/12"
+      "voice": "Voices/Story/c1_bunty/13"
     },
     {
       "op": "say",
@@ -143,7 +151,7 @@
       "who": "bunty",
       "key": "Customer aaye to sambhal lena, main chai pee ke aata hoon!",
       "en": "If a customer comes, handle it - I'm off for some chai!",
-      "voice": "Voices/Story/c1_bunty/13"
+      "voice": "Voices/Story/c1_bunty/14"
     },
     {
       "op": "say",
@@ -151,7 +159,7 @@
       "who": "kartik",
       "key": "Bhaiya, ek scooty chahiye. Sabse sasti wali, bas aaj ke liye.",
       "en": "Brother, I need a scooty. The cheapest one, just for today.",
-      "voice": "Voices/Story/c1_bunty/14"
+      "voice": "Voices/Story/c1_bunty/15"
     },
     {
       "op": "say",
@@ -159,7 +167,7 @@
       "who": "kartik",
       "key": "Badhiya, thanks bhaiya!",
       "en": "Great, thanks brother!",
-      "voice": "Voices/Story/c1_bunty/15"
+      "voice": "Voices/Story/c1_bunty/16"
     },
     {
       "op": "say",
@@ -167,7 +175,7 @@
       "who": "kartik",
       "key": "Nahi bhaiya, maine sasti wali boli thi.",
       "en": "No brother, I asked for the cheap one.",
-      "voice": "Voices/Story/c1_bunty/16"
+      "voice": "Voices/Story/c1_bunty/17"
     },
     {
       "op": "say",
@@ -175,7 +183,7 @@
       "who": "kartik",
       "key": "Kya? Mera DL toh bilkul theek hai, dekho dhyaan se!",
       "en": "What? My licence is perfectly fine, look carefully!",
-      "voice": "Voices/Story/c1_bunty/17"
+      "voice": "Voices/Story/c1_bunty/18"
     },
     {
       "op": "say",
@@ -183,7 +191,7 @@
       "who": "pinku",
       "key": "Bhaiya, jaldi se nayi wali scooty do, Naina Peak jaana hai!",
       "en": "Brother, quick, give me the new scooty, I need to get to Naina Peak!",
-      "voice": "Voices/Story/c1_bunty/18"
+      "voice": "Voices/Story/c1_bunty/19"
     },
     {
       "op": "say",
@@ -191,7 +199,7 @@
       "who": "pinku",
       "key": "Arre bas do mahine pehle expire hua hai... chalega na, yaar?",
       "en": "Come on, it only expired two months ago... that's fine, right?",
-      "voice": "Voices/Story/c1_bunty/19"
+      "voice": "Voices/Story/c1_bunty/20"
     },
     {
       "op": "say",
@@ -199,7 +207,7 @@
       "who": "player",
       "key": "Nahi bhai, rule hai. Expired DL pe scooty nahi milegi.",
       "en": "No, brother, rules are rules. No scooty on an expired licence.",
-      "voice": "Voices/Story/c1_bunty/20"
+      "voice": "Voices/Story/c1_bunty/21"
     },
     {
       "op": "say",
@@ -207,7 +215,7 @@
       "who": "pinku",
       "key": "Huh! Theek hai, kahin aur se le lunga.",
       "en": "Huh! Fine, I'll get one somewhere else.",
-      "voice": "Voices/Story/c1_bunty/21"
+      "voice": "Voices/Story/c1_bunty/22"
     },
     {
       "op": "say",
@@ -215,7 +223,7 @@
       "who": "pinku",
       "key": "Yes! Thank you bhaiya!",
       "en": "Yes! Thank you brother!",
-      "voice": "Voices/Story/c1_bunty/22"
+      "voice": "Voices/Story/c1_bunty/23"
     },
     {
       "op": "say",
@@ -223,7 +231,7 @@
       "who": "sunita",
       "key": "Beta, do din ke liye scooty chahiye. Aaram se ghoomna hai.",
       "en": "Son, I need a scooty for two days. I want to look around at leisure.",
-      "voice": "Voices/Story/c1_bunty/23"
+      "voice": "Voices/Story/c1_bunty/24"
     },
     {
       "op": "say",
@@ -231,7 +239,7 @@
       "who": "sunita",
       "key": "Bahut accha beta, dhanyavaad.",
       "en": "Very good, son, thank you.",
-      "voice": "Voices/Story/c1_bunty/24"
+      "voice": "Voices/Story/c1_bunty/25"
     },
     {
       "op": "say",
@@ -239,7 +247,7 @@
       "who": "sunita",
       "key": "Beta, maine do din bola tha na?",
       "en": "Son, I said two days, didn't I?",
-      "voice": "Voices/Story/c1_bunty/25"
+      "voice": "Voices/Story/c1_bunty/26"
     },
     {
       "op": "say",
@@ -247,7 +255,7 @@
       "who": "sunita",
       "key": "Kya hua beta? DL toh sahi hai mera, phir se dekho.",
       "en": "What happened, son? My licence is fine, look again.",
-      "voice": "Voices/Story/c1_bunty/26"
+      "voice": "Voices/Story/c1_bunty/27"
     },
     {
       "op": "choice",

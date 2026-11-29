@@ -14,11 +14,11 @@ namespace Nainital
     ///       commission (Rs 200 / 400 / 500); the wrong one: the tourist leaves (the story's first one: try again).
     ///   1.2 Wheels for Hire  - Bunty's Ghumakkad Rentals in front of the Tallital Roadways station: three customers, each
     ///       licence checked (name, photo, valid till: LicenceCard), the right scooty for what they asked (Rs 300 old /
-    ///       Rs 600 new / Rs 900 two days); Rs 150 a rental, Rs 500 fine for an expired licence let through. Then Bunty:
+    ///       Rs 600 new / Rs 900 two days); Rs 150 a rental, Rs 100 fine (repeat jobs Rs 500) for an expired licence let through. Then Bunty (bonus tops up to Rs 600):
     ///       "tera khud ka DL hai?"
     ///   1.3 Paperwork        - the ARTO counter by the Tallital traffic post: a token, waiting for the number, the form
     ///       (car AND scooty), Rs 600 fees ("Pehle paise lao" when short: it cannot begin below Rs 600).
-    ///   1.4 Car Test / 1.5 Scooty Test - the examiner at the bus stand; the road towards Khurpatal, a time limit (half as
+    ///   1.4 Car Test / 1.5 Scooty Test - the examiner at the bus stand; the road towards Sariyatal (owner, 29 Nov), a time limit (half as
     ///       long again as a steady drive), a touch meter (3 knocks = fail), off the road = fail, the examiner's words; a
     ///       retest costs Rs 300. Passing unlocks cars (1.4) and two-wheelers (1.5): StoryRules.DlCar / DlBike.
     /// After 1.1 and 1.2 the work repeats (a tourist with "?" at the bus stand, a customer at the stall: Chapter1World).
@@ -65,7 +65,9 @@ namespace Nainital
         public static Vector3 ArtoAlong => new Vector3(-ArtoOut.z, 0f, ArtoOut.x);
         /// <summary>Where the driving tests start (the Bhawali road between the two bus stations) and head for.</summary>
         public static readonly Vector3 TestStart = new Vector3(896.0f, 0f, -1197.0f);
-        public static readonly Vector3 Khurpatal = new Vector3(-2590.96f, 0f, -1974.86f);
+        /// <summary>Both tests drive towards Sariyatal (owner, 29 Nov 2026: "not khurpatal but sariyatal in both test"), the
+        /// shortest way along the roads, shown on the radar (Minimap.FixedRoute).</summary>
+        public static readonly Vector3 Sariyatal = new Vector3(-2335.87f, 0f, -1225.22f);
 
         public static Vector3 SharmaSpot => Jheel.front + Jheel.outDir * 1.3f + Jheel.Along * 1.6f;
         public static Vector3 BuntySpot => StationFront + StationOut * 1.2f + StationAlong * 6.4f;
@@ -291,7 +293,13 @@ namespace Nainital
             m.onEnd = ok => { EndRules(); foreach (var c in Customers) StoryNpc.Remove(c.id); LicenceCard.Hide(); };
             m.steps.Add(new HookStep("", () => Talk(BuntyMeet(), StoryNpc.Get("bunty"), 1.8f)) { checkpoint = true });
             foreach (var c in Customers) AddCustomerStep(m, c, true);
-            m.steps.Add(new HookStep("", () => Talk(BuntyEnd(), StoryNpc.Get("bunty"), 1.8f)));
+            // owner, 29 Nov: no big losses in the intro jobs - Bunty's bonus is at least Rs 300 and tops the player up to
+            // the ARTO fee, so 1.3 can always begin straight after (paid by MissionManager on the pass)
+            m.steps.Add(new HookStep("", () =>
+            {
+                m.reward = Mathf.Max(300, Fees - GameState.Money);
+                return Talk(BuntyEnd(), StoryNpc.Get("bunty"), 1.8f);
+            }));
             return m;
         }
 
@@ -311,24 +319,38 @@ namespace Nainital
             return t.Close();
         }
 
-        /// <summary>One customer at the stall: comes up, E to serve, the licence, the scooty; the money after.</summary>
+        /// <summary>One customer (owner, 29 Nov 2026: "rental customer bike ki dukaan pe aake thodi puchenge ... usko random bus
+        /// stand ya kisi or location pe daaldo ... unko rental shop pe laake chod do..commision apna miljayega"): they wait
+        /// about Tallital (the bus stand, by the ARTO, the station road); he finds them, asks what they want, checks the DL,
+        /// and walks them to Ghumakkad Rentals; the commission (or the fine) when they are at the stall.</summary>
         public static void AddCustomerStep(Mission m, Customer c, bool story, bool talkNow = false)
         {
-            m.steps.Add(new CoStep("Customer ki madad karo", st => Serve(st, c, story, talkNow), () => { var n = StoryNpc.Get(c.id); return n ? n.transform.position : (Vector3?)G(CustomerSpot); }));
+            m.steps.Add(new CoStep("Customer dhoondo", st => Serve(st, c, story, talkNow),
+                () => serveTo ?? (StoryNpc.Get(c.id) ? StoryNpc.Get(c.id).transform.position : (Vector3?)G(CustomerPlace(c)))));
+        }
+
+        /// <summary>Where the step points once the customer is walking with him (the stall); null: at the customer.</summary>
+        static Vector3? serveTo;
+
+        /// <summary>Where a customer waits: one of three spots round Tallital, by the customer (so a test finds them again).</summary>
+        public static Vector3 CustomerPlace(Customer c)
+        {
+            int k = Mathf.Abs((c.id ?? "").GetHashCode()) % 3;
+            return k == 0 ? BusStop + BusStopFace * 2.5f + new Vector3(-BusStopFace.z, 0f, BusStopFace.x) * 4f
+                 : k == 1 ? ArtoFront + ArtoOut * 5f + ArtoAlong * 4f
+                 : StationFront + StationOut * 6f + StationAlong * -48f;   // down the station road (at -22 m it was at the stall)
         }
 
         static IEnumerator Serve(CoStep st, Customer c, bool story, bool talkNow)
         {
-            // walks up to the stall from along the square
+            serveTo = null;
             var n = StoryNpc.Get(c.id);
             if (!n)
             {
-                n = Spawn(c.file, c.id, c.look, c.female, c.elder, CustomerSpot + StationAlong * -9f + StationOut * 1.5f, StationAlong);
-                bool at = false;
-                n.WalkTo(G(CustomerSpot), () => at = true);
-                for (float w = 0f; w < 10f && !at; w += Time.deltaTime) yield return null;
-                n.Place(n.transform.position, -StationOut);
+                Vector3 at = CustomerPlace(c);
+                n = Spawn(c.file, c.id, c.look, c.female, c.elder, at, StationFront - at);
             }
+            st.text = "Customer dhoondo (Tallital) aur baat karo";
             n.Mark("?");
             n.talkPrompt = "Customer se baat karo";
             bool asked = talkNow;
@@ -338,7 +360,6 @@ namespace Nainital
             StoryFlags.Clear("c1_dl"); StoryFlags.Clear("c1_scooty");
             var d = c.dl; d.person = n.gameObject; d.today = Today;
             cardOf = d;
-            bool bunty = StoryNpc.Get("bunty");
             var s = new Scene(c.file, "c1_2_" + c.id, 1.6f);
             s.Open(c.id);
             s.Say(c.id + "_ask");
@@ -357,38 +378,54 @@ namespace Nainital
             {
                 s.Label("bad").Call("c1.cardoff").Choice("scooty", "given", "given", "given");
                 s.Label("given").Say("pinku_thanks");
-                if (bunty) s.Say("fine");
                 s.Goto("end");
                 s.Label("refused").Call("c1.cardoff").Say("pinku_argue").Say("nik_rule").Say("pinku_leave");
-                if (bunty) s.Say("good_refuse");
             }
             s.Label("end");
             yield return Talk(s.Close(), n, 1.6f);
             LicenceCard.Hide();
             cardOf = null;
             bool rented = StoryFlags.Get("c1_dl") == "ok";
+            if (!rented)
+            {
+                // refused (an expired licence): off on foot; the right call
+                GameEvents.ShowToast(Loc.L("Sahi pakda - expired DL pe scooty nahi", "Good catch - no scooty on an expired licence"), 2.5f);
+                bool gone = false;
+                if (n) n.WalkTo(G(n.transform.position + (n.transform.position - StationFront).normalized * 16f), () => gone = true);
+                for (float w = 0f; w < 9f && !gone; w += Time.deltaTime) yield return null;
+                StoryNpc.Remove(c.id);
+                yield break;
+            }
+            // to the stall: the customer walks with him
+            st.text = "Customer ko Ghumakkad Rentals le jaao";
+            serveTo = G(CustomerSpot);
+            n.Follow(P ? P.transform : null);
+            float far = 0f;
+            while (true)
+            {
+                if (!n) { serveTo = null; st.fail = "Customer chala gaya"; yield break; }
+                bool there = P && Flat(P.transform.position - CustomerSpot) < 7f && Flat(n.transform.position - CustomerSpot) < 9f;
+                if (there && P.CurrentMode == PlayerController.Mode.Normal) break;
+                far = Flat(n.transform.position - (P ? P.transform.position : n.transform.position)) > 70f ? far + Time.deltaTime : 0f;
+                if (far > 8f) { serveTo = null; st.fail = "Customer peeche chhoot gaya"; yield break; }
+                yield return null;
+            }
+            serveTo = null;
+            n.Follow(null);
+            var bunty = StoryNpc.Get("bunty");
             if (!c.expired)
             {
                 GameState.AddMoney(150);
                 GameEvents.ShowToast(Loc.L("Kiraya hua: Rs 150 tumhare", "Rented: Rs 150 for you"), 2.5f);
             }
-            else if (rented)
+            else
             {
-                int fine = Mathf.Min(500, GameState.Money);
+                int fine = Mathf.Min(story ? 100 : 500, GameState.Money);   // the intro: a warning-sized cut (owner, 29 Nov)
+                if (bunty) bunty.Bark("c1_bunty", story ? "fine_first" : "fine");
                 if (fine > 0) GameState.TrySpend(fine);
                 GameEvents.ShowToast(Loc.L($"Expired DL pe scooty di: Rs {fine} jurmana", $"A scooty on an expired licence: Rs {fine} fine"), 3f);
             }
-            // off on the scooty, or off on foot
-            if (n)
-            {
-                if (rented) yield return RideOff(n, c.expired ? "new" : c.wants);
-                else
-                {
-                    bool gone = false;
-                    n.WalkTo(G(n.transform.position + StationAlong * -16f), () => gone = true);
-                    for (float w = 0f; w < 9f && !gone; w += Time.deltaTime) yield return null;
-                }
-            }
+            if (n) yield return RideOff(n, c.expired ? "new" : c.wants);
             StoryNpc.Remove(c.id);
         }
 
@@ -421,7 +458,7 @@ namespace Nainital
             var m = new Mission { id = "j_rental", title = "Scooty kiraye pe", intro = "", story = false, reward = 0 };
             m.onBegin = step => Rules();
             m.onEnd = ok => { EndRules(); StoryNpc.Remove(c.id); LicenceCard.Hide(); Chapter1World.JobDone(false); };
-            AddCustomerStep(m, c, false, true);
+            AddCustomerStep(m, c, false, true);   // begun by E on the customer where they wait: the talk starts at once
             return m;
         }
 
@@ -466,7 +503,10 @@ namespace Nainital
         /// called: the number is gone, a new token.</summary>
         static IEnumerator Token(CoStep st)
         {
+            // pacing (owner, 29 Nov: "user bore na ho"): ~4 s a number, and a missed number costs one short wait, not the
+            // whole queue again (token 48 while 47 is still on: just one call)
             var babu = StoryNpc.Get("babu");
+            bool again = false;
             while (true)
             {
                 st.text = "Token lo (machine counter ke paas)";
@@ -475,18 +515,28 @@ namespace Nainital
                 Chapter1World.TokenPressed = () => got = true;
                 while (!got) yield return null;
                 Chapter1World.TokenPressed = null;
-                GameEvents.ShowToast(Loc.L("Token No. 47 mila - abhi chal raha hai 44", "Token No. 47 - now serving 44"), 3f);
-                st.text = "Apna number aane do (Token 47)";
-                int now = 44;
-                st.progress01 = () => (now - 44) / 3f;
+                int mine = again ? 48 : 47, first = again ? 47 : 44;
+                GameEvents.ShowToast(Loc.L($"Token No. {mine} mila - abhi chal raha hai {first}", $"Token No. {mine} - now serving {first}"), 3f);
+                st.text = $"Apna number aane do (Token {mine})";
+                int now = first;
+                st.progress01 = () => (now - first) / (float)(mine - first);
                 st.progress = () => Loc.L($"(Abhi: {now})", $"(Now: {now})");
+                if (again)
+                {
+                    // 48: one short wait, then Babu ji waves him up (no voiced "48" line, so a toast)
+                    for (float w = 0f; w < 4f; w += Time.deltaTime) yield return null;
+                    now = mine;
+                    GameEvents.ShowToast(Loc.L("Token 48 - counter pe aao", "Token 48 - come to the counter"), 2.5f);
+                    st.progress = null; st.progress01 = () => 1f; yield break;
+                }
                 foreach (var line in new[] { "call45", "call46", "call47" })
                 {
-                    for (float w = 0f; w < 6f; w += Time.deltaTime) yield return null;
+                    for (float w = 0f; w < 4f; w += Time.deltaTime) yield return null;
                     now++;
                     if (babu) babu.Bark("c1_rto", line);
                 }
-                for (float w = 0f; w < 2.5f; w += Time.deltaTime) yield return null;
+                for (float w = 0f; w < 2f; w += Time.deltaTime) yield return null;
+                again = true;
                 st.progress = null;
                 if (P && Flat(P.transform.position - BabuSpot) < 28f) { st.progress01 = () => 1f; yield break; }
                 if (babu) babu.Bark("c1_rto", "missed");
@@ -520,12 +570,15 @@ namespace Nainital
                 intro = bike ? "Scooty ka test: examiner peeche baithenge" : "Car ka test: kuch chhoona nahi, raasta mat chhodna, time pe pahuncho",
                 passNote = bike ? "DL mil gaya! Ab car aur scooty dono chala sakte ho" : "Car pass - ab gaadi chala sakte ho. Agla: scooty ka test",
             };
+            bool retake = false;   // a retest: the examiner skips the rules he gave last time
             m.canBegin = step =>
             {
+                retake = false;
                 if (!StoryFlags.Has(retestFlag)) return null;
                 if (GameState.Money < Retest) return $"Dobara test ki fees Rs {Retest} - pehle paise jama karo";
                 GameState.TrySpend(Retest);
                 StoryFlags.Clear(retestFlag);
+                retake = true;
                 GameEvents.ShowToast(Loc.L($"Test fees di: Rs {Retest}", $"Test fee paid: Rs {Retest}"), 2.5f);
                 return null;
             };
@@ -537,25 +590,26 @@ namespace Nainital
                 test.Cleanup();
                 EndRules();
             };
-            m.steps.Add(new HookStep("", () => Talk(ExaminerMeet(bike), StoryNpc.Get("examiner"), 1.7f)));
+            m.steps.Add(new HookStep("", () => Talk(ExaminerMeet(bike, retake), StoryNpc.Get("examiner"), 1.7f)));
             m.steps.Add(new WhenStep(bike ? "Scooty pe baitho" : "Test car mein baitho", test.Aboard, () => test.VehiclePos, begin: test.ReadyToBoard) { checkpoint = true });
-            var drive = new CoStep("Khurpatal ki taraf chalo", test.Drive, () => test.NextPoint) { progress = test.Meter, progress01 = test.Along };
+            var drive = new CoStep("Sariyatal ki taraf chalo", test.Drive, () => test.NextPoint) { progress = test.Meter, progress01 = test.Along };
             test.step = drive;
             m.steps.Add(drive);
             m.steps.Add(new CoStep("", st => test.Pass(st)));
             return m;
         }
 
-        static Scene ExaminerMeet(bool bike)
+        static Scene ExaminerMeet(bool bike, bool retake)
         {
             var t = new Scene("c1_test", bike ? "c1_5_examiner" : "c1_4_examiner", 1.7f);
             t.Open("examiner", bike ? null : "Tallital Bus Stand", bike ? null : "Tallital Bus Stand");
             if (bike) t.Say("ex_bike1");
+            else if (retake) t.Say("ex3");   // he knows the rules already: straight to the drive
             else t.Say("ex1").Say("ex2").Say("ex3");
             return t.Close();
         }
 
-        /// <summary>A test drive: the vehicle and the examiner at the start, the route along the roads towards Khurpatal (cut
+        /// <summary>A test drive: the vehicle and the examiner at the start, the route along the roads towards Sariyatal (cut
         /// at the test's length), the touch meter, the time, the words.</summary>
         class DriveTest
         {
@@ -602,8 +656,14 @@ namespace Nainital
                 touches = 0; along = 0f; seated = false;
                 route.Clear(); routeS.Clear();
                 var pts = new List<Vector3>();
-                if (RoadRoute.ReadyAny() && RoadRoute.Find(G(TestStart), G(Khurpatal), pts) && pts.Count > 3) route.AddRange(pts);
-                else { route.Add(G(TestStart)); route.Add(G(TestStart + (Khurpatal - TestStart).normalized * 900f)); }
+                // (a winding 3 km+ hill route: the default 9000-point search gave up and the test drove a straight line, 29 Nov)
+                bool ready = RoadRoute.ReadyAny();
+                if (ready && RoadRoute.Find(G(TestStart), G(Sariyatal), pts, 80000) && pts.Count > 3) route.AddRange(pts);
+                else
+                {
+                    Debug.LogWarning($"[Nainital] chapter 1: no road route to Sariyatal (graph ready {ready}, start node {RoadRoute.Nearest(G(TestStart))}, end node {RoadRoute.Nearest(G(Sariyatal), 400f)})");
+                    route.Add(G(TestStart)); route.Add(G(TestStart + (Sariyatal - TestStart).normalized * 900f));
+                }
                 // the test's length: a few minutes of steady driving
                 float want = bike ? 1100f : 1500f, acc = 0f;
                 routeS.Add(0f);
@@ -618,7 +678,7 @@ namespace Nainital
                 timeLimit = Mathf.Max(90f, length / steady * 1.5f);
                 Vector3 dir = route[Mathf.Min(2, route.Count - 1)] - route[0]; dir.y = 0f; dir = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.forward;
                 Vector3 left = new Vector3(-dir.z, 0f, dir.x);
-                Vector3 at = G(route[0] + left * 1.8f);
+                Vector3 at = Surface(route[0] + left * 1.8f);
                 if (bike)
                 {
                     var lib = VehicleLibrary.Instance;
@@ -636,8 +696,14 @@ namespace Nainital
                 {
                     int idx = PoliceManager.ModelIndex("car_hatch_small");
                     vehicle = VehicleFactory.Create(CarType.Hatchback, Px.CarWhite, PoliceManager.Mat, true, "Story: test car", idx);
-                    vehicle.transform.SetPositionAndRotation(at + Vector3.up * 0.15f, Quaternion.LookRotation(dir));
+                    // set down ON the ground, still, and spared the settling bump: it used to drop and dent itself
+                    // before the test began (owner, 29 Nov)
+                    vehicle.transform.SetPositionAndRotation(at + Vector3.up * 0.05f, Quaternion.LookRotation(dir));
                     Physics.SyncTransforms();
+                    var rb = vehicle.GetComponent<Rigidbody>();
+                    if (rb) { rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
+                    var dmg = vehicle.GetComponent<VehicleDamage>();
+                    if (dmg) dmg.graceUntil = Time.time + 4f;
                     car = vehicle.GetComponent<CarController>();
                     VehicleDamage.Knocked += Knocked;
                     CarController.HitPerson += HitPerson;
@@ -648,6 +714,7 @@ namespace Nainital
                 if (!ex) ex = Spawn("c1_test", "examiner", "m_examiner", false, false, at + left * 1.6f + dir * 0.4f, -left);
                 else ex.Place(at + left * 1.6f + dir * 0.4f, -left);
                 ex.enabled = true;
+                Minimap.FixedRoute = route;
                 Debug.Log($"[Nainital] chapter 1: {(bike ? "scooty" : "car")} test route {route.Count} points, {length:F0} m, {timeLimit:F0} s");
             }
 
@@ -802,6 +869,15 @@ namespace Nainital
                 if (vehicle) UnityEngine.Object.Destroy(vehicle);
                 vehicle = null; car = null; pbike = null;
                 StoryRules.Allowed = null;
+                if (Minimap.FixedRoute == route) Minimap.FixedRoute = null;
+            }
+
+            /// <summary>The ground at p's x / z: a ray from 6 m above that ignores vehicles and people.</summary>
+            static Vector3 Surface(Vector3 p)
+            {
+                int mask = ~((1 << VehicleFactory.VehicleLayer) | (1 << 8) | (1 << 9));
+                return Physics.Raycast(new Vector3(p.x, G(p).y + 6f, p.z), Vector3.down, out var hit, 12f, mask, QueryTriggerInteraction.Ignore)
+                    ? hit.point : G(p);
             }
         }
 

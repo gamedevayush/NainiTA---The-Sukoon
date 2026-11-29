@@ -10,6 +10,9 @@ namespace Nainital
         static HashSet<string> done = new HashSet<string>();
         static bool loaded;
 
+        /// <summary>Read again from PlayerPrefs (a save slot was loaded: SaveSlots).</summary>
+        public static void Reload() { loaded = false; Load(); }
+
         public static void Load()
         {
             if (loaded) return;

@@ -13,6 +13,8 @@ namespace Nainital
     public class VehicleDamage : MonoBehaviour
     {
         public int hits;
+        /// <summary>No knocks counted before this time (a vehicle just set down, settling on its wheels).</summary>
+        [System.NonSerialized] public float graceUntil;
         public bool Burning { get; private set; }
         public bool Wrecked { get; private set; }
 
@@ -68,7 +70,7 @@ namespace Nainital
 
         void OnCollisionEnter(Collision c)
         {
-            if (Wrecked || rb.isKinematic && c.rigidbody == null) return;
+            if (Wrecked || rb.isKinematic && c.rigidbody == null || Time.time < graceUntil) return;
             int layer = c.collider.gameObject.layer;
             if (layer == 9 || layer == 8) return;   // people do not dent a car
             float dv = c.impulse.magnitude / Mathf.Max(rb.mass, 1f);

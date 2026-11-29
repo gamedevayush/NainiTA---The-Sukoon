@@ -349,8 +349,12 @@ namespace Nainital
             // grab rails along the ceiling
             foreach (float sx in new[] { -0.35f, 0.35f })
                 mb.Box(new Vector3(sx, y1 - 0.12f, (z0 + z1) * 0.5f), new Vector3(0.03f, 0.03f, z1 - z0 - 0.4f), steel);
-            Mesh(root, "Inside", mb, UnityEngine.Rendering.ShadowCastingMode.Off);
-            Lamp(root, "Inside light", new Vector3(0f, y1 - 0.15f, -0.8f), 3.5f, 1.6f, new Color(0.85f, 0.95f, 1f));
+            // no sun shadows inside: the moving body's shadow (and the cascades shifting with it) crawled over the walls
+            // as it drove (owner, 29 Nov 2026: "ambulance ke andr wierd shadows aari hain..chlte pe"); the inside is lit by
+            // its own lamp, a touch brighter for it
+            var inside = Mesh(root, "Inside", mb, UnityEngine.Rendering.ShadowCastingMode.Off);
+            inside.GetComponent<MeshRenderer>().receiveShadows = false;
+            Lamp(root, "Inside light", new Vector3(0f, y1 - 0.15f, -0.8f), 3.8f, 2.0f, new Color(0.85f, 0.95f, 1f));
         }
     }
 }

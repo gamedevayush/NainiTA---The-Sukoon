@@ -42,6 +42,9 @@ namespace Nainital
 
         public static bool IsNext(Mission m) => m != null && m == Next;
 
+        /// <summary>A save slot was loaded: look again for a run of scenes to carry on with (as at a Continue).</summary>
+        public static void Resume() { newGame = false; checkedContinue = false; pending = null; }
+
         /// <summary>A new game: the prologue starts as soon as the menu has gone.</summary>
         public static void NewGame()
         {
@@ -54,6 +57,7 @@ namespace Nainital
         {
             var n = Next;
             if (n != null && n.autoStart) { pending = n; pendingAt = Time.time + (m.quiet ? 0.1f : 1.2f); }
+            StoryCall.AfterMission(m);   // ~10 s later a call says where the next one is (owner, 29 Nov 2026)
         }
 
         void Update()

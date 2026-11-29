@@ -27,7 +27,10 @@ namespace Nainital
         HUD hud;
         Sprite tri;
         RectTransform targetBlip, targetGlow;
-        readonly List<(Mission m, RectTransform rt)> giverBlips = new List<(Mission, RectTransform)>();
+        /// <summary>A mission's M on the radar: shown only while its marker in the world is (the next story mission), and
+        /// it pops in when it opens (owner, 29 Nov 2026: "ye M icon hlke hlke khulenge..ek ek krke").</summary>
+        class GiverBlip { public Mission m; public Transform marker; public RectTransform rt; public float shownAt = -1f; }
+        readonly List<GiverBlip> giverBlips = new List<GiverBlip>();
 
         Vector2 RadarPos(Vector3 world, Vector3 pp, float rpx, bool pin)
         {
@@ -70,15 +73,83 @@ namespace Nainital
                 var tx = hud.TxtB("M", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -1), new Vector2(26, 26), 20, TextAnchor.MiddleCenter, new Color(0.08f, 0.06f, 0.02f));
                 tx.GetComponent<Shadow>().enabled = false;
                 tx.text = "M";
-                giverBlips.Add((m, bg.rectTransform));
+                giverBlips.Add(new GiverBlip { m = m, marker = mk, rt = bg.rectTransform });
             }
-            foreach (var (m, rt) in giverBlips)
+            foreach (var g in giverBlips)
             {
-                bool show = mm.Active == null;
-                if (rt.gameObject.activeSelf != show) rt.gameObject.SetActive(show);
-                if (show) rt.anchoredPosition = RadarPos(m.giver, pp, rpx, true);
-                rt.localRotation = Quaternion.Inverse(rotator.localRotation);
+                bool show = mm.Active == null && g.marker && g.marker.gameObject.activeSelf;
+                if (g.rt.gameObject.activeSelf != show) g.rt.gameObject.SetActive(show);
+                if (!show) continue;
+                if (g.shownAt < 0f) g.shownAt = Time.unscaledTime;
+                g.rt.anchoredPosition = RadarPos(g.m.giver, pp, rpx, true);
+                g.rt.localRotation = Quaternion.Inverse(rotator.localRotation);
+                // the first time it shows: it pops in, then pulses for a few seconds
+                float a = Time.unscaledTime - g.shownAt;
+                float pop = a < 0.45f ? UiKit.EaseOutBack(a / 0.45f) : 1f + (a < 6f ? 0.12f * Mathf.Sin(a * 6f) * (1f - a / 6f) : 0f);
+                g.rt.localScale = Vector3.one * pop;
             }
+        }
+
+        // ------------------------------------------------------------------ the GPS line
+        /// <summary>A mission's own route to show (the driving test's); null: the shortest way along the roads to the
+        /// mission's target (owner, 29 Nov 2026: "naivgation route set krdo map pe..taaki usi route pe jaaye").</summary>
+        public static List<Vector3> FixedRoute;
+        readonly List<Vector3> gps = new List<Vector3>();
+        readonly List<Image> gpsDots = new List<Image>();
+        float gpsAt;
+        Vector3 gpsFor;
+
+        void UpdateGps(Vector3 pp, float rpx)
+        {
+            var mm = MissionManager.Instance;
+            var t = mm ? mm.CurrentTarget : null;
+            List<Vector3> path = null;
+            if (FixedRoute != null && FixedRoute.Count > 1) path = FixedRoute;
+            else if (t.HasValue && new Vector2(t.Value.x - pp.x, t.Value.z - pp.z).magnitude > 60f)
+            {
+                if (Time.unscaledTime > gpsAt || (t.Value - gpsFor).sqrMagnitude > 4f)
+                {
+                    gpsAt = Time.unscaledTime + 1.5f;
+                    gpsFor = t.Value;
+                    gps.Clear();
+                    if (!RoadRoute.ReadyAny() || !RoadRoute.Find(pp, t.Value, gps)) gps.Clear();
+                }
+                path = gps;
+            }
+            int n = 0;
+            if (path != null)
+            {
+                float step = viewRadius / 15f, acc = 0f, next = 0f;
+                for (int i = 1; i < path.Count && n < 90; i++)
+                {
+                    Vector3 a = path[i - 1], b = path[i];
+                    float L = new Vector2(b.x - a.x, b.z - a.z).magnitude;
+                    if (L < 0.01f) continue;
+                    while (next <= acc + L && n < 90)
+                    {
+                        Vector2 d = RadarPos(Vector3.Lerp(a, b, (next - acc) / L), pp, rpx, false);
+                        if (d.magnitude < rpx) GpsDot(n++, d);
+                        next += step;
+                    }
+                    acc += L;
+                }
+            }
+            for (int i = n; i < gpsDots.Count; i++) if (gpsDots[i].gameObject.activeSelf) gpsDots[i].gameObject.SetActive(false);
+        }
+
+        void GpsDot(int i, Vector2 at)
+        {
+            if (i >= gpsDots.Count)
+            {
+                var b = hud.Img("GpsDot", rotator, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(8, 8), HudStyle.Teal);
+                b.sprite = HudStyle.Disc;
+                b.raycastTarget = false;
+                b.transform.SetSiblingIndex(mapRect.GetSiblingIndex() + 1);   // over the map, under the blips
+                gpsDots.Add(b);
+            }
+            var img = gpsDots[i];
+            if (!img.gameObject.activeSelf) img.gameObject.SetActive(true);
+            img.rectTransform.anchoredPosition = at;
         }
 
         // ------------------------------------------------------------------ police and the 108 ambulance
@@ -323,6 +394,7 @@ namespace Nainital
                 }
                 if (rt.gameObject.activeSelf != show) rt.gameObject.SetActive(show);
             }
+            UpdateGps(pp, rpx);
             UpdateMissionBlips(pp, rpx);
             UpdatePoliceBlips(pp, rpx);
             if (bigMap.activeSelf)

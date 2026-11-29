@@ -329,6 +329,9 @@ namespace Nainital
             if (eng.clip) eng.Play();
             ui.SkipAllowed = true; ui.SkipRequested = false;
             StoryRules.SkipOffered = true;
+            // they talk on the way (owner, 29 Nov 2026: GTA-style talk on the ride, then his three questions)
+            talkCut = false; talking = true;
+            var talk = StoryMissions.Run(RideTalk());
             int i = 1;
             float t = 0f, still = 0f;
             while (uncleBike)
@@ -341,7 +344,8 @@ namespace Nainital
                     ui.SkipRequested = false;
                     if (left > 30f)
                     {
-                        // to ~2 s (20 m) before the stop, behind a short fade
+                        // to ~2 s (20 m) before the stop, behind a short fade (the talk is skipped with it)
+                        talkCut = true; StoryMissions.Stop(talk); StoryVoice.Stop(); EndChoice(); talking = false;
                         yield return ui.Fade(1f, 0.35f);
                         int k = S.Length - 1;
                         while (k > 1 && total - S[k] < 20f) k--;
@@ -364,12 +368,72 @@ namespace Nainital
             }
             ui.SkipAllowed = false; ui.SkipRequested = false;
             StoryRules.SkipOffered = false;
+            // a question asked is answered in full before they get off (he waits on the bike, at most 40 s)
+            for (float w = 0f; w < 40f && talking && !talkCut; w += Time.deltaTime) yield return null;
+            StoryMissions.Stop(talk); StoryVoice.Stop(); EndChoice(); talking = false;
             Debug.Log($"[Nainital] chapter 0: Uncle's bike stopped at {(uncleBike ? uncleBike.transform.position : Vector3.zero):F1}, {t:F0} s");
             yield return ui.Fade(1f, 0.9f);
             if (P && uncleBike && uncleBike.Parts) { uncleBike.Parts.Leave(P.transform); P.AlightPassenger(uncleBike.Parts, StoryWalker.Ground(HouseFront)); }
             yield return new WaitForSecondsRealtime(1.6f);
             EndRide();
             StoryRules.AllowRide = false;
+        }
+
+        // ------------------------------------------------------------------ 0.2: the talk on the bike (29 Nov 2026)
+        static bool talking, talkCut, choosing;
+        const string RideScene = "c0_2_ride";
+
+        /// <summary>Uncle and Nikhil talk on the way: Nainital, the work there, "you can always stay in that house"; then his
+        /// three questions (how far is the house / who are you / how do you know about mummy-papa), each answered in full
+        /// before the next choice. Lines: Tools/story/scenes/c0_2_ride.json.</summary>
+        static IEnumerator RideTalk()
+        {
+            var mouth = uncleRider;
+            IEnumerator Gap(float s) { for (float t = 0f; t < s; t += Time.deltaTime) yield return null; }
+            yield return Gap(3f);
+            foreach (var l in new[] { "ride1", "ride2", "ride3", "ride4", "ride5", "ride6", "ride7" })
+            {
+                var who = StoryTalk.Line(RideScene, l);
+                yield return StoryVoice.Say(RideScene, l, who != null && who.who == "uncle" ? mouth : null);
+                yield return Gap(0.6f);
+            }
+            var left = new List<(string q, string a, string key, string en)>
+            {
+                ("q_far", "a_far", "Aapka ghar kitna door hai?", "How far is your house?"),
+                ("q_who", "a_who", "Aap kaun hain?", "Who are you?"),
+                ("q_parents", "a_parents", "Aapko mere mummy-papa ke baare mein kaise pata?", "How do you know about my mummy and papa?"),
+            };
+            while (left.Count > 0)
+            {
+                var opts = new List<string>();
+                foreach (var o in left) opts.Add(Loc.L(o.key, o.en));
+                int got = -1;
+                choosing = true;
+                GameInput.UiBlocking = true;
+                yield return StoryUI.Ensure().Choose(opts, k => got = k, 14f, 0, Loc.L("Uncle se poochho", "Ask Uncle"));
+                GameInput.UiBlocking = false;
+                choosing = false;
+                if (got < 0 || got >= left.Count) got = 0;
+                var pick = left[got];
+                left.RemoveAt(got);
+                yield return StoryVoice.Say(RideScene, pick.q);
+                yield return Gap(0.4f);
+                yield return StoryVoice.Say(RideScene, pick.a, mouth);
+                yield return Gap(0.8f);
+            }
+            yield return StoryVoice.Say(RideScene, "ride_end", mouth);
+            talking = false;
+            // the rest of the way is quiet: say it can be skipped (the ride is ~3 min; owner: "user bore na ho")
+            GameEvents.ShowToast(Loc.L("Ghar tak skip karna ho to Esc dabaye rakho", "Hold Esc to skip to the house"), 4f);
+        }
+
+        static void EndChoice()
+        {
+            if (!choosing) return;
+            choosing = false;
+            GameInput.UiBlocking = false;
+            var ui = StoryUI.Instance;
+            if (ui) ui.CancelChoice();
         }
 
         static void EndRide()

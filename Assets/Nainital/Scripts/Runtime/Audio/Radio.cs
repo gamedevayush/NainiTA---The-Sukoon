@@ -113,7 +113,7 @@ namespace Nainital
             bool bus = drv != null && drv.type == CarType.Bus;   // a bus plays its own bus.mp3 (BusRadio)
             if (bus && busFor != drv) BusRadio.On(drv.gameObject);
             busFor = bus ? drv : null;
-            bool now = (drv != null && !bus) || PlayerBike.Riding != null;
+            bool now = (drv != null && !bus) || PlayerBike.Riding != null || AutoRide.Riding;   // a hired / Napido ride too (29 Nov 2026)
             if (now && !inVehicle)
             {
                 inVehicle = true;

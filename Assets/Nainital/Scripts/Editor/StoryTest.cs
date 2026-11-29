@@ -243,6 +243,48 @@ namespace Nainital.EditorTools
             StoryFlags.ResetAll();
             Debug.Log($"[Nainital] story test: {n} missions forgotten");
         }
+        /// <summary>Mark missions done (arg.txt: ids, comma separated, e.g. s0_0,s0_0b,s0_0c,s0_1,s0_2) and set the money
+        /// (optional "=N" at the end, e.g. "s0_2=0") - a save that has reached a chapter, for play tests (TestSave restores).</summary>
+        public static void MarkDone()
+        {
+            string a = Arg();
+            int eq = a.IndexOf('=');
+            if (eq >= 0 && int.TryParse(a.Substring(eq + 1), out int money)) { GameState.TrySpend(GameState.Money); GameState.AddMoney(money); a = a.Substring(0, eq); }
+            foreach (var id in a.Split(',')) if (id.Trim().Length > 0) GameState.MarkDone(id.Trim());
+            Debug.Log($"[Nainital] story test: done {a}; money {GameState.Money}");
+        }
+        /// <summary>J as a press (ride in / call an auto, get off).</summary>
+        public static void Ride() { GameInput.TouchRide = true; }
+        /// <summary>The save-slot picker's choice (arg 1..3; 0 backs out).</summary>
+        /// <summary>The phone open on a Napido page (arg: napido / napido_ride / napido_bus).</summary>
+        public static void NapidoPage() { Phone.Instance.TestOpen(string.IsNullOrEmpty(Arg()) ? "napido" : Arg()); }
+        /// <summary>Book a Napido ride (arg "kind,place index,upi": kind 0 tirri 1 auto 2 cab 3 suv; the place from Napido.Places).</summary>
+        public static void NapidoBook()
+        {
+            var a = Arg().Split(',');
+            int k = int.Parse(a[0]), i = a.Length > 1 ? int.Parse(a[1]) : 0; bool upi = a.Length < 3 || a[2] != "0";
+            var p = PlayerController.Instance.transform.position;
+            var pl = Napido.Places(p);
+            if (i >= pl.Count) { Debug.Log("[Nainital] napido: no place " + i); return; }
+            int comp = AutoRide.Companion && AutoRide.Companion.activeInHierarchy ? 1 : 0;
+            var why = Napido.Ensure().Book((Napido.Kind)k, pl[i].at, pl[i].key, upi, comp);
+            Debug.Log($"[Nainital] napido book {(Napido.Kind)k} to {pl[i].key}: {(why ?? "ok")}; places: {string.Join(", ", pl.ConvertAll(x => x.key))}");
+        }
+        /// <summary>Napido state now.</summary>
+        public static void NapidoState()
+        {
+            var n = Napido.Instance;
+            Debug.Log(n ? $"[Nainital] napido: {n.Current} {n.Booked} to {n.DestName} Rs {n.Fare} paid {n.Paid} car {(n.Car ? n.Car.transform.position.ToString("F0") : "-")} eta {n.Eta:F0}s; money {GameState.Money}; riding {AutoRide.Riding}" : "[Nainital] napido: none");
+        }
+        /// <summary>The driving test vehicle's damage (knocks counted, burning, wrecked).</summary>
+        public static void CarHits()
+        {
+            foreach (var d in Object.FindObjectsByType<VehicleDamage>(FindObjectsSortMode.None))
+                if (d.name.StartsWith("Story")) Debug.Log($"[Nainital] {d.name}: hits {d.hits}, burning {d.Burning}, wrecked {d.Wrecked}");
+        }
+        public static void SlotPick() { int.TryParse(Arg(), out int i); SaveSlotsUI.TestPick = i - 1; }
+        /// <summary>Slots used, with their cards.</summary>
+        public static void Slots() { for (int i = 0; i < SaveSlots.Count; i++) { var c = SaveSlots.Info(i); Debug.Log($"[Nainital] slot {i + 1}: " + (c == null ? "empty" : $"{c.place} / {c.progress} / Rs {c.money} / done {c.done}")); } }
         public static void Next() { StoryUI.TestAdvance = true; }
         public static void Pick() { int.TryParse(Arg(), out int i); StoryUI.TestPick = Mathf.Max(0, i - 1); }
         public static void Mash() { StoryUI.TestPresses = 40; }

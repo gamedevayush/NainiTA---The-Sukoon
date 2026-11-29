@@ -35,6 +35,17 @@ namespace Nainital.EditorTools
         /// <summary>Touch controls on, a 2316 x 1080 Game view (the S22 Ultra's default screen), then Play.</summary>
         public static void BeginPhone() => Start(true);
 
+        /// <summary>Play with the main menu (the skip switch off): the menu and New Game can be checked.</summary>
+        public static void BeginMenu()
+        {
+            Start(false);
+            PlayerPrefs.DeleteKey(SkipMenuPref);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>The main menu's New Game, as a click (no confirm). FrontEnd.TestNewGame.</summary>
+        public static void NewGame() { Need(); FrontEnd.Instance.TestNewGame(); }
+
         static void Start(bool phone)
         {
             TestSave.Take();   // the player's own save comes back when Play ends

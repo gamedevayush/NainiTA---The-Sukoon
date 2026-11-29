@@ -52,7 +52,7 @@ namespace Nainital
         Pane mainMenu, pauseMenu, settings, credits, confirm, missions, status, introMarker;
         readonly List<Pane> screens = new List<Pane>();
         Text continueSub, statsChip, versionText, missionList, statusPlace, statusLines, confirmTitle, confirmBody;
-        MenuItemFx continueItem, abandonItem;
+        MenuItemFx continueItem, abandonItem, loadItem;
         System.Action confirmYes;
         Text confirmYesLabel;
 
@@ -212,6 +212,8 @@ namespace Nainital
             float y = 0f;
             continueItem = Item(mainMenu, list, ref y, "JAARI RAKHO", "CONTINUE", () => StartCoroutine(StartPlaying(false)), true);
             continueSub = continueItem.sub;
+            // a save slot (owner, 29 Nov 2026: GTA-style slots, written at the bed)
+            loadItem = Item(mainMenu, list, ref y, "GAME LOAD KARO", "LOAD GAME", () => StartCoroutine(LoadFromSlot()));
             Item(mainMenu, list, ref y, "NAYA SAFAR", "NEW GAME", () =>
             {
                 if (SaveGame.Exists || sessionStarted)
@@ -530,6 +532,12 @@ namespace Nainital
         {
             bool canContinue = SaveGame.Exists || sessionStarted;
             if (continueItem) continueItem.gameObject.SetActive(canContinue);
+            if (loadItem)
+            {
+                bool any = false;
+                for (int k = 0; k < SaveSlots.Count; k++) any |= SaveSlots.Used(k);
+                loadItem.gameObject.SetActive(any);
+            }
             if (continueItem && continueSub)
             {
                 if (sessionStarted && Current != State.Menu) continueSub.text = "";
@@ -677,6 +685,18 @@ namespace Nainital
             else if (!sessionStarted && SaveGame.Exists) SaveGame.Apply();
             sessionStarted = true;
             if (ThirdPersonCamera.Instance) { ThirdPersonCamera.Instance.SnapBehind(); ThirdPersonCamera.Instance.pitch = 12f; }
+            if (newGame)
+            {
+                // a new game opens straight on the story's intro timeline (owner, 29 Nov 2026: "new game krne pe intro se
+                // shuru kro..pehle mall road ka scne aata hai"): no fly-in over the Mall Road; the screen stays black till the
+                // prologue's scene has begun, then it lifts
+                EnterPlaying(false);
+                for (float w = 0f; w < 6f && !Cutscene.Playing && !StoryDirector.Current; w += Time.unscaledDeltaTime) yield return null;
+                fadeSpeed = 1f / 0.5f;
+                SetFade(0f);
+                busy = false;
+                yield break;
+            }
             Current = State.Intro;
             yield return null;
             yield return null;
@@ -717,6 +737,22 @@ namespace Nainital
         }
 
         const float IntroLength = 3f;
+
+        /// <summary>Tests: New Game without the question (PlayTest.NewGame).</summary>
+        public void TestNewGame() { if (!busy) StartCoroutine(StartPlaying(true)); }
+
+        /// <summary>The slots; a picked one replaces the live save and the game goes on from it.</summary>
+        IEnumerator LoadFromSlot()
+        {
+            busy = true;
+            int slot = -1;
+            yield return SaveSlotsUI.Choose(false, k => slot = k);
+            busy = false;
+            if (slot < 0 || !SaveSlots.Load(slot)) yield break;
+            sessionStarted = false;   // StartPlaying puts him where that save stood
+            StoryMissions.Resume();
+            StartCoroutine(StartPlaying(false));
+        }
 
         void EnterPlaying(bool greet)
         {

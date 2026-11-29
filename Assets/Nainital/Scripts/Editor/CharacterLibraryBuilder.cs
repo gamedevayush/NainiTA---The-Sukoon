@@ -297,6 +297,10 @@ namespace Nainital.EditorTools
             lg.SetLODs(lods.ToArray());
             lg.RecalculateBounds();
 
+            // the mouth shapes rest at 0 (the FBX brings them in at 100: every story face had its mouth open till its
+            // first line, owner 29 Nov 2026)
+            foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (smr.sharedMesh) for (int b = 0; b < smr.sharedMesh.blendShapeCount; b++) smr.SetBlendShapeWeight(b, 0f);
             string path = $"{Dir}/Prefabs/{id}.prefab";
             int lodCount = lod1 ? 2 : 1;   // read before the scene objects are destroyed
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);

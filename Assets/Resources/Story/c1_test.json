@@ -43,8 +43,8 @@
       "op": "say",
       "name": "ex3",
       "who": "examiner",
-      "key": "Khurpatal ki taraf chalo. Main bataunga kahan rukna hai.",
-      "en": "Head towards Khurpatal. I'll tell you where to stop.",
+      "key": "Sariyatal ki taraf chalo. Main bataunga kahan rukna hai.",
+      "en": "Head towards Sariyatal. I'll tell you where to stop.",
       "voice": "Voices/Story/c1_test/03"
     },
     {

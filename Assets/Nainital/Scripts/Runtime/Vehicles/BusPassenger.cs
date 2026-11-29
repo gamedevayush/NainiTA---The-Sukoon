@@ -25,6 +25,12 @@ namespace Nainital
         PlayerController rider, asker;
         int seat = -1;
         float waitT = -1f;
+        // the fare (owner, 29 Nov 2026: "bus ka kiraya basic sa hoga..Kilometre ke hisaab se..jahan se li or jahan tk
+        // gya"): Rs 10 + Rs 3 a km of the way ridden, paid as he gets off (what he has, at most)
+        float ridden;
+        Vector3 lastPos;
+        public const int FareBase = 10, FarePerKm = 3;
+        public static int FareFor(float metres) => Mathf.Max(FareBase, Mathf.RoundToInt(FareBase + FarePerKm * metres / 1000f));
 
         void Awake()
         {
@@ -81,6 +87,12 @@ namespace Nainital
                 if (!asker || waitT > 14f || (asker.transform.position - Point).sqrMagnitude > 14f * 14f) waitT = -1f;   // he walked off / it never stopped
                 else if (Speed < 0.4f) { waitT = -1f; Board(asker); }
             }
+            if (rider)
+            {
+                Vector3 d = transform.position - lastPos; d.y = 0f;
+                if (d.magnitude < 50f) ridden += d.magnitude;   // (not a teleport)
+                lastPos = transform.position;
+            }
             // gone another way (died, the menu, the police): the seat is free again
             if (rider && rider.CurrentMode != PlayerController.Mode.Mount && !rider.Boarding) Release();
         }
@@ -92,6 +104,7 @@ namespace Nainital
             seat = s;
             rider = p;
             Riding = this;
+            ridden = 0f; lastPos = transform.position;
             if (traffic) traffic.StopForBoarding(4f);   // it waits while he climbs in
             p.BoardPassenger(vp, seat);
             BusRadio.On(gameObject);   // its radio: the player's own bus.mp3
@@ -147,6 +160,7 @@ namespace Nainital
             seat = s;
             rider = p;
             Riding = this;
+            ridden = 0f; lastPos = transform.position;
             p.SitPassenger(vp, seat);
             BusRadio.On(gameObject);
             BusDecor.On(gameObject);
@@ -180,6 +194,13 @@ namespace Nainital
 
         void Release()
         {
+            if (rider && ridden > 40f)
+            {
+                int fare = Mathf.Min(FareFor(ridden), GameState.Money);
+                if (fare > 0 && GameState.TrySpend(fare))
+                    GameEvents.ShowToast(Loc.L($"Bus ka kiraya: Rs {fare} ({ridden / 1000f:F1} km)", $"Bus fare: Rs {fare} ({ridden / 1000f:F1} km)"), 2.5f);
+            }
+            ridden = 0f;
             rider = null;
             seat = -1;
             if (Riding == this) Riding = null;

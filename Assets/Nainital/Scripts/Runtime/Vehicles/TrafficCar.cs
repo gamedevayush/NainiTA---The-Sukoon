@@ -213,8 +213,12 @@ namespace Nainital
             mode = Mode.Drive;
             var pm = PedestrianManager.Instance;
             if (pm) driver = pm.MakeDriver(this);
-            SeatPassengers();
+            if (!booked) SeatPassengers();
         }
+
+        /// <summary>A Napido ride (TrafficManager.CallRide): it comes empty, the driver only - its seats are his (and his
+        /// companion's): a booked auto came with a stranger on one of its two back seats and the tourist had none (29 Nov).</summary>
+        [System.NonSerialized] public bool booked;
 
         // ------------------------------------------------------------------ passengers (the unbranded set's setups)
         readonly List<NpcWalker> passengers = new List<NpcWalker>();
@@ -380,7 +384,10 @@ namespace Nainital
                 SharpEntry(fromRoad, fromIdx);
             }
             else if (net.roads[road].oneWay == 0) TurnRound();
-            else Leave();   // the end of a one-way road with nowhere to go: this car leaves
+            // the end of a one-way road with nowhere to go: this car leaves - but never before his eyes (29 Nov 2026: the
+            // auto that dropped him at the Upper Mall hotel vanished in front of him); it stands till nobody is looking
+            else if (!Seen(transform.position)) Leave();
+            else StopForBoarding(1f);
         }
 
         /// <summary>Start a turn round in the road: slowly across it first (TurnAcross), backing up if it is narrow.</summary>

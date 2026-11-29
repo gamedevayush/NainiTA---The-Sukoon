@@ -51,6 +51,7 @@ namespace Nainital
                 }
                 if (far && BusPassenger.Carries(car.gameObject)) far = false;   // the player rides in it
                 if (far && AutoRide.Carries(car.gameObject)) far = false;       // (a hired auto too)
+                if (far && Napido.Holds(car.gameObject)) far = false;           // a booked ride on its way to him
                 if (far)
                 {
                     Destroy(car.gameObject);
@@ -81,6 +82,102 @@ namespace Nainital
         /// <summary>Something already there - a parked car, a police jeep, a two-wheeler, a person, the player's car: the
         /// distance checks only knew the traffic's own lists, and a car made inside another one is shoved out of it or stays
         /// in it (owner, 22 Nov 2026: "gaadiyan aar paar jaari hain kabhi kabhi").</summary>
+        /// <summary>A ride booked on Napido (owner, 29 Nov 2026: "Napido Ride App ... book krne ke baad vo gaadi aajayegi"):
+        /// a vehicle of `kind` appears on a road point minD..maxD from `p` (out of the camera's view when it can) and drives
+        /// the shortest way to the road point nearest him, where it stands and waits (TrafficCar.FollowRoute; AutoRide takes
+        /// him on). Null when no road is near or the library has no such model.</summary>
+        public static TrafficCar CallRide(Vector3 p, Napido.Kind kind, float minD = 110f, float maxD = 240f)
+        {
+            var tm = FindFirstObjectByType<TrafficManager>();
+            var lib = VehicleLibrary.Instance;
+            if (!tm || !tm.network || tm.network.roads == null || !lib) return null;
+            int model = -1;
+            CarType type = CarType.Taxi;
+            if (kind == Napido.Kind.Tirri || kind == Napido.Kind.Auto)
+            {
+                string pre = kind == Napido.Kind.Tirri ? "tirri" : "tuktuk";
+                for (int k = 0; k < lib.entries.Length; k++)
+                {
+                    var e = lib.entries[k];
+                    if (e != null && e.prefab && e.name != null && e.name.StartsWith(pre)) { model = k; type = e.type; break; }
+                }
+            }
+            else
+            {
+                type = kind == Napido.Kind.Suv ? CarType.Suv : CarType.Taxi;
+                model = lib.Pick(type, Random.value);
+            }
+            if (model < 0) return null;
+            var cam = Camera.main;
+            int br = -1, bi = -1, bdir = 0; float bd = float.MaxValue;
+            // first choice: on his own road, ~110 m back the way a car comes towards him (a one-way road its own way), so
+            // it drives straight up to him (29 Nov 2026 test: one spawned on another road set off away and took a long
+            // way round); out of the camera's view if one side is
+            bool haveGoal = AutoRide.FindRoad(tm.network, p, out int gr, out int gi, out Vector3 goal);
+            if (haveGoal)
+            {
+                var gp = tm.network.roads[gr].pts;
+                int ow = tm.network.roads[gr].oneWay;
+                foreach (int way in ow == 0 ? new[] { 1, -1 } : new[] { ow })
+                {
+                    float acc = 0f; int k = gi;
+                    while (acc < minD && k - way >= 1 && k - way <= gp.Length - 2) { acc += Vector3.Distance(gp[k], gp[k - way]); k -= way; }
+                    if (acc < 40f || Occupied(gp[k], 3f)) continue;
+                    bool seen = false;
+                    if (cam) { Vector3 vp = cam.WorldToViewportPoint(gp[k]); seen = vp.z > 0 && vp.x > -0.1f && vp.x < 1.1f && vp.y > -0.1f && vp.y < 1.1f; }
+                    float score = (seen ? 1000f : 0f) + Mathf.Abs(acc - minD);
+                    if (score < bd) { bd = score; br = gr; bi = k; bdir = way; }
+                }
+            }
+            bd = float.MaxValue;
+            for (int pass = 0; pass < 3 && br < 0; pass++)
+            {
+                // first out of view in the range, then anywhere in it, then nearer
+                float lo = pass < 2 ? minD : 25f, hi = pass < 2 ? maxD : minD;
+                for (int r = 0; r < tm.network.roads.Length; r++)
+                {
+                    var pts = tm.network.roads[r].pts;
+                    if (pts == null || pts.Length < 6) continue;
+                    for (int i = 2; i < pts.Length - 2; i += 2)
+                    {
+                        float dx = pts[i].x - p.x, dz = pts[i].z - p.z, d = Mathf.Sqrt(dx * dx + dz * dz);
+                        if (d < lo || d > hi) continue;
+                        float score = Mathf.Abs(d - (lo + hi) * 0.5f);
+                        if (score >= bd) continue;
+                        if (pass == 0 && cam)
+                        {
+                            Vector3 vp = cam.WorldToViewportPoint(pts[i]);
+                            if (vp.z > 0 && vp.x > -0.1f && vp.x < 1.1f && vp.y > -0.1f && vp.y < 1.1f) continue;
+                        }
+                        if (Occupied(pts[i], 3f)) continue;
+                        bd = score; br = r; bi = i;
+                    }
+                }
+            }
+            if (br < 0) return null;
+            int paint = Px.CarWhite;
+            var go = VehicleFactory.Create(type, paint, tm.material, true, "Napido " + kind, model);
+            go.transform.SetParent(tm.transform, true);
+            var t = go.AddComponent<TrafficCar>();
+            t.type = type;
+            var vi = go.GetComponent<VehicleInfo>();
+            t.cruise = vi && vi.maxSpeed > 0f ? vi.maxSpeed * 0.85f : 11f;
+            var rp = tm.network.roads[br].pts;
+            float ahead = (rp[bi + 1] - p).sqrMagnitude, back = (rp[bi - 1] - p).sqrMagnitude;
+            t.booked = true;   // empty: the seats are his
+            t.Begin(tm.network, br, bi, bdir != 0 ? bdir : ahead < back ? 1 : -1);
+            var entry = go.AddComponent<TrafficCarEntry>();
+            entry.type = type; entry.paint = paint; entry.model = model; entry.material = tm.material;
+            tm.active.Add(t);
+            // the way to him
+            if (haveGoal)
+            {
+                var steps = RoadPlanner.Plan(tm.network, t.Road, t.Idx, gr, gi, bdir);
+                if (steps != null && steps.Count > 0) t.FollowRoute(steps, goal);
+            }
+            return t;
+        }
+
         static bool Occupied(Vector3 p, float r) =>
             Physics.CheckSphere(p + Vector3.up * 1.2f, r, (1 << VehicleFactory.VehicleLayer) | (1 << 8) | (1 << 9), QueryTriggerInteraction.Ignore);
 

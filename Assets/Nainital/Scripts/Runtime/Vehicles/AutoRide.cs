@@ -31,8 +31,9 @@ namespace Nainital
         TrafficCar car;
         VehicleParts vp;
         int seat = -1, compSeat = -1, fare;
-        bool busy, leave;
-        float hintAt;
+        bool busy, leave, prepaid;
+        float hintAt, callHintAt;
+        System.Action<bool, bool> bookedDone;   // (arrived, got in at all)
         static readonly string[] Places = { "Mallital", "Tallital", "Mall Road", "Snow View" };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -84,18 +85,45 @@ namespace Nainital
                 GameEvents.ShowToast(Loc.L("J - auto mein baitho (sawari)", "J - ride in the auto"), 2.5f);
             }
             if (GameInput.RidePressed && t) StartCoroutine(Hire(p, t));
+            else if (!t && Time.time > callHintAt && FarTarget(p) && (!Napido.Instance || Napido.Instance.Current == Napido.State.None))
+            {
+                // a far mission place on foot: book a ride (owner, 29 Nov 2026: no hard-coded autos - "book krstke hain ka
+                // suggestion aayega")
+                callHintAt = Time.time + 75f;
+                GameEvents.ShowToast(Loc.L("Door hai - phone (T) pe Napido se ride book karo", "It's far - book a ride on Napido (phone: T)"), 3.5f);
+            }
         }
 
-        IEnumerator Hire(PlayerController p, TrafficCar t)
+        static bool FarTarget(PlayerController p)
+        {
+            var mm = MissionManager.Instance;
+            var mt = mm ? mm.CurrentTarget : null;
+            return mt.HasValue && Flat(mt.Value - p.transform.position) > 200f;
+        }
+
+        /// <summary>A Napido ride: he gets into `t` (it waits at the kerb), it takes him to `dest`; the fare is paid
+        /// already (UPI on booking) or on arrival. `done(true)` when he got there, false when it fell through.</summary>
+        public static bool StartBooked(TrafficCar t, Vector3 dest, int fare, bool paidAlready, System.Action<bool, bool> done)
+        {
+            var p = PlayerController.Instance;
+            if (!Instance || !p || !t || Instance.busy || Instance.car) return false;
+            Instance.bookedDone = done;
+            Instance.StartCoroutine(Instance.Hire(p, t, dest, fare, paidAlready));
+            return true;
+        }
+
+        IEnumerator Hire(PlayerController p, TrafficCar t, Vector3? booked = null, int bookedFare = -1, bool paidAlready = false)
         {
             busy = true;
+            bool arrived = false, boarded = false;
+            prepaid = paidAlready;
             try
             {
                 // where to
-                Vector3? dest = null;
+                Vector3? dest = booked;
                 var mm = MissionManager.Instance;
                 var mt = mm ? mm.CurrentTarget : null;
-                if (mt.HasValue && Flat(mt.Value - p.transform.position) > 60f) dest = mt;
+                if (!dest.HasValue && mt.HasValue && Flat(mt.Value - p.transform.position) > 60f) dest = mt;
                 if (!dest.HasValue)
                 {
                     var lt = FindFirstObjectByType<LocationTracker>();
@@ -119,14 +147,22 @@ namespace Nainital
                 var steps = RoadPlanner.Plan(net, t.Road, t.Idx, gr, gi, 0);
                 if (steps == null || steps.Count == 0) { GameEvents.ShowToast(Loc.L("Auto: wahan ka rasta nahi mila", "Auto: no road there"), 2f); yield break; }
                 float km = Flat(goal - t.transform.position) * 1.35f / 1000f;   // (the roads wind: a third longer than the crow flies)
-                fare = Mathf.Max(30, Mathf.RoundToInt((30f + 15f * km) / 5f) * 5);
-                if (GameState.Money < fare) { GameEvents.ShowToast(Loc.L($"Kiraya Rs {fare} - itne paise nahi hain", $"Fare Rs {fare} - not enough money"), 2.5f); yield break; }
+                fare = bookedFare >= 0 ? bookedFare : Mathf.Max(30, Mathf.RoundToInt((30f + 15f * km) / 5f) * 5);
+                if (!prepaid && GameState.Money < fare && mm && mm.Active != null && mm.Active.story) fare = Mathf.Max(0, GameState.Money);   // the story never strands him for a fare
+                if (!prepaid && GameState.Money < fare) { GameEvents.ShowToast(Loc.L($"Kiraya Rs {fare} - itne paise nahi hain", $"Fare Rs {fare} - not enough money"), 2.5f); yield break; }
                 // it pulls up, he gets in at the back (his companion too)
                 t.StopForBoarding(15f);
                 for (float w = 0f; w < 6f && t.Speed > 0.5f; w += Time.deltaTime) yield return null;
                 vp = t.GetComponent<VehicleParts>();
                 seat = vp ? vp.FreePassengerSeat() : -1;
                 if (seat < 0) { GameEvents.ShowToast(Loc.L("Auto bhara hai", "The auto is full"), 1.6f); t.GoOn(); yield break; }
+                if (Companion && Companion.activeInHierarchy)
+                {
+                    // two seats or none: his companion is never left on the kerb (29 Nov 2026)
+                    int free = 0;
+                    for (int i = 1; i < vp.SeatCount; i++) if (vp.IsFree(i)) free++;
+                    if (free < 2) { GameEvents.ShowToast(Loc.L("Isme do log nahi baith sakte - badi gaadi lo", "No room for two here - take a bigger one"), 2.5f); t.GoOn(); yield break; }
+                }
                 p.BoardPassenger(vp, seat);
                 for (float w = 0f; w < 8f && (p.Boarding || p.CurrentMode != PlayerController.Mode.Mount); w += Time.deltaTime) yield return null;
                 if (p.CurrentMode != PlayerController.Mode.Mount) { t.GoOn(); yield break; }
@@ -136,8 +172,10 @@ namespace Nainital
                     if (compSeat >= 0) { vp.Sit(Companion.transform, CompanionRig, compSeat); CompanionSeated = true; }
                 }
                 car = t;
+                boarded = true;
                 leave = false;
-                GameEvents.ShowToast(Loc.L($"Sawari: Rs {fare} - J dabao to beech mein utro", $"Ride: Rs {fare} - J to get off on the way"), 3f);
+                GameEvents.ShowToast(prepaid ? Loc.L("Sawari shuru - UPI se paid. R: radio, J: beech mein utro", "Ride on - paid by UPI. R: radio, J: get off on the way")
+                                             : Loc.L($"Sawari: Rs {fare} - R: radio, J: beech mein utro", $"Ride: Rs {fare} - R: radio, J: get off on the way"), 3f);
                 t.FollowRoute(steps, goal);
                 t.GoOn();
                 busy = false;
@@ -149,16 +187,23 @@ namespace Nainital
                     yield return null;
                 }
                 busy = true;
+                arrived = car && !leave && car.Arrived;
                 if (car && leave) { car.StopForBoarding(6f); for (float w = 0f; w < 5f && car.Speed > 0.5f; w += Time.deltaTime) yield return null; }
                 GetOff(p);
             }
-            finally { busy = false; GameInput.UiBlocking = false; }
+            finally
+            {
+                busy = false; GameInput.UiBlocking = false; prepaid = false;
+                var d = bookedDone; bookedDone = null;
+                d?.Invoke(arrived, boarded);
+            }
         }
 
         void GetOff(PlayerController p)
         {
             var t = car;
             car = null;
+            hintAt = Time.time + 20f;   // no "J - ride in the auto" for the one he has just got out of
             if (!t) return;
             Vector3 at = vp ? vp.WayOut(seat, out _) : t.transform.position - t.transform.right * 1.6f;
             if (p && p.CurrentMode == PlayerController.Mode.Mount) p.AlightPassenger(vp, at);
@@ -167,14 +212,18 @@ namespace Nainital
                 vp.Leave(Companion.transform);
                 Companion.transform.SetParent(null, true);
                 Vector3 c = compSeat >= 0 ? vp.WayOut(compSeat, out _) : at + t.transform.forward * 0.8f;
+                // both back seats of an auto get out on the same side: the companion a step behind him, not in him
+                // (29 Nov 2026: they stood one inside the other)
+                if (Flat(c - at) < 0.9f) c = at - Vector3.ProjectOnPlane(t.transform.forward, Vector3.up).normalized * 1.0f;
                 Companion.transform.position = StoryWalker.Ground(c + Vector3.up * 1.5f);
                 Companion.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(-t.transform.right, Vector3.up));
             }
             CompanionSeated = false;
             // the fare (on the way: the part ridden - at least the flag fall)
-            int paid = fare;
-            GameState.TrySpend(paid);
-            GameEvents.ShowToast(Loc.L($"Kiraya diya: Rs {paid}", $"Fare paid: Rs {paid}"), 2.2f);
+            int paid = prepaid ? 0 : Mathf.Min(fare, GameState.Money);
+            if (paid > 0) GameState.TrySpend(paid);
+            GameEvents.ShowToast(prepaid ? Loc.L("Pahunch gaye - kiraya UPI se pehle hi diya tha", "There - the fare was paid by UPI")
+                                         : Loc.L($"Kiraya diya: Rs {paid}", $"Fare paid: Rs {paid}"), 2.2f);
             t.EndRoute();
             t.StopForBoarding(3f);
             Arrived?.Invoke(at, paid);
@@ -182,7 +231,7 @@ namespace Nainital
         }
 
         /// <summary>The road point nearest `p` (for the planner) within 120 m.</summary>
-        static bool FindRoad(RoadNetwork net, Vector3 p, out int road, out int idx, out Vector3 at)
+        public static bool FindRoad(RoadNetwork net, Vector3 p, out int road, out int idx, out Vector3 at)
         {
             road = idx = -1; at = p;
             float bd = 120f * 120f;

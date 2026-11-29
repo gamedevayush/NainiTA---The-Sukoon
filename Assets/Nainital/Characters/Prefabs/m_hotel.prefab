@@ -1006,10 +1006,10 @@ SkinnedMeshRenderer:
   - {fileID: 5406327032229680182}
   - {fileID: 3971632003086742898}
   m_BlendShapeWeights:
-  - 100
-  - 100
-  - 100
-  - 100
+  - 0
+  - 0
+  - 0
+  - 0
   m_RootBone: {fileID: 2374548731252277961}
   m_AABB:
     m_Center: {x: -0.00040900707, y: 0.100333095, z: -0.0065907985}

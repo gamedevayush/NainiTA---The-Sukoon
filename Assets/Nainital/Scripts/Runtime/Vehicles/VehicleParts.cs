@@ -485,7 +485,9 @@ namespace Nainital
             var ik = person.GetComponent<HandIK>();
             if (ik) { ik.left = ik.right = ik.footLeft = ik.footRight = null; ik.maxBend = -1f; ik.enabled = false; }
             var rig = person.GetComponentInChildren<HumanoidRig>(true);
-            if (rig) { rig.seatRoof = float.NaN; rig.pillion = false; rig.lean = 0f; }
+            // out of the seat pose too: a story companion (the tourist off the auto, 29 Nov) kept "seated" and slid
+            // along the ground sitting; the player resets his own in AlightPassenger
+            if (rig) { rig.seatRoof = float.NaN; rig.pillion = false; rig.lean = 0f; rig.seated = rig.driving = rig.riding = false; }
         }
 
         /// <summary>Seat n's wrist and ankle targets, made once: the wrists on the steering part (they turn with it), the

@@ -1337,3 +1337,58 @@ Next (in this order):
    pass scenes, Bunty at the end; dl_car / dl_bike flags unlock driving.
 7. Mouths for the 7 minor people (tourists, customers) if wanted; docs/STORY.md "Chapter 1"; README; push.
 
+
+## 29 Nov 2026 (day) - signs baked, pacing pass (owner: "user bore na ho")
+
+- `call Chapter1Signs.Bake` in batch: the 5 sign meshes in Assets/Resources/StoryMeshes (jheel 14.3k verts, basera 6.2k,
+  parivaar 4.9k, rental 4.8k, arto 3.6k). Not yet seen on the facades (needs the play test).
+- Owner's standing rule from now on: every mission is checked for boredom (short waits, skippable lines, a loop at most
+  once, a payoff each step).
+- RTO token: 4 s a number (was 6 s, ~14 s in all); a missed number now costs one short wait (token 48, one call, then a
+  toast) instead of the whole queue again, endlessly.
+- Car retest: the examiner says only "ex3" (no rules again).
+- Open, his call: s1_3 needs Rs 600; with Pahadi Basera (Rs 200) in 1.1 + 1.2 (Rs 300 + 150) minus auto fares the
+  player may need a repeat job first - keep it as a nudge to the jobs, or let 1.2 top him up to 600.
+
+Next: the play test in the editor (TRACKER "Next" steps 2-6 above).
+
+## 29 Nov 2026 (night) - the owner's list (docs/owner_issues_29nov/LIST.md): all in code, compile-checked offline
+(`python Tools/pipeline/compile_check.py`), NOT play-tested - he had the editor; nothing pushed.
+
+- Urgent: no main menu (PlayTest's nt_skip_menu left on - TestSave now clears its switches even without a snapshot);
+  New Game straight into the intro timeline (FrontEnd skips the Mall Road fly-in); mouths open at the start (10 story
+  prefabs had the mouth shapes at 100 - zeroed, CharacterLibraryBuilder zeroes them); ambulance inside: no sun shadows.
+- B1 VehicleParts.Leave clears seated/driving/riding (the tourist slid along sitting). B2 the test car set on the
+  ground from a ray, 4 s of no knocks (VehicleDamage.graceUntil). B3 both tests head for Sariyatal (ex3 re-voiced), the
+  route search allowed 80000 points, Minimap.FixedRoute shows it; every mission target gets a GPS line of dots.
+- S1 StoryCall: ~10 s after s0_2 / s1_1..s1_5 a call (c1_calls.json, 11 voiced lines) and the next place as the
+  objective. S3 Chapter0.RideTalk on Uncle's bike (c0_2_ride.json, 14 voiced lines): talk, then his 3 questions, each
+  answered in full; skip cuts it (StoryUI.CancelChoice). StoryVoice = a scene line without a scene.
+- S4 SaveSlots (3 slots, nt_slot<n>_*), SaveSlotsUI (picker + turning icon), the bed's floppy icon turns over it; E =
+  slot -> sleep -> save; main menu "GAME LOAD KARO"; TestSave covers the slot keys. S2 the radar's M only for a mission
+  whose marker shows, popping in. S5 rental customers wait about Tallital (CustomerPlace), walked to the stall.
+- Napido (Vehicles/Napido.cs, UI/Phone.Napido.cs, icon ic_napido_g.png): tirri 1 / auto 3 / cab 4 / SUV 6 seats,
+  rates, UPI now or on arrival, TrafficManager.CallRide (out of sight, drives to him), walk up = seated, AutoRide
+  takes him (radio on in a ride, R). Bus tab: BusService.Arrivals at the nearest stop; bus fare Rs 10 + 3/km
+  (BusPassenger). J no longer calls autos; a far target suggests Napido.
+
+Next: play-test all of it (owner frees the editor): menu, New Game -> intro, mouths, ambulance, Uncle's ride talk +
+questions, the bed save slots + Load, the call after s0_2, s1_1 with a Napido ride (tourist along), s1_2 customers in
+town, the tests to Sariyatal (route found? log line), the GPS dots, M icons. Then the AC bus per-seat booking (N2).
+
+## 29 Nov 2026 (late night) - play-tested in the editor (owner away 30 min, "self decision")
+Passed in Play: main menu; New Game -> straight into the intro timeline; story faces' mouths shut (weights 0); the
+ambulance inside evenly lit while driving; Uncle's ride talk + the 3 questions (each answered in full); the bed's turning
+save icon, the slot picker, saving into a slot, the "Saving..." icon; Uncle's call after s0_2 + "Next: Sharma ji"; the M
+on the radar; the GPS line; Napido: page, booking, the auto arriving (ETA falls ~11 s), the ride, UPI charged once; with
+the tourist: both seated, off at different spots, the auto drives away; wrong hotel = fail (as meant); s1_2: a customer
+in town, served there, walked to the stall; s1_3: token ~14 s, the form, Rs 600, Bunty's call; s1_4: the route to
+Sariyatal found (708 points, 1501 m), the test car set down with 0 hits; Napido bus tab (next buses, fare note).
+Fixed while testing: a booked ride now spawns on his own road ~110 m back heading for him (it set off away, ETA rose)
+and is never thinned (Napido.Holds); it comes empty (TrafficCar.booked - a stranger took one of the auto's 2 back
+seats); no ride without 2 free seats when a companion is along; a ride that never boards refunds the UPI; the
+companion gets off a step behind him (they overlapped); no "J - ride" hint right after a ride; the in-game subtitle box
+sits right of the radar / place card (they overlapped); bus list max 6 rows; the 3rd customer spot 48 m down the road;
+"Hold Esc to skip" once Uncle's talk is done.
+Not tested: driving the tests through (needs hands on the wheel), the Load Game menu item, the AC bus (not built).
+Next: Chapter 2 - Sharma ji's "bada kaam" (docs/STORY.md Chapter 2).
