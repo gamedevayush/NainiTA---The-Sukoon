@@ -161,8 +161,28 @@ namespace Nainital
         }
 
         /// <summary>The left half of a menu screen: the dark fade, the Aipan at the top and bottom, the mark.</summary>
+        /// <summary>A tall screen (phone held upright, the 9:16 teaser; owner, 1 Dec 2026: "main menu portrait mode ke liye
+        /// alag kro"): the main menu gets its own layout - the mark and the name centred at the top, the items centred
+        /// under them, a shade over the whole screen instead of the left-half fade.</summary>
+        static bool Portrait => Screen.height > Screen.width;
+
+        RectTransform PortraitBackdrop(Pane s)
+        {
+            var shade = UiKit.FullImg("Shade", s.rt, new Color(Aipan.Night.r, Aipan.Night.g, Aipan.Night.b, 0.62f));
+            shade.raycastTarget = false;
+            UiKit.Strip("Vasudhara", s.rt, Aipan.Vasudhara, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(1400, 64), new Color(Aipan.Rice.r, Aipan.Rice.g, Aipan.Rice.b, 0.35f));
+            UiKit.Strip("Border", s.rt, Aipan.Border, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(5000, 24), Color.white);
+            var head = UiKit.Rect("Head", s.rt, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -170), new Vector2(900, 380));
+            var m = UiKit.Img("Mandala", head, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -90), new Vector2(170, 170), Aipan.Saffron, Aipan.Mandala);
+            m.gameObject.AddComponent<Spin>().speed = 6f;
+            UiKit.Txt("Title", head, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -250), new Vector2(900, 120), 112, TextAnchor.MiddleCenter, Aipan.Rice, true).text = UiKit.Spaced("NAINA");
+            UiKit.Txt("Sub", head, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -330), new Vector2(900, 44), 36, TextAnchor.MiddleCenter, Aipan.Saffron, true).text = UiKit.Spaced("HORIZONS");
+            return UiKit.Rect("List", s.rt, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -640), new Vector2(640, 900));
+        }
+
         RectTransform MenuBackdrop(Pane s, string hiTitle, string enTitle, bool logo)
         {
+            if (logo && Portrait) return PortraitBackdrop(s);
             var left = UiKit.Img("Shade", s.rt, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(1250, 4000), new Color(Aipan.Night.r, Aipan.Night.g, Aipan.Night.b, 0.93f), HudStyle.FadeRight);
             left.raycastTarget = false;
             UiKit.Strip("Vasudhara", s.rt, Aipan.Vasudhara, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -6), new Vector2(900, 64), new Color(Aipan.Rice.r, Aipan.Rice.g, Aipan.Rice.b, 0.35f));
@@ -172,8 +192,8 @@ namespace Nainital
             {
                 var m = UiKit.Img("Mandala", head, new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(70, 0), new Vector2(150, 150), Aipan.Saffron, Aipan.Mandala);
                 m.gameObject.AddComponent<Spin>().speed = 6f;
-                UiKit.Txt("Title", head, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(170, 24), new Vector2(800, 110), 104, TextAnchor.MiddleLeft, Aipan.Rice, true).text = UiKit.Spaced("NAINITA");
-                UiKit.Txt("Sub", head, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(176, -50), new Vector2(800, 40), 32, TextAnchor.MiddleLeft, Aipan.Saffron, true).text = UiKit.Spaced("THE SUKOON");
+                UiKit.Txt("Title", head, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(170, 24), new Vector2(800, 110), 104, TextAnchor.MiddleLeft, Aipan.Rice, true).text = UiKit.Spaced("NAINA");
+                UiKit.Txt("Sub", head, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(176, -50), new Vector2(800, 40), 32, TextAnchor.MiddleLeft, Aipan.Saffron, true).text = UiKit.Spaced("HORIZONS");
             }
             else
             {
@@ -227,7 +247,9 @@ namespace Nainital
             Item(mainMenu, list, ref y, "CREDITS", "CREDITS", () => OpenRight(credits));
             Item(mainMenu, list, ref y, "BAHAR NIKLO", "QUIT", AskQuit);
 
-            versionText = UiKit.Txt("Version", mainMenu.rt, new Vector2(0, 0), new Vector2(0, 0), new Vector2(84, 44), new Vector2(900, 30), 22, TextAnchor.MiddleLeft, HudStyle.InkFaint);
+            versionText = Portrait
+                ? UiKit.Txt("Version", mainMenu.rt, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 130), new Vector2(900, 30), 22, TextAnchor.MiddleCenter, HudStyle.InkFaint)
+                : UiKit.Txt("Version", mainMenu.rt, new Vector2(0, 0), new Vector2(0, 0), new Vector2(84, 44), new Vector2(900, 30), 22, TextAnchor.MiddleLeft, HudStyle.InkFaint);
             versionText.text = "v" + Application.version + "   ◆   DEVBHOOMI UTTARAKHAND";
 
             // top right: money and missions; bottom right: the language (both step aside for settings and credits)
@@ -740,6 +762,9 @@ namespace Nainital
 
         /// <summary>Tests: New Game without the question (PlayTest.NewGame).</summary>
         public void TestNewGame() { if (!busy) StartCoroutine(StartPlaying(true)); }
+
+        /// <summary>The main menu's Continue, as a click (the teaser timeline: menu, then into the game).</summary>
+        public void TeaserContinue() { if (!busy && Current == State.Menu) StartCoroutine(StartPlaying(false)); }
 
         /// <summary>The slots; a picked one replaces the live save and the game goes on from it.</summary>
         IEnumerator LoadFromSlot()

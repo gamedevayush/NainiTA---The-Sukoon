@@ -9,7 +9,7 @@ namespace Nainital.EditorTools
 {
     /// <summary>Bug reports made on the iPhone (user, 2026-11-14: "maine kuch bugs daale the through my iphone") were stuck
     /// inside the app. These two Info.plist keys show the app's Documents folder (Application.persistentDataPath, where
-    /// BugReports lives) in the Files app: On My iPhone > Nainital Open World > BugReports.</summary>
+    /// BugReports lives) in the Files app: On My iPhone > Naina Horizons > BugReports.</summary>
     public static class IOSPlist
     {
         [PostProcessBuild(100)]

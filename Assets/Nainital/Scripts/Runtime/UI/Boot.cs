@@ -145,10 +145,10 @@ namespace Nainital
             var seed = UiKit.Img("Seed", s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 150), new Vector2(46, 46), Aipan.Saffron, HudStyle.Disc);
 
             var title = UiKit.Txt("Title", s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -70), new Vector2(1600, 140), 132, TextAnchor.MiddleCenter, Aipan.Rice, true);
-            title.text = UiKit.Spaced("NAINITA", 2);
+            title.text = UiKit.Spaced("NAINA", 2);
             var line = UiKit.Strip("Line", s, Aipan.DotRow, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -150), new Vector2(10, 20), Aipan.Saffron);
             var sub = UiKit.Txt("Sub", s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -196), new Vector2(1200, 50), 40, TextAnchor.MiddleCenter, Aipan.Saffron, true);
-            sub.text = UiKit.Spaced("THE SUKOON", 1);
+            sub.text = UiKit.Spaced("HORIZONS", 1);
             var tag = UiKit.Txt("Tag", s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -250), new Vector2(1200, 40), 28, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.6f));
             tag.text = UiKit.Spaced("DEVBHOOMI  UTTARAKHAND", 1);
             var tg = new[] { title, sub, tag };
@@ -239,8 +239,8 @@ namespace Nainital
 
             // top left: the mark
             var logoM = UiKit.Img("LogoMandala", s, new Vector2(0, 1), new Vector2(0.5f, 0.5f), new Vector2(96, -84), new Vector2(84, 84), Aipan.Saffron, Aipan.Mandala);
-            UiKit.Txt("Logo", s, new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(156, -70), new Vector2(700, 60), 52, TextAnchor.MiddleLeft, Aipan.Rice, true).text = UiKit.Spaced("NAINITA");
-            UiKit.Txt("LogoSub", s, new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(158, -112), new Vector2(700, 30), 22, TextAnchor.MiddleLeft, Aipan.Saffron, true).text = UiKit.Spaced("THE SUKOON");
+            UiKit.Txt("Logo", s, new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(156, -70), new Vector2(700, 60), 52, TextAnchor.MiddleLeft, Aipan.Rice, true).text = UiKit.Spaced("NAINA");
+            UiKit.Txt("LogoSub", s, new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(158, -112), new Vector2(700, 30), 22, TextAnchor.MiddleLeft, Aipan.Saffron, true).text = UiKit.Spaced("HORIZONS");
             var credit = UiKit.Txt("Credit", s, new Vector2(1, 1), new Vector2(1, 0.5f), new Vector2(-48, -60), new Vector2(900, 30), 20, TextAnchor.MiddleRight, new Color(1, 1, 1, 0.55f));
 
             // bottom left: the place and a line about it

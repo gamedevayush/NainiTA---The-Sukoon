@@ -496,8 +496,9 @@ namespace Nainital.EditorTools
                             }
                             walks.Add(new RoadNetwork.Path { name = r.name + " crowd", width = 1.2f, pts = lp });
                         }
-                    // sidewalks both sides (skip lake-side bits)
-                    if (r.kind != "trunk" && r.kind != "service")
+                    // sidewalks both sides (skip lake-side bits); not along Mall Road's decks: there the crowd walks on the
+                    // road itself and the strips beside it are walls, railings and the drop to the other deck (2 Dec 2026)
+                    if (r.kind != "trunk" && r.kind != "service" && r.name != MallUpper && r.name != MallLower)
                         foreach (float side in new[] { -1f, 1f })
                         {
                             var sw = new List<Vector3>();

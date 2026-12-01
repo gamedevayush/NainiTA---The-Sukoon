@@ -181,6 +181,15 @@ namespace Nainital
         static bool Occupied(Vector3 p, float r) =>
             Physics.CheckSphere(p + Vector3.up * 1.2f, r, (1 << VehicleFactory.VehicleLayer) | (1 << 8) | (1 << 9), QueryTriggerInteraction.Ignore);
 
+        /// <summary>The teaser's cut: up to n cars and n two-wheelers at once round the player (the usual spawn rules).</summary>
+        public void Burst(int n)
+        {
+            var cam = Camera.main;
+            var p = PlayerController.Instance;
+            if (!cam || !p) return;
+            for (int i = 0; i < n; i++) { TrySpawn(p.transform.position, cam); TrySpawnBike(p.transform.position, cam); }
+        }
+
         void TrySpawnBike(Vector3 c, Camera cam)
         {
             var lib = VehicleLibrary.Instance;

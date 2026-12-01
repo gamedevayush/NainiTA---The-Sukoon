@@ -25,6 +25,7 @@ Shader "Nainital/LampGlow"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             float _NtLampGlow;
+            float _NtLampFog;   // 0 a clear night .. 1 fog / rain (LampManager): how far the glow spreads round a bulb
 
             struct Attributes { float3 pos : POSITION; float4 col : COLOR; float2 uv : TEXCOORD0; float2 uv2 : TEXCOORD1; };
             struct Varyings { float4 pos : SV_POSITION; half4 col : COLOR; float2 uv : TEXCOORD0; half halo : TEXCOORD1; half fog : TEXCOORD2; float3 ws : TEXCOORD3; };
@@ -113,7 +114,10 @@ Shader "Nainital/LampGlow"
                 }
                 float d = length(i.uv * 2 - 1);
                 half f = saturate(1 - d);
-                half a = i.halo > 0.5 ? f * f + 1.5 * pow(f, 10) : f * f * (3 - 2 * f) * 0.85;
+                // a bulb (owner, 2 Dec 2026: the halos read as big balls beside the lamps): a small hot core and, on a clear
+                // night, only a faint ring of glow; in fog or rain the glow opens out round it
+                half fogW = (half)saturate(_NtLampFog);
+                half a = i.halo > 0.5 ? (pow(f, 14) * 1.6 + pow(f, 4) * lerp(0.1h, 0.55h, fogW)) * 0.55h : f * f * (3 - 2 * f) * 0.85;
                 half3 c = i.col.rgb * (a * i.col.a * _NtLampGlow);
                 c = MixFogColor(c, half3(0, 0, 0), i.fog);   // far lamps sink into the haze
                 return half4(c, 0);

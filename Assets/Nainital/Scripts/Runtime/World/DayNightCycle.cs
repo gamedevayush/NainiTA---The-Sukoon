@@ -24,6 +24,13 @@ namespace Nainital
         public UnityEngine.Rendering.Volume nightVolume;   // night colour grade (exposure, blue tint, stronger bloom)
         public float valleyHeight;                          // lake level: the haze pools around this height
         public float latitude = 29.39f;
+        /// <summary>Nainital's real sun (owner, 1 Dec 2026: "pehle main nainital ke hisaab se sun set krdoon?"): where the sun
+        /// stands is worked out from the latitude, longitude, Indian time and this day of the year (NOAA's solar position), so
+        /// it rises, climbs and sets exactly as over the real lake. 288 = 15 October: after the monsoon, clear skies, sunrise
+        /// about 6:15, sunset about 17:45.</summary>
+        [Range(1, 365)] public int dayOfYear = 288;
+        public float longitude = 79.455f;
+        public float utcOffset = 5.5f;
 
         [System.NonSerialized] public float weatherDim = 1f;   // set by WeatherSystem (overcast)
         [System.NonSerialized] public float flash;             // lightning
@@ -66,14 +73,44 @@ namespace Nainital
         Vector3 lastLightFrom = Vector3.zero;
         bool lastUseMoon;
 
+        /// <summary>NOAA's solar position for (latitude, longitude, utcOffset, dayOfYear) at local `hour`: the unit vector
+        /// from the ground to the sun (x east, y up, z north) and its elevation in degrees.</summary>
+        public Vector3 SunDirection(float hour, out float elevation)
+        {
+            const float D = Mathf.Deg2Rad;
+            float g = 2f * Mathf.PI / 365f * (dayOfYear - 1 + (hour - 12f) / 24f);
+            float eqTime = 229.18f * (0.000075f + 0.001868f * Mathf.Cos(g) - 0.032077f * Mathf.Sin(g) - 0.014615f * Mathf.Cos(2 * g) - 0.040849f * Mathf.Sin(2 * g));
+            float decl = 0.006918f - 0.399912f * Mathf.Cos(g) + 0.070257f * Mathf.Sin(g) - 0.006758f * Mathf.Cos(2 * g) + 0.000907f * Mathf.Sin(2 * g)
+                       - 0.002697f * Mathf.Cos(3 * g) + 0.00148f * Mathf.Sin(3 * g);
+            float tst = hour * 60f + eqTime + 4f * longitude - 60f * utcOffset;   // true solar time, minutes
+            float ha = (tst / 4f - 180f) * D;                                     // hour angle
+            float lat = latitude * D;
+            float cosZ = Mathf.Sin(lat) * Mathf.Sin(decl) + Mathf.Cos(lat) * Mathf.Cos(decl) * Mathf.Cos(ha);
+            float el = Mathf.Asin(Mathf.Clamp(cosZ, -1f, 1f));
+            // azimuth from the north, clockwise
+            float az = Mathf.Atan2(Mathf.Sin(ha), Mathf.Cos(ha) * Mathf.Sin(lat) - Mathf.Tan(decl) * Mathf.Cos(lat)) + Mathf.PI;
+            elevation = el / D;
+            return new Vector3(Mathf.Sin(az) * Mathf.Cos(el), Mathf.Sin(el), Mathf.Cos(az) * Mathf.Cos(el));
+        }
+
+        /// <summary>Sunrise / sunset (local hours) for this day: when the sun's centre crosses -0.83 degrees.</summary>
+        public void SunTimes(out float rise, out float set)
+        {
+            rise = 6f; set = 18f;
+            float prev = 0f;
+            for (float h = 3f; h <= 21f; h += 1f / 60f)
+            {
+                SunDirection(h, out float e);
+                if (h > 3f && prev < -0.83f && e >= -0.83f) rise = h;
+                if (h > 3f && prev >= -0.83f && e < -0.83f) set = h;
+                prev = e;
+            }
+        }
+
         public void Apply()
         {
-            // Sun path: rises in the east (~6:00), sets in the west (~18:30); south-leaning at this latitude.
-            float dayT = (timeOfDay - 6.2f) / 12.3f;               // 0 sunrise .. 1 sunset
-            float elev = Mathf.Sin(dayT * Mathf.PI) * (90f - latitude + 8f);
-            float azim = Mathf.Lerp(-100f, 100f, dayT);            // degrees from south
-            Vector3 sunDir = Quaternion.Euler(0, 180f + azim, 0) * Quaternion.Euler(-elev, 0, 0) * Vector3.forward;
-            // sunDir points from ground towards the sun
+            // the real sun over Nainital at this hour and day (x = east, z = north); sunDir points from the ground to the sun
+            Vector3 sunDir = SunDirection(timeOfDay, out float elev);
             Vector3 moonDir = Quaternion.Euler(0, 20f + Mathf.Lerp(-90f, 90f, Mathf.Repeat((timeOfDay - 18.5f) / 12f, 1f)), 0) *
                               Quaternion.Euler(-Mathf.Sin(Mathf.Repeat((timeOfDay - 18.5f) / 12f, 1f) * Mathf.PI) * 55f, 0, 0) * Vector3.forward;
             SunElevation = elev;
@@ -148,7 +185,9 @@ namespace Nainital
             Shader.SetGlobalFloat("_SkyFog", Mathf.Clamp01(wFog * 0.9f));
 
             // aerial-perspective haze for the full-screen atmosphere pass
-            Color hz = Color.Lerp(Color.Lerp(new Color(0.017f, 0.021f, 0.033f), new Color(0.60f, 0.70f, 0.85f), day), new Color(0.9f, 0.66f, 0.5f), golden * 0.6f);   // night: the ridges stand out against a moonlit haze
+            // the golden hour's haze on the hills a cool mauve-blue (the photos' dark ridges against an orange sky), the orange
+            // only towards the sun (_SunHazeColor)
+            Color hz = Color.Lerp(Color.Lerp(new Color(0.017f, 0.021f, 0.033f), new Color(0.60f, 0.70f, 0.85f), day), new Color(0.5f, 0.46f, 0.56f), golden * 0.6f);   // night: the ridges stand out against a moonlit haze
             hz = Color.Lerp(hz, new Color(0.62f, 0.65f, 0.68f) * Mathf.Lerp(0.15f, 1f, day), wFog * 0.7f);
             bool moonUp = elev < -2f;
             Color scatter = moonUp ? new Color(0.02f, 0.025f, 0.04f)
@@ -161,6 +200,8 @@ namespace Nainital
             Shader.SetGlobalFloat("_HazeBase", valleyHeight - 30f);
             Shader.SetGlobalFloat("_HazeFalloff", Mathf.Lerp(0.0045f, 0.0022f, wFog));
             Shader.SetGlobalFloat("_HazeMax", Mathf.Lerp(0.74f, 0.97f, wFog));
+            // the golden hour's sky is not hazed over (it went brown: owner's sunset photos are a clear orange)
+            Shader.SetGlobalFloat("_HazeSkyGold", Mathf.Clamp01(1f - Mathf.Abs(elev - 1f) / 15f) * (1f - overcast) * (1f - wFog));
 
             Shader.SetGlobalVector(SunDirId, sunDir);
             Shader.SetGlobalVector(MoonDirId, moonDir);

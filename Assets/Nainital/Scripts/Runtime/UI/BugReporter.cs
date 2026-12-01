@@ -202,11 +202,11 @@ namespace Nainital
             Debug.Log("[Nainital] bug report saved -> " + dir);
 #if UNITY_IOS && !UNITY_EDITOR
             // iPhone: the report stays in the app, so open the share sheet (WhatsApp / Mail / Save to Files).
-            // It is also in Files > On My iPhone > Nainital Open World > BugReports (IOSPlist).
-            GameEvents.ShowToast("Bug save ho gaya. Bhejo, ya Files app > Nainital Open World > BugReports", 4f);
+            // It is also in Files > On My iPhone > Naina Horizons > BugReports (IOSPlist).
+            GameEvents.ShowToast("Bug save ho gaya. Bhejo, ya Files app > Naina Horizons > BugReports", 4f);
             string files = (shot ? Path.Combine(dir, "screen.png") + "\n" : "") + Path.Combine(dir, "note.txt");
             Close();
-            _NainitalShareFiles(files, "NainiTA bug: " + input.text.Trim());
+            _NainitalShareFiles(files, "Naina Horizons bug: " + input.text.Trim());
 #else
             GameEvents.ShowToast("Bug save ho gaya. Claude ko bolo: \"bug dekho\"", 3f);
             Close();

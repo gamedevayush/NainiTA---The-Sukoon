@@ -37,7 +37,7 @@ namespace Nainital.EditorTools
             Debug.LogWarning("[Nainital] ASSET STORE PACKS MISSING - " + steps.Replace("\n", " "));
             if (Application.isBatchMode || (!always && SessionState.GetBool("Nainital.StorePackCheck", false))) return;
             SessionState.SetBool("Nainital.StorePackCheck", true);
-            EditorUtility.DisplayDialog("Naini Sukoon: Asset Store packs missing", steps, "OK");
+            EditorUtility.DisplayDialog("Naina Horizons: Asset Store packs missing", steps, "OK");
         }
     }
 }

@@ -479,7 +479,7 @@ namespace Nainital
         }
 
         const string HelpHi =
-            "<size=40><b>NAINITAL  -  Controls</b></size>\n\n" +
+            "<size=40><b>NAINA HORIZONS  -  Controls</b></size>\n\n" +
             "<color=#FFB829>WASD / Joystick</color>  chalo     <color=#FFB829>Shift</color>  daudo     <color=#FFB829>Alt</color>  dheere chalo\n" +
             "<color=#FFB829>Mouse / right side drag</color>  camera ghumao     <color=#FFB829>Scroll</color>  zoom\n" +
             "<color=#FFB829>Space</color>  jump     <color=#FFB829>Ctrl / C</color>  roll (dodge)\n" +
@@ -493,7 +493,7 @@ namespace Nainital
             "<size=22><color=#B8C2C9>Map: (c) OpenStreetMap contributors (ODbL). Elevation: SRTM via AWS Terrain Tiles. Font: Rajdhani (Indian Type Foundry, SIL OFL). Shop signs: Pacifico, Lilita One, Cinzel Decorative, Yatra One, Rozha One, Bebas Neue, Anton, Limelight (SIL OFL). Shop interiors: made with Google Flow.</color></size>";
 
         const string HelpEn =
-            "<size=40><b>NAINITAL  -  Controls</b></size>\n\n" +
+            "<size=40><b>NAINA HORIZONS  -  Controls</b></size>\n\n" +
             "<color=#FFB829>WASD / Joystick</color>  move     <color=#FFB829>Shift</color>  sprint     <color=#FFB829>Alt</color>  walk\n" +
             "<color=#FFB829>Mouse / drag right side</color>  camera     <color=#FFB829>Scroll</color>  zoom\n" +
             "<color=#FFB829>Space</color>  jump     <color=#FFB829>Ctrl / C</color>  dodge roll\n" +

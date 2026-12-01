@@ -16,6 +16,8 @@ namespace Nainital
         public Vector3[] browseFacing = new Vector3[0];   // which way they look (at the goods)
         public Vector3[] homeSpots = new Vector3[0];      // house doors: where walkers go in at night
         public int maxBrowsers = 14;
+        [Tooltip("Chance that a new walker comes with 1-3 friends walking beside / behind (owner, 1 Dec 2026: people in groups too)")]
+        [Range(0f, 1f)] public float groupChance = 0.35f;
 
         readonly List<NpcWalker> browsers = new List<NpcWalker>();
         float[] cumWeight;
@@ -184,6 +186,10 @@ namespace Nainital
             for (int i = 0; i < w.Length; i++)
             {
                 string n = w[i].name ?? "";
+                // Mall Road's decks: the crowd walks ON the road (its "crowd" lanes) and moves aside for a vehicle; the deck's
+                // side strips lie at the ground's height under the deck, along walls and railings - nobody walks there
+                // (owner, 2 Dec 2026: "mall road pe log road ke side me ghus rhe hain..unke liye road hi hogi chlne ko")
+                if (n.Contains("Mall Road footpath")) { totalWeight += 0f; cumWeight[i] = totalWeight; continue; }
                 float k = n.Contains("crowd") ? 5f : n.Contains("promenade") ? 4f : n.Contains("Mall") ? 2.5f
                         : n.Contains("Bazar") || n.Contains("Bazaar") || n.Contains("Market") ? 3f : n.Contains("footpath") ? 1f : 0.6f;
                 totalWeight += k;
@@ -323,9 +329,67 @@ namespace Nainital
                 w.index = Mathf.Clamp(i + 1, 0, walk.pts.Length - 1);
                 w.direction = Random.value < 0.5f ? 1 : -1;
                 active.Add(w);
+                if (Random.value < groupChance) Group(w, walk.pts, i);
                 return true;
             }
             return false;
+        }
+
+        /// <summary>The teaser's cut: n walkers at once on the walkways rMin..rMax round the player - in view too, the cut hides
+        /// their arrival. Groups as usual.</summary>
+        public void FillNow(int n, float rMin = 4f, float rMax = 45f)
+        {
+            var p = PlayerController.Instance;
+            if (!p || !network || network.walks == null) return;
+            Vector3 c = p.transform.position;
+            var spots = new List<(Vector3[] pts, int i)>();
+            foreach (var walk in network.walks)
+            {
+                if (walk.pts == null || walk.pts.Length < 3 || (walk.name ?? "").Contains("Mall Road footpath")) continue;
+                for (int i = 0; i < walk.pts.Length; i++)
+                {
+                    float d = Vector3.Distance(walk.pts[i], c);
+                    if (d >= rMin && d <= rMax) spots.Add((walk.pts, i));
+                }
+            }
+            if (spots.Count == 0) return;
+            for (int k = 0; k < n; k++)
+            {
+                var (pts, i) = spots[Random.Range(0, spots.Count)];
+                var w = Take();
+                w.idle = false;
+                w.gameObject.SetActive(true);
+                w.GetComponent<CharacterMotor>().Teleport(pts[i] + Vector3.up * 0.1f);
+                w.path = pts;
+                w.index = Mathf.Clamp(i + 1, 0, pts.Length - 1);
+                w.direction = Random.value < 0.5f ? 1 : -1;
+                active.Add(w);
+                if (Random.value < groupChance) { Group(w, pts, i); k += 2; }
+            }
+        }
+
+        /// <summary>1-3 friends for a new walker: the same path, way and pace, side by side or a step behind.</summary>
+        void Group(NpcWalker lead, Vector3[] pts, int i)
+        {
+            int j = Mathf.Clamp(i + lead.direction, 0, pts.Length - 1);
+            Vector3 fwd = pts[j] - pts[i]; fwd.y = 0f;
+            if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
+            fwd.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, fwd);
+            int n = Random.Range(1, 4);
+            for (int k = 1; k <= n; k++)
+            {
+                var f = Take();
+                f.idle = false;
+                f.gameObject.SetActive(true);
+                Vector3 off = side * ((k % 2 == 1 ? 0.75f : -0.75f) * ((k + 1) / 2)) - fwd * (k > 2 ? 0.9f : Random.Range(0f, 0.4f));
+                f.GetComponent<CharacterMotor>().Teleport(pts[i] + off + Vector3.up * 0.1f);
+                f.path = pts;
+                f.index = lead.index;
+                f.direction = lead.direction;
+                f.speed = lead.speed;
+                active.Add(f);
+            }
         }
     }
 }

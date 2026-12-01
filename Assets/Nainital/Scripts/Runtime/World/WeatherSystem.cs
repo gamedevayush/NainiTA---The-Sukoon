@@ -26,6 +26,40 @@ namespace Nainital
         /// (owner, 27 Nov 2026: "proper shadows... hard and soft shadows bnd hain"). 1 = off.</summary>
         public static float OvercastCap = 1f;
 
+        /// <summary>The sky's looks beyond plain cloud (owner, 1 Dec 2026, photos of Nainital): the "mackerel sky" of small
+        /// puffs in rows (Sky.shader _AltoCover), heavy monsoon cloud with bright edges (_CloudDrama) and clouds sitting on
+        /// the hills (HillClouds, _HillClouds). Each weather picks its own, with chance; below 0 = that, else this value.</summary>
+        [Range(-1f, 1f)] public float altoOverride = -1f, dramaOverride = -1f, hillOverride = -1f, cloudOverride = -1f;
+        public float Alto { get; private set; }
+        public float Drama { get; private set; }
+        public float Hill { get; private set; }
+        float altoT, dramaT, hillT;
+        static readonly int AltoId = Shader.PropertyToID("_AltoCover"), DramaId = Shader.PropertyToID("_CloudDrama"), HillId = Shader.PropertyToID("_HillClouds");
+
+        /// <summary>This weather's sky: how much mackerel sky, drama and hill cloud (a roll of the dice each time it changes).</summary>
+        void PickLooks(Kind k)
+        {
+            switch (k)
+            {
+                case Kind.Clear:
+                    altoT = Random.value < 0.55f ? Random.Range(0.3f, 0.75f) : 0f;
+                    dramaT = 0f;
+                    hillT = Random.value < 0.35f ? Random.Range(0.15f, 0.35f) : 0f;   // a wisp or two after a cool night
+                    break;
+                case Kind.Cloudy:
+                    altoT = Random.value < 0.35f ? Random.Range(0.2f, 0.5f) : 0f;
+                    dramaT = Random.Range(0.35f, 0.85f);
+                    hillT = Random.Range(0.35f, 0.7f);
+                    break;
+                case Kind.Fog:
+                    altoT = 0f; dramaT = 0.2f; hillT = Random.Range(0.75f, 1f);
+                    break;
+                default:   // rain
+                    altoT = 0f; dramaT = 0.7f; hillT = Random.Range(0.6f, 0.9f);
+                    break;
+            }
+        }
+
         ParticleSystem rain;
         float nextChange, flash, nextFlash;
         float baseFogStart = -1f, baseFogEnd = -1f;
@@ -41,6 +75,8 @@ namespace Nainital
         void Start()
         {
             nextChange = Time.time + Random.Range(240f, 420f);
+            PickLooks(current);
+            Alto = altoT; Drama = dramaT; Hill = hillT;
             if (wetMaterials != null)
             {
                 dryGloss = new float[wetMaterials.Length];
@@ -89,6 +125,7 @@ namespace Nainital
         public void Set(Kind k)
         {
             current = k;
+            PickLooks(k);
             nextChange = Time.time + Random.Range(300f, 540f);
             string[] msg = { "Mausam saaf ho gaya", "Baadal chha gaye", "Kohra (fog) aa gaya - Nainital special!", "Baarish shuru! Sadkein geeli hain, dhyan se chalao",
                              "Baarish aur ghana kohra - kuch dikh nahi raha, dheere chalao!" };
@@ -101,6 +138,8 @@ namespace Nainital
         public void SetNow(Kind k)
         {
             current = k;
+            PickLooks(k);
+            Alto = altoT; Drama = dramaT; Hill = hillT;
             nextChange = Time.time + 900f;
             snap = 3;
             // straight to its values (the world may be frozen: no frames to blend in)
@@ -143,7 +182,13 @@ namespace Nainital
             heavy = Mathf.MoveTowards(heavy, current == Kind.RainFog ? 1f : 0f, dt * 0.06f * sk);
             float to = Mathf.Min(OvercastCap, current == Kind.Cloudy ? 0.55f : current == Kind.Fog ? 0.8f : current == Kind.Rain || current == Kind.RainFog ? 1f : 0f);
             Overcast = Mathf.MoveTowards(Overcast, to, dt * 0.06f * sk);
-            Shader.SetGlobalFloat(CloudId, Cloud);
+            Shader.SetGlobalFloat(CloudId, cloudOverride >= 0f ? cloudOverride : Cloud);
+            Alto = Mathf.MoveTowards(Alto, altoT, dt * 0.03f * sk);
+            Drama = Mathf.MoveTowards(Drama, dramaT, dt * 0.03f * sk);
+            Hill = Mathf.MoveTowards(Hill, hillT, dt * 0.02f * sk);
+            Shader.SetGlobalFloat(AltoId, altoOverride >= 0f ? altoOverride : Alto);
+            Shader.SetGlobalFloat(DramaId, dramaOverride >= 0f ? dramaOverride : Drama);
+            Shader.SetGlobalFloat(HillId, hillOverride >= 0f ? hillOverride : Hill);
             // the wind on trees, grass and cloth (Shaders/NtWind.hlsl): a breeze in fair weather, stronger with cloud, rain,
             // the storm; gusts come and go
             float baseWind = current == Kind.RainFog ? 1f : current == Kind.Rain ? 0.8f : current == Kind.Cloudy ? 0.5f : current == Kind.Fog ? 0.25f : 0.35f;
@@ -185,6 +230,9 @@ namespace Nainital
             if (wetMaterials != null && dryGloss != null)
                 for (int i = 0; i < wetMaterials.Length; i++) if (wetMaterials[i]) wetMaterials[i].SetFloat(SmoothId, dryGloss[i]);
             Shader.SetGlobalFloat(CloudId, 0.35f);
+            Shader.SetGlobalFloat(AltoId, 0f);
+            Shader.SetGlobalFloat(DramaId, 0f);
+            Shader.SetGlobalFloat(HillId, 0f);
         }
     }
 }

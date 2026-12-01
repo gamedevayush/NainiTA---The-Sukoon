@@ -195,6 +195,8 @@ namespace Nainital.EditorTools
             FixWorldData(world);   // WorldBuilder.DataFixes.cs: roads the map data is missing (Colvin Road ...)
             Directory.CreateDirectory(Gen);
             Directory.CreateDirectory(Root + "/Scenes");
+            // the timelines made by hand (Teaser, CinematicAnimation, MorningShot) kept as prefabs, put back at the end (KeepOnRebuild.cs)
+            try { KeepOnRebuild.Save(); } catch (Exception e) { Debug.LogError("[Nainital] keep: " + e); }
             // New scene FIRST: opening a scene unloads unused assets, which would kill objects created before it.
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var mats = TextureKit.Create(Gen);
@@ -270,6 +272,7 @@ namespace Nainital.EditorTools
             Step("Traffic lanes clear", () => ClearLanes(ctx));   // last: everything stands, the hand-placed things too
             Step("Traffic lights in the scene, to move (TrafficLightPlaces.cs)", () => { try { TrafficLightPlaces.Show(scene); } catch (Exception e) { Debug.LogError("[Nainital] traffic lights to move: " + e); } });   // 25 Nov
             Step("The owner's own moves (Data/hand_moves.json)", () => HandMoves.Apply(scene));   // HandMoves.cs (25 Nov)
+            Step("Timelines made by hand back (KeepOnRebuild.cs)", () => { try { KeepOnRebuild.Restore(); } catch (Exception e) { Debug.LogError("[Nainital] keep: " + e); } });   // 2 Dec
             BuildingKit.Ground = null;
 
             MeshMemory.MarkRenderOnly(bank);   // WorldBuilder.MeshMemory.cs (24 Nov): no CPU copy of what only draws

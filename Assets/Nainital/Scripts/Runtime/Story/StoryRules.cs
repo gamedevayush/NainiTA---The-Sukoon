@@ -34,11 +34,14 @@ namespace Nainital
         public static GameObject Allowed;
         /// <summary>Tests: drive anything.</summary>
         public static bool IgnoreDL;
+        /// <summary>Dev mode's "drive anything" (DevPanel): no licence and no story lock on vehicles.</summary>
+        public static bool DevDrive;
         static float refusedAt;
 
         /// <summary>He wants to drive `v` (a two-wheeler or not): true = refused, and a word says why.</summary>
         public static bool Refuse(GameObject v, bool twoWheeler)
         {
+            if (DevDrive) return false;
             if (Allowed && v && (v == Allowed || v.transform.IsChildOf(Allowed.transform) || Allowed.transform.IsChildOf(v.transform))) return false;
             string why = null;
             if (NoVehicles) why = Loc.L("Abhi gaadi nahi - pehle ye kaam", "No driving yet - finish this first");

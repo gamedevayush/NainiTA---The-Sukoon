@@ -616,12 +616,14 @@ namespace Nainital.EditorTools
             m.rain = Transparent("M_Rain", particleShader, new Color(0.8f, 0.86f, 1f, 0.5f), false);
 
             m.water = SaveAsset(new Material(Shader.Find("Nainital/Water")) { name = "M_Water" }, mat + "/M_Water.mat");
-            // teal-green, as in every daylight drone shot (user, 2026-11-14: "jheel ka rang theek karo, raat mein bhi blue dikh
-            // rahi thi"): the body takes the deep colour, so that colour is a dark green-teal, not navy
-            m.water.SetColor("_ShallowColor", new Color(0.42f, 0.62f, 0.56f));
-            m.water.SetVector("_Absorption", new Vector4(0.60f, 0.15f, 0.19f, 0f));
-            m.water.SetFloat("_Clarity", 0.8f);
-            m.water.SetColor("_DeepColor", new Color(0.08f, 0.35f, 0.23f));   // in-scattered light: the green-teal of the drone shots (15 Nov: greener, it read navy under the sky reflection)
+            // light, clear blue-teal, mostly see-through (owner, 1 Dec 2026, a photo of the lake with boats: "i want it blue but
+            // hlka..transparent mostly"): little absorption (blue least), high clarity, a pale shallow tint so the bed shows,
+            // an aqua in-scatter colour for the deep water. (Before: the dark green-teal of 14-15 Nov.)
+            m.water.SetColor("_ShallowColor", new Color(0.72f, 0.93f, 0.96f));
+            m.water.SetVector("_Absorption", new Vector4(0.30f, 0.07f, 0.055f, 0f));
+            m.water.SetFloat("_Clarity", 1.6f);
+            m.water.SetColor("_DeepColor", new Color(0.26f, 0.64f, 0.80f));
+            m.water.SetFloat("_WaveStrength", 0.55f);   // gentler ripples: fewer white streaks of sky
             m.sky = SaveAsset(new Material(Shader.Find("Nainital/Sky")) { name = "M_Sky" }, mat + "/M_Sky.mat");
             // URP TerrainLit with the roads, the dirt and the wet patches drawn in (Shaders/NainitalTerrain.shader, 2026-11-16)
             m.terrain = SaveAsset(new Material(Shader.Find("Nainital/Terrain") ?? Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "M_Terrain" }, mat + "/M_Terrain.mat");

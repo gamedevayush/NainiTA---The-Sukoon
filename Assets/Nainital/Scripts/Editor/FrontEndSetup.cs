@@ -15,8 +15,19 @@ namespace Nainital.EditorTools
         public const string BootScenePath = "Assets/Nainital/Scenes/Boot.unity";
 
         /// <summary>The scenes a build carries, in order (the boot scene first when it exists).</summary>
-        public static string[] BuildScenes() =>
-            File.Exists(BootScenePath) ? new[] { BootScenePath, WorldBuilder.ScenePath } : new[] { WorldBuilder.ScenePath };
+        /// <summary>The boot scene, the world, then every story scene (Story_*.unity, loaded additively by StoryDirector):
+        /// the story scenes were left out (2 Dec 2026: the iPhone / Android builds had no Story_C0, and every Build World
+        /// took it off the editor's list too).</summary>
+        public static string[] BuildScenes()
+        {
+            var list = new System.Collections.Generic.List<string>();
+            if (File.Exists(BootScenePath)) list.Add(BootScenePath);
+            list.Add(WorldBuilder.ScenePath);
+            string dir = Path.GetDirectoryName(WorldBuilder.ScenePath).Replace('\\', '/');
+            foreach (var f in Directory.GetFiles(dir, "Story_*.unity"))
+                list.Add(f.Replace('\\', '/'));
+            return list.ToArray();
+        }
 
         public static void SetBuildScenes()
         {

@@ -29,6 +29,7 @@ Shader "Nainital/AtmosphereFog"
             float _HazeFalloff;     // how fast it thins with altitude
             float _HazeMax;         // cap so distant hills never fully vanish
             float _SkyFog;          // 0..1 in a fog (DayNightCycle): the sky is in it overhead too, not only at the horizon
+            float _HazeSkyGold;     // 0..1 the golden hour (DayNightCycle): the sky keeps its orange, the haze stays on the hills
 
             half4 Frag(Varyings input) : SV_Target
             {
@@ -58,7 +59,7 @@ Shader "Nainital/AtmosphereFog"
                 float optical = _HazeDensity * exp(-k * h0) * dist * shape;
                 float fog = saturate(1.0 - exp(-optical));
                 fog = min(fog, _HazeMax);
-                if (sky) fog *= lerp(saturate(1.0 - dir.y * 2.5), 1.0, saturate(_SkyFog));
+                if (sky) fog *= lerp(saturate(1.0 - dir.y * 2.5), 1.0, saturate(_SkyFog)) * (1.0 - 0.8 * saturate(_HazeSkyGold));
 
                 float sunAmt = pow(saturate(dot(dir, normalize(_HazeLightDir.xyz + float3(0, 1e-4, 0)))), 5.0);
                 half3 haze = lerp(_HazeColor.rgb, _SunHazeColor.rgb, sunAmt);

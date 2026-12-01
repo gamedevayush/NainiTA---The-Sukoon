@@ -32,7 +32,7 @@ namespace Nainital.EditorTools
         static void ConfigurePlayer()
         {
             PlayerSettings.companyName = "NainitalGame";
-            PlayerSettings.productName = "Nainital Open World";
+            PlayerSettings.productName = "Naina Horizons";
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;

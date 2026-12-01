@@ -289,11 +289,38 @@ namespace Nainital
             homeTimer = 0f;
             idle = false;
             sit = false;
+            // a door behind a wall or on another level (Mall Road's two decks, a railing, the hill): no straight line to it.
+            // Then he keeps to his walkway and slips away once out of sight (owner, 2 Dec 2026: "mall road pe log road ke
+            // side me ghus rhe hain..upper se lower ya vice versa ke liye only stairs zone..no in mid")
+            Vector3 a = transform.position + Vector3.up * 1.1f, b = door + Vector3.up * 1.1f;
+            leaving = Mathf.Abs(door.y - transform.position.y) > 1.4f || Physics.Linecast(a, b, LeaveMask, QueryTriggerInteraction.Ignore);
+        }
+
+        bool leaving;
+        float leaveCheck;
+        static readonly int LeaveMask = ~((1 << 2) | (1 << 4) | (1 << 8) | (1 << 9) | (1 << VehicleFactory.VehicleLayer));
+
+        /// <summary>Leaving by his walkway: gone (Home) once no camera sees him, or after a minute and a half.</summary>
+        void LeaveCheck(float dt)
+        {
+            homeTimer += dt;
+            leaveCheck -= dt;
+            if (leaveCheck > 0f) return;
+            leaveCheck = 0.5f;
+            var cam = Camera.main;
+            bool seen = false;
+            if (cam)
+            {
+                Vector3 vp = cam.WorldToViewportPoint(transform.position + Vector3.up);
+                seen = vp.z > 0f && vp.z < 90f && vp.x > -0.1f && vp.x < 1.1f && vp.y > -0.1f && vp.y < 1.1f;
+            }
+            if (!seen || homeTimer > 90f) Home = true;
         }
 
         /// <summary>Fresh state for a walker taken from the pool.</summary>
         public void ResetState()
         {
+            leaving = false;
             GoingHome = false;
             Home = false;
             fleeTimer = sideTimer = 0f;
@@ -516,7 +543,7 @@ namespace Nainital
                 desired = fleeDir * 3.8f;
                 face = fleeDir;
             }
-            else if (GoingHome)
+            else if (GoingHome && !(leaving && path != null && path.Length > 1))
             {
                 Vector3 to = homeDoor - transform.position;
                 to.y = 0f;
@@ -545,6 +572,7 @@ namespace Nainital
             }
             else if (path != null && path.Length > 1)
             {
+                if (GoingHome) { LeaveCheck(dt); pause = 0f; }   // leaving by the walkway: no stopping to look at shops
                 if (pause > 0f)
                 {
                     pause -= dt;

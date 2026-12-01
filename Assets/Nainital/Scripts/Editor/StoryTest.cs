@@ -82,7 +82,7 @@ namespace Nainital.EditorTools
             var sb = new System.Text.StringBuilder();
             foreach (var d in Object.FindObjectsByType<UnityEngine.Playables.PlayableDirector>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (d.name != "CinematicAnimation" && d.name != "MorningShot") continue;
+                if (d.name != "CinematicAnimation" && d.name != "MorningShot" && d.name != "Teaser") continue;
                 sb.Append($"{d.name}: play on awake {d.playOnAwake}");
                 if (d.playOnAwake)
                 {

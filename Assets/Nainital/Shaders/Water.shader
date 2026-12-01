@@ -60,6 +60,10 @@ Shader "Nainital/Water"
             float4 _SunDir;
             float _NightFactor;
             float _LakeProbeReady;   // set by DayNightCycle once the realtime lake probe has rendered
+            // the lake's mirror (LakeReflection.cs): the world flipped at the lake's level, drawn left-right flipped
+            TEXTURE2D(_LakeReflectionTex); SAMPLER(sampler_LakeReflectionTex);
+            float _LakeReflReady, _LakeReflHeight;
+            float _LakeCalm;         // 0 breezy .. 1 a still morning / evening: small ripples, a clear mirror
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings
@@ -113,7 +117,8 @@ Shader "Nainital/Water"
                 float m1 = VNoise(p * 0.11 + t * 0.06) - 0.5, m2 = VNoise(p.yx * 0.17 - t * 0.05 + 3.7) - 0.5;
                 float b1 = VNoise(p * 0.045 - t * 0.02) - 0.5;
                 s += float2(m1 + b1 * 0.6, m2 - b1 * 0.4) * 0.09;
-                return normalize(float3(-s.x * _WaveStrength, 1.0, -s.y * _WaveStrength));
+                float ws = _WaveStrength * lerp(1.0, 0.4, saturate(_LakeCalm));
+                return normalize(float3(-s.x * ws, 1.0, -s.y * ws));
             }
 
             Varyings vert(Attributes v)
@@ -169,7 +174,7 @@ Shader "Nainital/Water"
                 s.albedo = half3(0, 0, 0);
                 s.metallic = 0;
                 s.specular = half3(0, 0, 0);
-                s.smoothness = _Smoothness;
+                s.smoothness = _Smoothness * lerp(1.0, 0.86, _NightFactor);   // the lamps' glints soft at night, not pin-points
                 s.occlusion = 0;          // direct speculars only (sun, moon, street lamps); reflections added below
                 s.alpha = 1;
                 s.normalTS = half3(0, 0, 1);
@@ -179,14 +184,42 @@ Shader "Nainital/Water"
                 half NdotV = saturate(dot(n, V));
                 half F = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0);
                 float3 R = reflect(-V, n);
-                R.y = abs(R.y);
+                // not the white haze band at the horizon (owner, 1 Dec 2026: "ye white effect kyun aara hai"): waves tilt the
+                // reflected ray down to the horizon, whose whitish haze lay on the lake as white streaks; read the sky a
+                // little higher (bluer) instead
+                R.y = max(abs(R.y), 0.16);
+                R = normalize(R);
                 half3 env = AnalyticSky(R);
                 if (_LakeProbeReady > 0.5)
                     env = lerp(env, GlossyEnvironmentReflection(R, i.positionWS, 0.04, 1.0, screenUV), 0.85);
                 // night: the sky reflection is near black (lamps still glint through `surface`), and what the probe holds is
                 // taken through a neutral grey so a stale daytime sky cannot tint the lake blue
                 half3 envN = lerp(env, dot(env, half3(0.3, 0.5, 0.2)).xxx, 0.7 * _NightFactor);
-                half3 col = body * (1.0 - F) + envN * F * lerp(0.9, 0.3, _NightFactor) + surface;
+                half reflK = lerp(0.72, 0.3, _NightFactor);
+                // the mirror: the hills, the town, the sky's colours and the lights, where they really are; the waves bend it,
+                // more up-down than sideways, so a lamp draws a long streak on the water (the night photos of the Mall)
+                // (owner, 1 Dec 2026, first try: "bahut reflective hogya..ye sharp kyun aara hai ek ek light ko?"): a soft
+                // picture, not a crisp mirror - eight taps spread mostly up-down (a lamp is a soft streak, not a point), wider
+                // further off; and no stronger than the old probe's share
+                if (_LakeReflReady > 0.5 && abs(i.positionWS.y - _LakeReflHeight) < 1.5)
+                {
+                    float2 ruv = float2(1.0 - screenUV.x, screenUV.y);
+                    ruv += float2(-n.x * 0.3, n.z * 1.4) * 0.045 * saturate(surfEye / 25.0 + 0.25);
+                    float spread = lerp(0.004, 0.014, saturate(surfEye / 400.0));
+                    half3 acc = 0;
+                    [unroll] for (int k = 0; k < 8; k++)
+                    {
+                        float a = k * 2.39996;   // golden-angle spiral
+                        float rr = sqrt((k + 0.5) / 8.0);
+                        float2 o = float2(cos(a) * 0.35, sin(a) * 1.6) * rr * spread;
+                        acc += SAMPLE_TEXTURE2D_LOD(_LakeReflectionTex, sampler_LakeReflectionTex, saturate(ruv + o), 0).rgb;
+                    }
+                    envN = acc / 8.0;
+                    half calm = saturate(_LakeCalm);
+                    F = lerp(F, saturate(F * 1.15), calm);
+                    reflK = lerp(lerp(0.55, 0.68, calm), 0.42, _NightFactor);
+                }
+                half3 col = body * (1.0 - F) + envN * F * reflK + surface;
 
                 // ---- shore foam
                 float foamMask = saturate(1.0 - thick / max(0.01, _FoamWidth));

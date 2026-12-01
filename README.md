@@ -106,7 +106,20 @@ The quick way: close Unity and run `Tools/pipeline/make_ipa.ps1` (see the helper
    - On the iPhone, allow the app in **Settings → General → VPN & Device Management**.
    - With a free Apple ID the app works for 7 days. Re-install it from Sideloadly to refresh.
 
-## Work in progress (last updated 21 Nov 2026, afternoon)
+## Work in progress (last updated 2 Dec 2026)
+
+### 1-2 Dec 2026 - Naina Horizons: name, teaser timeline, real sun, skies, lake mirror, hill clouds, dev mode, street lamps (details: docs/TRACKER.md "1 Dec" / "1-2 Dec")
+- **Name**: the game is **Naina Horizons** (boot, main menu, app name, help, bug paths). Player folders keep "NainiTA". The main menu has its own **portrait layout**.
+- **Teaser**: one Timeline, object **Teaser** in the Nainital scene (EditorOnly: never in a build). It has a free camera (Activation + Animation tracks), **game actions as Signals** (SignalReceiver -> `TeaserActions`: Hour, Busy, Crowd, PlayerAt, Walk, Car, MenuHover, Title...; arguments editable in the Inspector), and the voice track. Record: `call Teaser.BeginMenu`, then menu **Nainital > Teaser > Record** -> `Cinematics/teaser/NainaHorizons_timeline_9x16.mp4`. **"Build teaser timeline" overwrites hand edits.** VO: `docs/promo/naina_vo_hindi_v2.mp3`.
+- **Build World keeps the hand-made timelines** (Teaser, CinematicAnimation, MorningShot): `KeepOnRebuild` saves them as prefabs before and restores them with their bindings after.
+- **Real sun** for Nainital (`DayNightCycle.dayOfYear`, default 15 Oct: rise 6:13, set 17:42).
+- **Skies**: orange sunrise/sunset band, blue hour, indigo night, clouds lit gold/orange from below, **mackerel sky** (`_AltoCover`), **monsoon drama** (`_CloudDrama`).
+- **Lake**: light, clear blue water. **Planar mirror** (`LakeReflection`), soft and weak on purpose (owner: "bahut reflective..sharp lights" fixed). Low quality = off.
+- **Clouds on the hills** (`HillClouds`, Resources/Shaders/HillCloud): patches on the slopes, amount from the weather.
+- **Dev mode**: **F3** or cheat **DEV**. Time, day, weather, sky sliders, presets, **drive anything** (no DL / story lock), HUD, busy town, quality. Owner photo refs: `docs/refs/weather_2026-12-01/`.
+- **Mall Road crowd**: no walking into walls or railings to reach a door on the other level (they leave by their walkway); no walkers on the deck side strips; ~97% of the ground-floor shops open and lit.
+- **Street lamps**: spot lights pointing down (pools under the lamps, dark poles), small halo cores; the wide glow only in fog or rain. Tune in LampManager: Lamp Range / Intensity / Cone.
+- IPA of 2 Dec 00:59 has everything except the street-lamp fix.
 
 ### PENDING - next session starts here (25 Nov 2026, day)
 

@@ -141,7 +141,22 @@ namespace Nainital.EditorTools
             int[] list = seg >= 0 ? MallSegments[seg].rooms : MallOther;
             set.next.TryGetValue(seg, out int k);
             set.next[seg] = k + 1;
-            return list[k % list.Length];
+            int room = list[k % list.Length];
+            // Mall Road's ground floor is nearly all open and lit, day and night (owner, 2 Dec 2026, night photos of the Mall:
+            // "ground floor all shops lit hain..mtlb 90 out of 100"): the video's shutters were the daytime's quiet stretches;
+            // about one in three of them stays down (some 10% of all the fronts), the rest are the stretch's own shops
+            if (room == Shut)
+            {
+                uint hsh = (uint)(seg * 7919 + k * 104729) * 2654435761u;
+                if ((hsh >> 16) % 100 >= 34)
+                {
+                    int alt = list[(k + 1) % list.Length];
+                    if (alt == Shut) alt = MallOther[(int)((hsh >> 8) % (uint)MallOther.Length)];
+                    if (alt == Shut) alt = Atlas.RoomSouvenir;
+                    room = alt;
+                }
+            }
+            return room;
         }
 
         /// <summary>One building's ground-floor front on Mall Road: wall = the facade plane at the shop floor's foot,

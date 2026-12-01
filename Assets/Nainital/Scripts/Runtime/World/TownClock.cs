@@ -15,8 +15,12 @@ namespace Nainital
     {
         public static float Hour => DayNightCycle.Instance ? DayNightCycle.Instance.timeOfDay : 12f;
 
+        /// <summary>The teaser's busy town (TeaserActions.Busy): 0..1 crowd / traffic whatever the hour; below 0 = off.</summary>
+        public static float CrowdOverride = -1f, TrafficOverride = -1f;
+
         public static float Crowd(float h)
         {
+            if (CrowdOverride >= 0f) return CrowdOverride;
             if (h < 6f) return 0f;
             if (h < 8f) return Mathf.Lerp(0.05f, 0.2f, (h - 6f) / 2f);
             if (h < 17f) return 0.6f;
@@ -26,6 +30,7 @@ namespace Nainital
 
         public static float Traffic(float h)
         {
+            if (TrafficOverride >= 0f) return TrafficOverride;
             if (h < 8f) return 0.15f;
             if (h < 17f) return 0.6f;
             if (h < 22f) return 1f;
