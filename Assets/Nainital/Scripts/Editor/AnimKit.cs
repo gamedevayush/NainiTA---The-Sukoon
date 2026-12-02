@@ -24,13 +24,31 @@ namespace Nainital.EditorTools
     {
         public const string Dir = "Assets/Nainital/Characters/Anims";
         public const string ControllerPath = "Assets/Resources/NainitalCharacter.controller";
+        /// <summary>Mixamo's X Bot in T-pose (with skin): the shared avatar of the Mixamo clips.</summary>
+        public const string XBotPath = "Assets/Nainital/Characters/XBot/xbot_tpose.fbx";
+        public static Avatar XBotAvatar => AssetDatabase.LoadAllAssetsAtPath(XBotPath).OfType<Avatar>().FirstOrDefault(a => a && a.isHuman && a.isValid);
+
+        /// <summary>Re-import X Bot, then every Mixamo clip through its avatar. Bridge: call AnimKit.RelinkMixamo</summary>
+        public static void RelinkMixamo()
+        {
+            AssetDatabase.ImportAsset(XBotPath, ImportAssetOptions.ForceUpdate);
+            var av = XBotAvatar;
+            if (!av) { Debug.LogError("[Nainital] anim kit: no human avatar from " + XBotPath); return; }
+            int n = 0;
+            foreach (var f in Directory.GetFiles(Dir, "*.fbx"))
+            {
+                AssetDatabase.ImportAsset(f.Replace('\\', '/'), ImportAssetOptions.ForceUpdate);
+                n++;
+            }
+            Debug.Log($"[Nainital] anim kit: {n} Mixamo clips now read through the X Bot T-pose avatar ({av.name})");
+        }
 
         static readonly HashSet<string> Loops = new HashSet<string>
         {
             "m_idle", "m_walking", "m_running", "f_idle", "f_walking", "f_running", "jogging", "pistol_idle", "pistol_walk",
             "pistol_run", "pistol_walk_backward", "pistol_strafe", "pistol_strafe_2", "falling_idle", "treading_water",
             "swimming", "driving", "sitting_idle", "talking", "gesture_weight_shift", "block",
-            "car_passenger_jostled", "sit_hands_thighs",   // passengers (Vehicle Setup tool, 2026-11-19)
+            "car_passenger_jostled", "sit_hands_thighs", "crouch_idle", "crouch_walk",   // passengers (Vehicle Setup tool, 2026-11-19)
         };
 
         public static bool IsLoop(string file) => Loops.Contains(Path.GetFileNameWithoutExtension(file));
@@ -414,10 +432,25 @@ namespace Nainital.EditorTools
     {
         void OnPreprocessModel()
         {
+            if (assetPath == AnimKit.XBotPath)
+            {
+                // X Bot in its T-pose with skin (Mixamo, 2 Dec 2026): the one avatar every Mixamo clip is read through
+                var xi = (ModelImporter)assetImporter;
+                xi.animationType = ModelImporterAnimationType.Human;
+                xi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                xi.importAnimation = false;
+                xi.materialImportMode = ModelImporterMaterialImportMode.None;
+                xi.importCameras = xi.importLights = false;
+                return;
+            }
             if (!assetPath.StartsWith(AnimKit.Dir + "/")) return;
             var mi = (ModelImporter)assetImporter;
             mi.animationType = ModelImporterAnimationType.Human;
-            mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            // each clip file made its own avatar from its non-T-pose rest, which twisted the left leg (ClipLegCheck, 2 Dec
+            // 2026); with the T-pose X Bot in, every clip shares its avatar
+            var xbot = AnimKit.XBotAvatar;
+            if (xbot) { mi.avatarSetup = ModelImporterAvatarSetup.CopyFromOther; mi.sourceAvatar = xbot; }
+            else mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             mi.importAnimation = true;
             mi.materialImportMode = ModelImporterMaterialImportMode.None;
             mi.importCameras = mi.importLights = false;

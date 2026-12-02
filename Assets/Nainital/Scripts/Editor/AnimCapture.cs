@@ -98,7 +98,7 @@ namespace Nainital.EditorTools
             }
             cam.targetTexture = rt;
             csv.Clear();
-            csv.AppendLine("frame,t,speed,kneeL_deg,kneeL_fwd,kneeR_deg,kneeR_fwd,footL_x,footR_x,hip_yaw,hip_roll,hip_x,hip_y");
+            csv.AppendLine("frame,t,speed,kneeL_deg,kneeL_fwd,kneeR_deg,kneeR_fwd,footL_x,footR_x,hip_yaw,hip_roll,hip_x,hip_y,lean");
             done = 0;
             warmUntil = Time.time + 1.5f;
             nextAt = warmUntil;
@@ -176,7 +176,11 @@ namespace Nainital.EditorTools
                 hx = Vector3.Dot(hips.position - root.position, right);
                 hy = hips.position.y - root.position.y;
             }
-            csv.AppendLine($"{done},{Time.time:F3},{rig.speed:F2},{l},{r},{fl:F3},{fr:F3},{yaw:F1},{roll:F1},{hx:F3},{hy:F3}");
+            // the torso's forward lean: hips -> head against the vertical, + = leaning forward (deg)
+            float lean = 0f;
+            var head = anim && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.Head) : null;
+            if (hips && head) { Vector3 t = head.position - hips.position; lean = Mathf.Atan2(Vector3.Dot(t, fwd), t.y) * Mathf.Rad2Deg; }
+            csv.AppendLine($"{done},{Time.time:F3},{rig.speed:F2},{l},{r},{fl:F3},{fr:F3},{yaw:F1},{roll:F1},{hx:F3},{hy:F3},{lean:F1}");
             done++;
             state = $"capturing {done}/{frames}";
             if (done >= frames)

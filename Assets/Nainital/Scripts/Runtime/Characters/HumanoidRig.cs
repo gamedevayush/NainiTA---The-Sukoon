@@ -758,8 +758,27 @@ namespace Nainital
                 Quaternion proc = joints[s.joint].rotation * s.offset;
                 s.bone.rotation = w >= 0.999f ? proc : Quaternion.Slerp(s.bone.rotation, proc, w);
             }
-            if (mec) ApplyPosture();
+            if (mec) { ApplyPosture(); ApplyUpright(); }
         }
+
+        /// <summary>Upright on foot (owner, 2 Dec 2026: "bhaagte pe ya chlte pe aage kyun jhukra"): the Kevin Iglesias run
+        /// and sprint lean the torso 11 / 28 degrees past standing (AnimCapture "lean"); the spine and chest are turned back
+        /// by the speed (3-4 standing / walking, 7 jogging, 24 sprinting), half each, after the clip. Not seated, riding,
+        /// swimming, in the air or down.</summary>
+        void ApplyUpright()
+        {
+            if (!grounded || seated || driving || swimming || rowing || dead || knocked || riding || crouched || !skinChest) return;
+            float sp = speed;
+            float back = sp < 0.15f ? 3f
+                       : sp <= WalkRef ? Mathf.Lerp(3f, 4f, sp / WalkRef)
+                       : sp <= 3.8f ? Mathf.Lerp(4f, 7f, (sp - WalkRef) / (3.8f - WalkRef))
+                       : Mathf.Lerp(7f, 24f, Mathf.InverseLerp(3.8f, RunRef, sp));
+            upright = Mathf.Lerp(upright, back, 1f - Mathf.Exp(-8f * Time.deltaTime));   // no snap between gaits
+            Vector3 right = model.right;
+            if (skinSpine) skinSpine.rotation = Quaternion.AngleAxis(-upright * 0.5f, right) * skinSpine.rotation;
+            skinChest.rotation = Quaternion.AngleAxis(-upright * (skinSpine ? 0.5f : 1f), right) * skinChest.rotation;
+        }
+        float upright = 3f;
 
         /// <summary>Body-type posture on top of the mocap clips (the elders' stoop, a raised chin).</summary>
         void ApplyPosture()
