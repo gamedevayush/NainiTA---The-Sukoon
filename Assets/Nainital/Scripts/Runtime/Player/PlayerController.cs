@@ -12,10 +12,13 @@ namespace Nainital
         public static PlayerController Instance { get; private set; }
 
         [Header("Speeds (m/s)")]
-        public float walkSpeed = 1.8f;
-        public float runSpeed = 4.4f;
-        public float sprintSpeed = 7.2f;
+        // the clips' own speeds (Kevin Iglesias walk / run / sprint, AnimKit): the feet keep their grip on the ground
+        public float walkSpeed = 1.9f;
+        public float runSpeed = 3.8f;
+        public float sprintSpeed = 5.8f;
         public float swimSpeed = 2.2f;
+        [Tooltip("Crouched walking speed (m/s): the crouch walk clip's own")]
+        public float crouchSpeed = 1.3f;
         public float acceleration = 14f;
         public float turnSpeed = 720f;
         public float jumpHeight = 1.25f;
@@ -23,6 +26,32 @@ namespace Nainital
         public enum Mode { Normal, Seated, Boat, Dead, Vehicle, Mount, Bike }
         public Mode CurrentMode { get; private set; } = Mode.Normal;
         public bool InWater { get; private set; }
+        /// <summary>Crouched (C / Ctrl / the Crouch button): lower, slower, no sprint; standing up needs head room.</summary>
+        public bool Crouched { get; private set; }
+        float standHeight = -1f, standCenterY;
+
+        /// <summary>Crouch or stand up. Standing checks the head room (under a low roof he stays down) unless forced
+        /// (into a vehicle, the water, the jetpack).</summary>
+        public bool SetCrouch(bool on, bool force = false)
+        {
+            if (on == Crouched || !motor) return true;
+            var cc = motor.Controller;
+            if (!cc) return false;
+            if (standHeight < 0f) { standHeight = cc.height; standCenterY = cc.center.y; }
+            if (!on && !force)
+            {
+                float r = cc.radius;
+                Vector3 from = transform.position + Vector3.up * (cc.height - r);
+                int mask = ~((1 << 8) | (1 << 9) | (1 << 2) | (1 << 4));
+                if (Physics.SphereCast(from, r * 0.9f, Vector3.up, out _, standHeight - cc.height + 0.05f, mask, QueryTriggerInteraction.Ignore)) return false;
+            }
+            Crouched = on;
+            float h = on ? standHeight * 0.62f : standHeight;
+            cc.height = h;
+            cc.center = new Vector3(cc.center.x, standCenterY - (standHeight - h) * 0.5f, cc.center.z);
+            if (rig) rig.crouched = on;
+            return true;
+        }
         public HumanoidRig Rig => rig;
         public Health Health => health;
         public Vector3 RespawnPoint { get; set; }
@@ -401,9 +430,20 @@ namespace Nainital
             return p;
         }
 
+        // the scene kept the old speeds (run 4.4, sprint 7.2: the Mixamo clips'): once, the clips' own (2 Dec 2026)
+        [SerializeField, HideInInspector] int speedsVersion;
+        void UpgradeSpeeds()
+        {
+            if (speedsVersion >= 2) return;
+            walkSpeed = 1.9f; runSpeed = 3.8f; sprintSpeed = 5.8f;
+            speedsVersion = 2;
+        }
+        void OnValidate() => UpgradeSpeeds();
+
         void Awake()
         {
             Instance = this;
+            UpgradeSpeeds();
             motor = GetComponent<CharacterMotor>();
             combat = GetComponent<Combatant>();
             health = GetComponent<Health>();
@@ -426,6 +466,7 @@ namespace Nainital
         {
             float dt = Time.deltaTime;
             if (Boarding || Ragdolled) return;   // climbing in / out, a ragdoll: the routine moves him and sets the rig
+            if (Crouched && (CurrentMode != Mode.Normal || Jetpack.Flying || InWater)) SetCrouch(false, true);
             switch (CurrentMode)
             {
                 case Mode.Dead: UpdateDead(dt); return;
@@ -459,25 +500,44 @@ namespace Nainital
 
             combat.Blocking = !ui && GameInput.BlockHeld && grounded && !combat.IsAttacking && !combat.IsRolling;
 
+            // crouch (C / Ctrl / the Crouch button): toggled on the ground; a jump, a sprint or a fall stands him up
+            if (!ui && GameInput.CrouchPressed && grounded && !combat.Busy) SetCrouch(!Crouched);
+            if (Crouched && (jumpBuffer > 0f || (GameInput.SprintHeld && mag > 0.5f) || !grounded) && !SetCrouch(false)) jumpBuffer = 0f;
+
             float speed;
-            if (combat.Blocking) speed = walkSpeed * 0.8f;
+            if (Crouched) speed = crouchSpeed;
+            else if (combat.Blocking) speed = walkSpeed * 0.8f;
             else if (GameInput.WalkHeld || mag < 0.45f) speed = walkSpeed;
             else if (GameInput.SprintHeld && PlayerStats.CanSprint) speed = sprintSpeed * PlayerStats.SprintScale;   // stamina, fat (PlayerStats)
             else speed = runSpeed;
-            Vector3 desired = wish * speed * Mathf.Max(mag, mag > 0 ? 0.35f : 0f);
+            // GTA-like (owner, 2 Dec 2026: "professional controls like GTA 5..physics and all"): the faster he goes, the more
+            // he carries on the way he faces and the wider he turns (a sprint arcs, a walk turns on the spot); speeding up
+            // takes a moment, stopping is quicker, and a sprint builds up slower than a jog
+            float now = motor.HorizontalVelocity.magnitude;
+            float carry = Mathf.InverseLerp(walkSpeed, sprintSpeed, now);
+            Vector3 dir = wish;
+            if (mag > 0.05f && grounded && !Crouched)
+            {
+                Vector3 fwd = transform.forward; fwd.y = 0f;
+                if (fwd.sqrMagnitude > 0.01f && Vector3.Angle(fwd, wish) < 110f) dir = Vector3.Slerp(wish, fwd.normalized, carry * 0.8f).normalized;
+            }
+            Vector3 desired = dir * speed * Mathf.Max(mag, mag > 0 ? 0.35f : 0f);
 
             if (combat.IsRolling) desired = combat.RollDirection * Combatant.RollSpeed;
             else if (combat.IsStunned) desired = Vector3.zero;
             else if (combat.IsAttacking) desired = desired * 0.2f + transform.forward * combat.LungeSpeed;
 
-            float accel = combat.IsRolling ? 60f : (grounded ? acceleration : acceleration * 0.35f);
+            bool slowing = desired.magnitude < now - 0.05f;
+            float accel = combat.IsRolling ? 60f : !grounded ? acceleration * 0.35f
+                        : slowing ? acceleration * 1.15f : now < runSpeed ? acceleration * 0.85f : acceleration * 0.45f;
             motor.Move(desired, accel, dt);
+            float turn = Mathf.Lerp(turnSpeed, 280f, carry);   // deg/s: 720 walking .. 280 sprinting
 
             // facing
             if (combat.IsAttacking) { }
             else if (combat.IsRolling) motor.FaceTowards(combat.RollDirection, 2000f, dt);
             else if (combat.Blocking && ThirdPersonCamera.Instance) motor.FaceTowards(ThirdPersonCamera.Instance.FlatForward, turnSpeed, dt);
-            else if (mag > 0.05f) motor.FaceTowards(wish, turnSpeed, dt);
+            else if (mag > 0.05f) motor.FaceTowards(wish, turn, dt);
 
             // jump
             if (jumpBuffer > 0f && coyote > 0f && !combat.Busy)

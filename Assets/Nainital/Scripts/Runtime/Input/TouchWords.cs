@@ -24,7 +24,7 @@ namespace Nainital
             ["W/S: race-brake, A/D: steering, Space: handbrake, E: utro"] = "Teer wale button: race-brake aur steering, Handbrake button, Utro: bahar niklo",
             ["W/S: race-brake, A/D: mod, Space: brake, E: utro"] = "Teer wale button: race-brake aur mod, Brake button, Utro: utro",
             ["Gaadi mein aag! Jaldi bahar niklo (E)"] = "Gaadi mein aag! Jaldi bahar niklo (Utro)",
-            ["Daudo: Shift dabaake rakho"] = "Daudo: joystick poora aage dhakelo",
+            ["Daudo: Shift dabaake rakho"] = "Daudo: Run button dabaake rakho",
             ["Naksha kholo aur band karo: M"] = "Naksha kholo aur band karo: upar map button",
             ["Phone kholo aur band karo: T"] = "Phone kholo aur band karo: upar phone button",
         };

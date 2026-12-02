@@ -181,7 +181,7 @@ namespace Nainital
             GUILayout.BeginArea(new Rect(area.x + 10 * s, area.y + 8 * s, area.width - 20 * s, area.height - 16 * s));
             GUILayout.BeginHorizontal();
             GUILayout.Label("DEV MODE  (F3 / DEV)", head);
-            if (GUILayout.Button("Band karo", btn, GUILayout.Width(130 * s), GUILayout.Height(34 * s))) Toggle();
+            if (GUILayout.Button("Close", btn, GUILayout.Width(130 * s), GUILayout.Height(34 * s))) Toggle();
             GUILayout.EndHorizontal();
             scroll = GUILayout.BeginScrollView(scroll);
 
@@ -197,32 +197,32 @@ namespace Nainital
                 if (GUILayout.Button("+10 min", btn, GUILayout.Height(34 * s))) Hour(d.timeOfDay + 1f / 6f);
                 if (GUILayout.Button("+1 h", btn, GUILayout.Height(34 * s))) Hour(d.timeOfDay + 1f);
                 GUILayout.EndHorizontal();
-                d.paused = !GUILayout.Toggle(!d.paused, "Clock chalta rahe", tog);
-                d.minutesPerDay = Slider("Ek din = min", d.minutesPerDay, 2f, 120f, s, d.minutesPerDay.ToString("0"));
+                d.paused = !GUILayout.Toggle(!d.paused, "Clock running", tog);
+                d.minutesPerDay = Slider("One day = min", d.minutesPerDay, 2f, 120f, s, d.minutesPerDay.ToString("0"));
                 d.SunTimes(out float rise, out float set);
                 var date = new System.DateTime(2026, 1, 1).AddDays(d.dayOfYear - 1);
-                int doy = Mathf.RoundToInt(Slider("Din", d.dayOfYear, 1f, 365f, s, date.ToString("d MMM")));
+                int doy = Mathf.RoundToInt(Slider("Day", d.dayOfYear, 1f, 365f, s, date.ToString("d MMM")));
                 if (doy != d.dayOfYear) { d.dayOfYear = doy; d.Apply(); }
-                GUILayout.Label($"Suraj: ugta {HM(rise)}, doobta {HM(set)}  (Nainital, asli)", small);
+                GUILayout.Label($"Sun: rises {HM(rise)}, sets {HM(set)}  (Nainital, real)", small);
             }
 
             var w = W;
             if (w)
             {
                 GUILayout.Space(8 * s);
-                GUILayout.Label("MAUSAM", head);
+                GUILayout.Label("WEATHER", head);
                 GUILayout.BeginHorizontal();
                 foreach (WeatherSystem.Kind k in System.Enum.GetValues(typeof(WeatherSystem.Kind)))
                     if (GUILayout.Button(k.ToString(), w.current == k ? btnOn : btn, GUILayout.Height(36 * s))) Weather(k);
                 GUILayout.EndHorizontal();
-                w.autoCycle = GUILayout.Toggle(w.autoCycle, "Mausam apne aap badle", tog);
+                w.autoCycle = GUILayout.Toggle(w.autoCycle, "Weather changes by itself", tog);
 
                 GUILayout.Space(8 * s);
-                GUILayout.Label("AASMAAN", head);
-                w.cloudOverride = Override("Baadal", w.cloudOverride, w.Cloud, s);
+                GUILayout.Label("SKY", head);
+                w.cloudOverride = Override("Clouds", w.cloudOverride, w.Cloud, s);
                 w.altoOverride = Override("Mackerel", w.altoOverride, w.Alto, s);
                 w.dramaOverride = Override("Drama", w.dramaOverride, w.Drama, s);
-                w.hillOverride = Override("Pahaad pe baadal", w.hillOverride, w.Hill, s);
+                w.hillOverride = Override("Clouds on the hills", w.hillOverride, w.Hill, s);
             }
 
             GUILayout.Space(8 * s);
@@ -236,14 +236,14 @@ namespace Nainital
             }
             string[] names = { "Sunrise Gold", "Mackerel Morning", "Clear Noon", "Orange Sunset", "Blue Hour", "Night Mall", "Monsoon Drama", "Hill Mist", "Rain", "Fog" };
             for (int k = 0; k < names.Length; k += 2) { string a = names[k], b = names[k + 1]; Row(a, () => ApplyPreset(a), b, () => ApplyPreset(b)); }
-            Row("AUTO (game ka apna)", Auto, null, null);
+            Row("AUTO (the game's own)", Auto, null, null);
 
             GUILayout.Space(8 * s);
             GUILayout.Label("GAME", head);
-            StoryRules.DevDrive = GUILayout.Toggle(StoryRules.DevDrive, "Koi bhi gaadi chalao (DL / story lock nahi)", tog);
-            bool hud = GUILayout.Toggle(!hudOff, "HUD dikhe", tog);
+            StoryRules.DevDrive = GUILayout.Toggle(StoryRules.DevDrive, "Drive anything (no licence / story lock)", tog);
+            bool hud = GUILayout.Toggle(!hudOff, "Show HUD", tog);
             if (hud == hudOff) { hudOff = !hud; ShowHud(hud); }
-            bool b2 = GUILayout.Toggle(busy, "Bheed (busy town: log, gaadiyan)", tog);
+            bool b2 = GUILayout.Toggle(busy, "Crowd (busy town: people, vehicles)", tog);
             if (b2 != busy) Busy(b2);
             GUILayout.BeginHorizontal();
             GUILayout.Label("Graphics", small, GUILayout.Width(100 * s));

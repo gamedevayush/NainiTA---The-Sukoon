@@ -6,8 +6,8 @@ namespace Nainital
 {
     /// <summary>
     /// One place that merges keyboard/mouse, gamepad and on-screen touch controls.
-    /// PC: WASD move, mouse look, Space jump, Shift sprint, Alt walk, LMB punch, F kick,
-    ///     RMB/Q block, Ctrl/C roll, E interact, N night toggle, Esc free cursor.
+    /// PC: WASD move, mouse look, Space jump, Shift sprint, Alt walk, C / Ctrl crouch, LMB punch, F kick,
+    ///     RMB/Q block, E interact, N night toggle, Esc free cursor. No roll (owner, 2 Dec 2026: "roll wgrea htaado").
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public class GameInput : MonoBehaviour
@@ -26,6 +26,9 @@ namespace Nainital
         public static Vector2 TouchMove;
         public static Vector2 TouchLookPixels;
         public static bool TouchJump, TouchAttack, TouchKick, TouchRoll, TouchInteract, TouchBlock, TouchSprint, TouchMap, TouchHorn;
+        /// <summary>Crouch (toggle): C / Ctrl, the pad's B, the phone's Crouch button. TouchRun: the phone's Run button held
+        /// (sprint) - the stick alone walks and jogs (owner, 2 Dec 2026: "jump, run, interact ..and with icon..crouch").</summary>
+        public static bool CrouchPressed, TouchCrouch, TouchRun;
         float pinchPrev = -1f;
 
         public static bool UsingTouch { get; private set; }
@@ -139,14 +142,15 @@ namespace Nainital
             JumpPressed = tJump || (kb != null && kb.spaceKey.wasPressedThisFrame) || (pad != null && pad.buttonSouth.wasPressedThisFrame);
             AttackPressed = tAttack || lmb || (pad != null && pad.buttonWest.wasPressedThisFrame);
             KickPressed = tKick || (kb != null && kb.fKey.wasPressedThisFrame) || (pad != null && pad.buttonNorth.wasPressedThisFrame);
-            RollPressed = tRoll || (kb != null && (kb.leftCtrlKey.wasPressedThisFrame || kb.cKey.wasPressedThisFrame)) ||
-                          (pad != null && pad.buttonEast.wasPressedThisFrame);
+            RollPressed = false;   // the roll is gone (2 Dec 2026); its keys crouch
+            CrouchPressed = Take(ref TouchCrouch) || (kb != null && (kb.leftCtrlKey.wasPressedThisFrame || kb.cKey.wasPressedThisFrame)) ||
+                            (pad != null && pad.buttonEast.wasPressedThisFrame);
             InteractPressed = tInteract || (kb != null && kb.eKey.wasPressedThisFrame) || (pad != null && pad.rightShoulder.wasPressedThisFrame);
             // J: a ride as a passenger (an auto / the tirri: AutoRide; owner, 29 Nov 2026: "tirri chlaane ka E dedo..or bhethne ka J")
             RidePressed = Take(ref TouchRide) || (kb != null && kb.jKey.wasPressedThisFrame) || (pad != null && pad.dpad.down.wasPressedThisFrame);
             NightTogglePressed = (kb != null && kb.nKey.wasPressedThisFrame) || (pad != null && pad.selectButton.wasPressedThisFrame);
             BlockHeld = rmb || (kb != null && kb.qKey.isPressed) || (pad != null && pad.leftTrigger.isPressed) || TouchBlock;
-            SprintHeld = (kb != null && kb.leftShiftKey.isPressed) || (pad != null && (pad.leftStickButton.isPressed || pad.rightTrigger.isPressed)) || TouchSprint;
+            SprintHeld = (kb != null && kb.leftShiftKey.isPressed) || (pad != null && (pad.leftStickButton.isPressed || pad.rightTrigger.isPressed)) || TouchSprint || TouchRun;
             WalkHeld = kb != null && kb.leftAltKey.isPressed;
             JumpHeld = TouchJumpHeld || (kb != null && kb.spaceKey.isPressed) || (pad != null && pad.buttonSouth.isPressed);
             MapPressed = Take(ref TouchMap) || (kb != null && kb.mKey.wasPressedThisFrame) || (pad != null && pad.dpad.left.wasPressedThisFrame);
@@ -158,7 +162,7 @@ namespace Nainital
             {
                 // a cutscene runs (Story/Cutscene.cs): the game hears nothing; the story UI reads the keys itself
                 Move = Look = Vector2.zero; Zoom = 0f;
-                JumpPressed = AttackPressed = KickPressed = RollPressed = InteractPressed = NightTogglePressed = RidePressed = false;
+                JumpPressed = AttackPressed = KickPressed = RollPressed = InteractPressed = NightTogglePressed = RidePressed = CrouchPressed = false;
                 BlockHeld = SprintHeld = WalkHeld = JumpHeld = MapPressed = PausePressed = HornPressed = CameraPressed = RadioPressed = false;
             }
             // a story mission without fighting (StoryRules, the intro): no punches, kicks or blocks

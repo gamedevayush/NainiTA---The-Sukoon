@@ -483,7 +483,7 @@ namespace Nainital
             "<size=40><b>NAINA HORIZONS  -  Controls</b></size>\n\n" +
             "<color=#FFB829>WASD / Joystick</color>  chalo     <color=#FFB829>Shift</color>  daudo     <color=#FFB829>Alt</color>  dheere chalo\n" +
             "<color=#FFB829>Mouse / right side drag</color>  camera ghumao     <color=#FFB829>Scroll</color>  zoom\n" +
-            "<color=#FFB829>Space</color>  jump     <color=#FFB829>Ctrl / C</color>  roll (dodge)\n" +
+            "<color=#FFB829>Space</color>  jump     <color=#FFB829>C / Ctrl</color>  baitho (crouch)\n" +
             "<color=#FFB829>Left click</color>  punch combo (3rd hit kick)     <color=#FFB829>F</color>  kick     <color=#FFB829>Right click / Q</color>  block\n" +
             "<color=#FFB829>E</color>  baat karo / padho / khao / naav / bench / gaadi (chalti traffic wali bhi) / mission shuru\n" +
             "<color=#FFB829>Gaadi</color>  W/S race-brake, A/D steering, Space handbrake, G horn, E utro\n" +
@@ -495,11 +495,11 @@ namespace Nainital
 
         const string HelpTouchEn =
             "<size=40><b>NAINA HORIZONS  -  Phone controls</b></size>\n\n" +
-            "<color=#FFB829>Joystick (left)</color>  move - push to the edge to run, on up onto AUTO RUN and let go to keep running\n" +
+            "<color=#FFB829>Joystick (left)</color>  walk, pushed further jog; on up onto AUTO RUN and let go to keep going\n" +
             "<color=#FFB829>Drag the right side</color>  camera     <color=#FFB829>Two fingers</color>  zoom\n" +
-            "<color=#FFB829>Punch / Kick / Block / Roll / Jump</color>  the round buttons, bottom right\n" +
+            "<color=#FFB829>Jump / Run / Crouch</color>  bottom right - hold Run to sprint, Crouch again to stand\n" +
             "<color=#FFB829>Use</color> (shows when something is near)  talk / read / eat / boat / bench / car / start mission / get on\n" +
-            "<color=#FFB829>Sawari</color>  ride in an auto (shows beside one)     <color=#FFB829>Utro</color>  get off / get out\n" +
+            "<color=#FFB829>Ride</color>  ride in an auto (shows beside one)     <color=#FFB829>Get off</color>  off a ride / out of a vehicle\n" +
             "<color=#FFB829>Car / bike / scooty</color>  arrow buttons steer, race and brake; Handbrake (Brake on a bike), Horn, Camera, Radio\n" +
             "<color=#FFB829>Top right</color>  Menu, Map, More (Day / Night, Help, Weather, Cheats, Bug), Phone (X or a tap outside closes it)\n" +
             "<color=#FFB829>Cutscenes</color>  tap to go on; hold the Skip ring (top right) to skip\n\n" +
@@ -511,7 +511,7 @@ namespace Nainital
             "<size=40><b>NAINA HORIZONS  -  Controls</b></size>\n\n" +
             "<color=#FFB829>WASD / Joystick</color>  move     <color=#FFB829>Shift</color>  sprint     <color=#FFB829>Alt</color>  walk\n" +
             "<color=#FFB829>Mouse / drag right side</color>  camera     <color=#FFB829>Scroll</color>  zoom\n" +
-            "<color=#FFB829>Space</color>  jump     <color=#FFB829>Ctrl / C</color>  dodge roll\n" +
+            "<color=#FFB829>Space</color>  jump     <color=#FFB829>C / Ctrl</color>  crouch\n" +
             "<color=#FFB829>Left click</color>  punch combo (3rd hit kicks)     <color=#FFB829>F</color>  kick     <color=#FFB829>Right click / Q</color>  block\n" +
             "<color=#FFB829>E</color>  talk / read / eat / boat / bench / car / start mission\n" +
             "<color=#FFB829>Car</color>  W/S throttle-brake, A/D steer, Space handbrake, G horn, E get out\n" +

@@ -49,6 +49,13 @@ namespace Nainital.EditorTools
         // keeps its procedural riding pose.
         public const string MotoDir = "Assets/MotoInteractionAnimsFREE/Animations";   // "Motorcycle Interaction Animset FREE" (SpectraMotions)
         public const string KevinPoses = "Assets/Kevin Iglesias/Human Animations/Animations/Masked Poses";   // "Human Basic Motions FREE" (Kevin Iglesias)
+        // the same pack's locomotion (2 Dec 2026, owner: "leher ke chlre hain and leg ulta hojaara chlte chlte"): the frame
+        // capture (AnimCapture) showed every character's LEFT knee bending backwards in the Mixamo walk and the hips
+        // rolling 24 degrees in the run. ClipLegCheck found why: each Mixamo clip (X Bot, "without skin") made its own avatar
+        // from its file's rest pose, which is not a T-pose, so the left leg's muscles came out twisted (Upper Leg Twist
+        // -0.89, Foot Twist -3.8, knee stretch 1.38 = past straight). Kevin Iglesias' clips share one T-pose avatar
+        // (HumanM_Model / HumanF_Model, CopyFromOther) and are clean and symmetric: idle, walk 1.9, run 3.8, sprint 5.7 m/s.
+        public const string KevinMove = "Assets/Kevin Iglesias/Human Animations/Animations";
         static readonly Dictionary<string, string> Store = new Dictionary<string, string>
         {
             { "AS_Idle_Riding", MotoDir + "/Mounted/Idle/AS_Idle_Riding.fbx" },
@@ -60,11 +67,22 @@ namespace Nainital.EditorTools
             { "AS_Dismount_Left", MotoDir + "/Mounted/Dismount/AS_Dismount_Left.fbx" },
             { "AS_Bike_Start", MotoDir + "/Interactions/Start/AS_Bike_Start.fbx" },
             { "Human@ObjectGripHands01", KevinPoses + "/Human@ObjectGripHands01.fbx" },
+            { "HumanM@Idle01", KevinMove + "/Male/Idles/HumanM@Idle01.fbx" },
+            { "HumanM@Walk01_Forward", KevinMove + "/Male/Movement/Walk/HumanM@Walk01_Forward.fbx" },
+            { "HumanM@Run01_Forward", KevinMove + "/Male/Movement/Run/HumanM@Run01_Forward.fbx" },
+            { "HumanM@Sprint01_Forward", KevinMove + "/Male/Movement/Sprint/HumanM@Sprint01_Forward.fbx" },
+            { "HumanM@Fall01", KevinMove + "/Male/Movement/Jump/HumanM@Fall01.fbx" },
+            { "HumanF@Idle01", KevinMove + "/Female/Idles/HumanF@Idle01.fbx" },
+            { "HumanF@Walk01_Forward", KevinMove + "/Female/Movement/Walk/HumanF@Walk01_Forward.fbx" },
+            { "HumanF@Run01_Forward", KevinMove + "/Female/Movement/Run/HumanF@Run01_Forward.fbx" },
+            { "HumanF@Sprint01_Forward", KevinMove + "/Female/Movement/Sprint/HumanF@Sprint01_Forward.fbx" },
         };
         static readonly HashSet<string> StoreLoops = new HashSet<string>
         {
             "AS_Idle_Riding", "AS_Turn_V1_Left_Loop", "AS_Turn_V1_Right_Loop", "AS_Turn_V1_Left_Loop_Passenger",
             "AS_Turn_V1_Right_Loop_Passenger", "Human@ObjectGripHands01",
+            "HumanM@Idle01", "HumanM@Walk01_Forward", "HumanM@Run01_Forward", "HumanM@Sprint01_Forward", "HumanM@Fall01",
+            "HumanF@Idle01", "HumanF@Walk01_Forward", "HumanF@Run01_Forward", "HumanF@Sprint01_Forward",
         };
 
         public static bool IsStoreClip(string path) => Store.ContainsValue(path);
@@ -177,11 +195,46 @@ namespace Nainital.EditorTools
             // one-cycle loops only: the Jogging clip is 2.6 s of several strides, and blended with the 0.7 s run cycle
             // it froze the legs (user, 2026-11-18: "bahut kharab bhaag raha hai"). The run is pure at the player's run
             // speed (4.4 m/s); faster plays it faster (HumanoidRig.DriveAnimator).
-            var move = Blend("Move", ("m_idle", 0f), ("m_walking", 1.5f), ("m_running", 4.4f));
-            var moveF = Blend("MoveF", ("f_idle", 0f), ("f_walking", 1.4f), ("f_running", 4.4f));
+            // Kevin Iglesias' locomotion when the pack is in (thresholds = the clips' own speeds: no sliding feet; HumanoidRig
+            // WalkRef / RunRef match); else the Mixamo set as before
+            AnimatorState move, moveF;
+            if (StoreClip("HumanM@Walk01_Forward") && StoreClip("HumanF@Walk01_Forward"))
+            {
+                AnimatorState KBlend(string name, string g, float walk, float run, float sprint)
+                {
+                    var st = ctrl.CreateBlendTreeInController(name, out var tree, 0);
+                    tree.blendType = BlendTreeType.Simple1D;
+                    tree.blendParameter = "Speed";
+                    tree.useAutomaticThresholds = false;
+                    tree.AddChild(StoreClip($"Human{g}@Idle01"), 0f);
+                    tree.AddChild(StoreClip($"Human{g}@Walk01_Forward"), walk);
+                    tree.AddChild(StoreClip($"Human{g}@Run01_Forward"), run);
+                    tree.AddChild(StoreClip($"Human{g}@Sprint01_Forward"), sprint);
+                    return st;
+                }
+                move = KBlend("Move", "M", 1.9f, 3.8f, 5.7f);
+                moveF = KBlend("MoveF", "F", 1.94f, 3.87f, 5.81f);
+                Debug.Log("[Nainital] anim kit: locomotion from Kevin Iglesias (Human Basic Motions)");
+            }
+            else
+            {
+                move = Blend("Move", ("m_idle", 0f), ("m_walking", 1.5f), ("m_running", 4.4f));
+                moveF = Blend("MoveF", ("f_idle", 0f), ("f_walking", 1.4f), ("f_running", 4.4f));
+                Debug.LogWarning("[Nainital] anim kit: Kevin Iglesias pack missing - Mixamo locomotion (its left knee bends backwards)");
+            }
             var pistol = Blend("Pistol", ("pistol_idle", 0f), ("pistol_walk", 1.4f), ("pistol_run", 4.5f));
             var swim = Blend("Swim", ("treading_water", 0f), ("swimming", 1.2f));
+            // crouched (2 Dec 2026, owner: "crouch(sit) dedo"): idle .. walk by Speed, when crouch_idle / crouch_walk are in
+            // Characters/Anims (Mixamo X Bot, like the rest); HumanoidRig sets Crouch
+            AnimatorState crouch = null;
+            if (File.Exists($"{Dir}/crouch_idle.fbx") && File.Exists($"{Dir}/crouch_walk.fbx"))
+            {
+                P("Crouch", AnimatorControllerParameterType.Bool);
+                crouch = Blend("Crouch", ("crouch_idle", 0f), ("crouch_walk", 1.3f));
+            }
             var air = Single(sm, "Air", "falling_idle");
+            var kFall = StoreClip("HumanM@Fall01");
+            if (kFall) air.motion = kFall;
             var sit = Single(sm, "Sit", "sitting_idle");
             var drive = Single(sm, "Drive", "driving");
             var knocked = Single(sm, "Knocked", "knocked_down");
@@ -239,8 +292,17 @@ namespace Nainital.EditorTools
             Any(swim, 0.3f, ("Swim", true), ("Seated", false), ("Driving", false), ("Dead", false), ("Knocked", false));
             Any(air, 0.15f, ("Grounded", false), ("Swim", false), ("Seated", false), ("Driving", false), ("Dead", false), ("Knocked", false), ("Rising", false));
             Any(pistol, 0.2f, ("Aim", true), ("Grounded", true), ("Swim", false), ("Seated", false), ("Driving", false), ("Dead", false), ("Knocked", false), ("Rising", false));
-            Any(moveF, 0.2f, ("Female", true), ("Aim", false), ("Grounded", true), ("Swim", false), ("Seated", false), ("Driving", false), ("Dead", false), ("Knocked", false), ("Rising", false));
-            Any(move, 0.2f, ("Female", false), ("Aim", false), ("Grounded", true), ("Swim", false), ("Seated", false), ("Driving", false), ("Dead", false), ("Knocked", false), ("Rising", false));
+            if (crouch != null)
+            {
+                Any(crouch, 0.25f, ("Crouch", true), ("Aim", false), ("Grounded", true), ("Swim", false), ("Seated", false), ("Driving", false), ("Dead", false), ("Knocked", false), ("Rising", false));
+                Any(moveF, 0.25f, ("Female", true), ("Crouch", false), ("Aim", false), ("Grounded", true), ("Swim", false), ("Seated", false), ("Driving", false), ("Dead", false), ("Knocked", false), ("Rising", false));
+                Any(move, 0.25f, ("Female", false), ("Crouch", false), ("Aim", false), ("Grounded", true), ("Swim", false), ("Seated", false), ("Driving", false), ("Dead", false), ("Knocked", false), ("Rising", false));
+            }
+            else
+            {
+                Any(moveF, 0.2f, ("Female", true), ("Aim", false), ("Grounded", true), ("Swim", false), ("Seated", false), ("Driving", false), ("Dead", false), ("Knocked", false), ("Rising", false));
+                Any(move, 0.2f, ("Female", false), ("Aim", false), ("Grounded", true), ("Swim", false), ("Seated", false), ("Driving", false), ("Dead", false), ("Knocked", false), ("Rising", false));
+            }
             // ---- layer 1: actions over everything (HumanoidRig fades this layer in while one plays)
             var actSm = new AnimatorStateMachine { name = "Action", hideFlags = HideFlags.HideInHierarchy };
             AssetDatabase.AddObjectToAsset(actSm, ctrl);

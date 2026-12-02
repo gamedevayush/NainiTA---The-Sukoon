@@ -68,7 +68,7 @@ namespace Nainital
             for (int k = 0; k + 1 < n; k++)
             {
                 var leg = RoadPlanner.Plan(net, r[k], idx[k], r[k + 1], idx[k + 1], way);   // never turning round at a stop
-                if (leg == null) { GameEvents.ShowToast("Bus ka rasta nahi mila (" + Stops[k + 1].name + ")", 2.5f); return false; }
+                if (leg == null) { GameEvents.ShowToast(Loc.L("Bus ka rasta nahi mila (", "No road found for the bus (") + Stops[k + 1].name + ")", 2.5f); return false; }
                 for (int s = 0; s < leg.Count; s++) if (s > 0 || steps.Count == 0) steps.Add(leg[s]);
                 way = leg[leg.Count - 1].d;
             }

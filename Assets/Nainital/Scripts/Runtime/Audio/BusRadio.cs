@@ -91,7 +91,7 @@ namespace Nainital
             {
                 missingSaid = true;
                 Debug.Log("[Nainital] bus radio: no " + SongPath);
-                GameEvents.ShowToast("Bus radio: apna gaana 'bus.mp3' naam se yahan rakho - " + SongPath, 5f);
+                GameEvents.ShowToast(Loc.L("Bus radio: apna gaana 'bus.mp3' naam se yahan rakho - ", "Bus radio: put your own song here as 'bus.mp3' - ") + SongPath, 5f);
             }
         }
 

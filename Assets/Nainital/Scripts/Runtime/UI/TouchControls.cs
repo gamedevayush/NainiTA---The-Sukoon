@@ -15,7 +15,9 @@ namespace Nainital
         Transform root;
         GameObject interactButton, cheatPanel, placesPanel;
         Text jumpLabel, blockLabel, useLabel;
-        readonly List<GameObject> fightButtons = new List<GameObject>();
+        readonly List<GameObject> fightButtons = new List<GameObject>();   // on foot only: Run, Crouch (2 Dec 2026: no fight buttons)
+        GameObject crouchButton;
+        static Sprite icJump, icRun, icCrouch, icUse;
         bool wasFlying;
         static Sprite disc, ring, arrow;
         GameObject stickArea, driveGroup;
@@ -59,6 +61,69 @@ namespace Nainital
             t.SetPixels32(px);
             t.Apply();
             return Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+        }
+
+        static float SegDist(float px, float py, float ax, float ay, float bx, float by)
+        {
+            float vx = bx - ax, vy = by - ay, wx = px - ax, wy = py - ay;
+            float t = Mathf.Clamp01((wx * vx + wy * vy) / Mathf.Max(1e-6f, vx * vx + vy * vy));
+            float dx = wx - vx * t, dy = wy - vy * t;
+            return Mathf.Sqrt(dx * dx + dy * dy);
+        }
+
+        /// <summary>A white icon of thick strokes (segments in 0..1 space, y up) and optional rings (cx, cy, r): the touch
+        /// buttons' pictures (owner, 2 Dec 2026: "jump, run, interact ..and with icon").</summary>
+        static Sprite Strokes(int n, float width, float[] segs, float[] rings = null, float[] dots = null)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color32[n * n];
+            float w = width * n * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float fx = (x + 0.5f) / n, fy = (y + 0.5f) / n, d = 9f;
+                    for (int i = 0; i + 3 < segs.Length; i += 4) d = Mathf.Min(d, SegDist(fx, fy, segs[i], segs[i + 1], segs[i + 2], segs[i + 3]));
+                    if (rings != null) for (int i = 0; i + 2 < rings.Length; i += 3) d = Mathf.Min(d, Mathf.Abs(Mathf.Sqrt((fx - rings[i]) * (fx - rings[i]) + (fy - rings[i + 1]) * (fy - rings[i + 1])) - rings[i + 2]));
+                    float a = Mathf.Clamp01(w - d * n + 0.5f);
+                    if (dots != null) for (int i = 0; i + 2 < dots.Length; i += 3) a = Mathf.Max(a, Mathf.Clamp01(dots[i + 2] * n - Mathf.Sqrt((fx - dots[i]) * (fx - dots[i]) + (fy - dots[i + 1]) * (fy - dots[i + 1])) * n + 0.5f));
+                    px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+                }
+            t.SetPixels32(px);
+            t.Apply();
+            return Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+        }
+
+        static void MakeIcons()
+        {
+            if (icJump) return;
+            // jump: a chevron up over a ground line; run: a double chevron forward; crouch: a chevron down onto a line;
+            // use: a ring round a dot (a hand that reaches)
+            icJump = Strokes(96, 0.11f, new[] { 0.22f, 0.46f, 0.5f, 0.78f, 0.5f, 0.78f, 0.78f, 0.46f, 0.25f, 0.2f, 0.75f, 0.2f });
+            icRun = Strokes(96, 0.11f, new[] { 0.2f, 0.25f, 0.45f, 0.5f, 0.45f, 0.5f, 0.2f, 0.75f, 0.5f, 0.25f, 0.75f, 0.5f, 0.75f, 0.5f, 0.5f, 0.75f });
+            icCrouch = Strokes(96, 0.11f, new[] { 0.22f, 0.72f, 0.5f, 0.42f, 0.5f, 0.42f, 0.78f, 0.72f, 0.25f, 0.2f, 0.75f, 0.2f });
+            icUse = Strokes(96, 0.09f, new float[0], new[] { 0.5f, 0.5f, 0.33f }, new[] { 0.5f, 0.5f, 0.12f });
+        }
+
+        /// <summary>A round button with a picture and a small word under it.</summary>
+        GameObject IconHold(Transform parent, string label, Sprite icon, Vector2 pos, float size, System.Action down, System.Action up)
+        {
+            var img = hud.Img("Touch_" + label, parent, new Vector2(1, 0), new Vector2(0.5f, 0.5f), pos, new Vector2(size, size), BtnFill);
+            img.sprite = disc;
+            var edge = hud.Img("Ring", img.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size), new Color(1, 1, 1, 0.5f));
+            edge.sprite = ring;
+            edge.raycastTarget = false;
+            var ic = hud.Img("Icon", img.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, size * 0.09f), new Vector2(size * 0.46f, size * 0.46f), new Color(1, 1, 1, 0.95f));
+            ic.sprite = icon;
+            ic.raycastTarget = false;
+            var t = hud.Txt("Label", img.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -size * 0.29f), new Vector2(size, 30), size >= 150 ? 22 : 19, TextAnchor.MiddleCenter, Color.white);
+            t.fontStyle = FontStyle.Bold;
+            t.text = Loc.T(label);
+            t.raycastTarget = false;
+            labels.Add((t, label));
+            var hb = img.gameObject.AddComponent<HoldButton>();
+            hb.onDown = () => { Haptics.Selection(); down?.Invoke(); };
+            hb.onUp = up;
+            return img.gameObject;
         }
 
         /// <summary>A round hold button with an arrow instead of a word.</summary>
@@ -147,15 +212,18 @@ namespace Nainital
             js.lockPill = lockImg;
             stick = js;
 
-            // Buttons: bottom-right cluster
-            fightButtons.Add(Hold(hud, root, "Punch", new Vector2(-190, 190), 190, () => GameInput.TouchAttack = true, null));
-            jumpLabel = Hold(hud, root, "Jump", new Vector2(-400, 110), 130, () => { GameInput.TouchJump = true; GameInput.TouchJumpHeld = true; }, () => GameInput.TouchJumpHeld = false)
+            // Buttons: bottom-right cluster (owner, 2 Dec 2026: "faltu controls htaado basic screens se...jump, run, interact
+            // ..and with icon..crouch(sit) dedo...roll wgrea htaado"): Jump, Run (held: sprint), Crouch, Use - pictures, a
+            // small word under each. No punch / kick / block / roll buttons; the jetpack's Neeche takes Crouch's place.
+            MakeIcons();
+            jumpLabel = IconHold(root, "Jump", icJump, new Vector2(-180, 180), 175, () => { GameInput.TouchJump = true; GameInput.TouchJumpHeld = true; }, () => GameInput.TouchJumpHeld = false)
                 .GetComponentInChildren<Text>();
-            fightButtons.Add(Hold(hud, root, "Kick", new Vector2(-385, 285), 115, () => GameInput.TouchKick = true, null));
-            blockLabel = Hold(hud, root, "Block", new Vector2(-230, 410), 110, () => GameInput.TouchBlock = true, () => GameInput.TouchBlock = false)
+            fightButtons.Add(IconHold(root, "Run", icRun, new Vector2(-395, 115), 140, () => GameInput.TouchRun = true, () => GameInput.TouchRun = false));
+            crouchButton = IconHold(root, "Crouch", icCrouch, new Vector2(-385, 300), 120, () => GameInput.TouchCrouch = true, null);
+            fightButtons.Add(crouchButton);
+            blockLabel = IconHold(root, "Neeche", icCrouch, new Vector2(-385, 300), 120, () => GameInput.TouchBlock = true, () => GameInput.TouchBlock = false)
                 .GetComponentInChildren<Text>();
-            fightButtons.Add(Hold(hud, root, "Roll", new Vector2(-560, 90), 105, () => GameInput.TouchRoll = true, null));
-            interactButton = Hold(hud, root, "Use", new Vector2(-90, 470), 130, () => GameInput.TouchInteract = true, null);
+            interactButton = IconHold(root, "Use", icUse, new Vector2(-200, 410), 130, () => GameInput.TouchInteract = true, null);
             // seated in a vehicle: behind it / through his own eyes (ThirdPersonCamera.FirstPerson; drag to look round)
             cameraButton = Hold(hud, root, "Camera", new Vector2(-90, 625), 110, () => GameInput.TouchCamera = true, null);
             cameraButton.SetActive(false);
@@ -274,6 +342,13 @@ namespace Nainital
         /// <summary>The Sawari and Radio buttons, every frame (they don't follow the mode alone).</summary>
         void UpdateExtras()
         {
+            if (crouchButton)
+            {
+                var pcx = PlayerController.Instance;
+                var im = crouchButton.GetComponent<Image>();
+                var lit = pcx && pcx.Crouched ? BtnOn : BtnFill;
+                if (im && im.color != lit) im.color = lit;
+            }
             bool ride = GameInput.RideAsked(out string word) || AutoRide.Riding;
             if (rideButton && rideButton.activeSelf != ride) rideButton.SetActive(ride);
             string want = AutoRide.Riding ? "Utro" : string.IsNullOrEmpty(word) ? "Sawari" : word;
@@ -313,12 +388,12 @@ namespace Nainital
             lastMode = mode;
             wasFlying = fly;
             if (jumpLabel) jumpLabel.text = Loc.T(mode == 1 ? "Upar" : "Jump");
-            if (blockLabel) blockLabel.text = Loc.T(mode == 1 ? "Neeche" : "Block");
+            if (blockLabel) blockLabel.text = Loc.T("Neeche");
             useKey = mode == 0 ? "Use" : "Utro";
             if (useLabel) useLabel.text = Loc.T(useKey);
             foreach (var b in fightButtons) if (b) b.SetActive(mode == 0);
             if (jumpLabel) jumpLabel.transform.parent.gameObject.SetActive(mode == 0 || mode == 1);
-            if (blockLabel) blockLabel.transform.parent.gameObject.SetActive(mode == 0 || mode == 1);
+            if (blockLabel) blockLabel.transform.parent.gameObject.SetActive(mode == 1);   // the jetpack's down
             if (stickArea) stickArea.SetActive(mode != 2 && mode != 3 && mode != 4);
             // a car and a bike / scooty (2 Dec 2026: arrows, not the joystick): the bike's hand brake is "Brake"
             if (driveGroup) driveGroup.SetActive(mode == 2 || mode == 4);
@@ -328,6 +403,7 @@ namespace Nainital
             steerL = steerR = gas = brake = 0f;
             GameInput.TouchMove = Vector2.zero;
             GameInput.TouchSprint = false;
+            GameInput.TouchRun = false;
             GameInput.TouchJumpHeld = false;
             SetInteractVisible(false);
         }
@@ -485,7 +561,7 @@ namespace Nainital
             knob.anchoredPosition = v;
             float push = v.magnitude / Radius;
             GameInput.TouchMove = v / Radius;
-            GameInput.TouchSprint = push > 0.93f;   // full push = run
+            GameInput.TouchSprint = false;   // full push = jog; the Run button sprints (2 Dec 2026)
             bool up = local.y > Radius * 0.9f && Mathf.Abs(local.x) < Radius * 0.9f;
             armed = local.y > Radius * 1.7f && Mathf.Abs(local.x) < Radius;
             if (lockPill)
@@ -503,7 +579,7 @@ namespace Nainital
                 armed = false;
                 knob.anchoredPosition = new Vector2(0, Radius);
                 GameInput.TouchMove = new Vector2(0f, 1f);
-                GameInput.TouchSprint = true;
+                GameInput.TouchSprint = false;   // auto-run jogs
                 if (lockPill) { lockPill.gameObject.SetActive(true); lockPill.color = PillArmed; }
                 return;
             }

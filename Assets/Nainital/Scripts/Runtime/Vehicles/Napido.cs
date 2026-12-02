@@ -148,7 +148,7 @@ namespace Nainital
                 if (AutoRide.StartBooked(car, dest, Fare, Paid, (ok, boarded) =>
                 {
                     if (!boarded) { FellThrough(Loc.L("Ride nahi ho paayi", "The ride didn't happen")); return; }   // (the UPI money back)
-                    if (ok) GameEvents.ShowToast(Loc.L($"Napido: {DestName} pahunch gaye", $"Napido: you're at {DestName}"), 2.5f);
+                    if (ok) GameEvents.ShowToast(Loc.L($"Napido: {DestName} pahunch gaye", $"Napido: you're at {Loc.T(DestName)}"), 2.5f);
                     Clear();
                 }))
                     Current = State.Riding;

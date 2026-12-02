@@ -166,7 +166,7 @@ namespace Nainital
             Label(tip.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(SW - 80, 100), 18, TextAnchor.MiddleCenter, NapInk, true, false).text =
                 (GameInput.TouchUI
                     ? Loc.L("Gaadi sadak pe aake rukegi - uske paas jao, baith jaoge. Raaste mein Radio button: gaane, Utro: beech mein utro.",
-                            "It stops at the road - walk up to it and you get in. On the way Radio: next station, Utro: get off.")
+                            "It stops at the road - walk up to it and you get in. On the way Radio: next station, Get off: leave the ride.")
                     : Loc.L("Gaadi sadak pe aake rukegi - uske paas jao, baith jaoge. Raaste mein R: radio, J: beech mein utro.",
                             "It stops at the road - walk up to it and you get in. On the way R: radio, J: get off."));
         }

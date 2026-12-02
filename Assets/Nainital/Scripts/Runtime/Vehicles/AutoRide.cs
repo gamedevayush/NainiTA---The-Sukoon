@@ -83,7 +83,7 @@ namespace Nainital
             if (t && Time.time > hintAt && t.Speed < 3f)
             {
                 hintAt = Time.time + 20f;
-                GameEvents.ShowToast(GameInput.TouchUI ? Loc.L("Sawari button - auto mein baitho", "Sawari button - ride in the auto")
+                GameEvents.ShowToast(GameInput.TouchUI ? Loc.L("Sawari button - auto mein baitho", "Ride button - ride in the auto")
                                                        : Loc.L("J - auto mein baitho (sawari)", "J - ride in the auto"), 2.5f);
             }
             if (GameInput.RidePressed && t) StartCoroutine(Hire(p, t));
@@ -178,8 +178,8 @@ namespace Nainital
                 boarded = true;
                 leave = false;
                 if (GameInput.TouchUI)
-                    GameEvents.ShowToast(prepaid ? Loc.L("Sawari shuru - UPI se paid. Radio button: gaane, Utro: beech mein utro", "Ride on - paid by UPI. Radio: next station, Utro: get off on the way")
-                                                 : Loc.L($"Sawari: Rs {fare} - Radio button: gaane, Utro: beech mein utro", $"Ride: Rs {fare} - Radio: next station, Utro: get off on the way"), 3f);
+                    GameEvents.ShowToast(prepaid ? Loc.L("Sawari shuru - UPI se paid. Radio button: gaane, Utro: beech mein utro", "Ride on - paid by UPI. Radio: next station, Get off: leave on the way")
+                                                 : Loc.L($"Sawari: Rs {fare} - Radio button: gaane, Utro: beech mein utro", $"Ride: Rs {fare} - Radio: next station, Get off: leave on the way"), 3f);
                 else
                 GameEvents.ShowToast(prepaid ? Loc.L("Sawari shuru - UPI se paid. R: radio, J: beech mein utro", "Ride on - paid by UPI. R: radio, J: get off on the way")
                                              : Loc.L($"Sawari: Rs {fare} - R: radio, J: beech mein utro", $"Ride: Rs {fare} - R: radio, J: get off on the way"), 3f);

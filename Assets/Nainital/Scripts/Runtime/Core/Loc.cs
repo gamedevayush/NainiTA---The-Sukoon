@@ -92,6 +92,10 @@ namespace Nainital
             (new Regex(@"^(.+) - dukaan dekho$"), "{0} - dukaan dekho"),   // a shop's prompt (Shop.cs)
             (new Regex(@"^Cheat: (.+) aa gayi - paas jaake (.+) dabao$"), "Cheat: {0} aa gayi - paas jaake {1} dabao"),
             (new Regex(@"^Galat code: (.+)$"), "Galat code: {0}"),
+            // the bus's calls and a hotel by name (2 Dec 2026, the English sweep)
+            (new Regex(@"^Agla stop: (.+)$"), "Agla stop: {0}"),
+            (new Regex(@"^(.+) aa gaya$"), "{0} aa gaya"),
+            (new Regex(@"^Tourist ko (.+) le jaao$"), "Tourist ko {0} le jaao"),
         };
 
         /// <summary>The text in the current language.</summary>

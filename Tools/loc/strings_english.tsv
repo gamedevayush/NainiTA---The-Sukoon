@@ -1,0 +1,120 @@
+# Naini Sukoon - English-mode sweep (owner, 2 Dec 2026: "all english mtlb all english..except all voiceover and dialogues"). Texts the game showed in Hinglish in English mode (Bridge/loc_missing.txt + a scan of the code), now with English and Hindi. Same format as strings.tsv ('#' in a field = a number).
+# --- missions: steps, intros, notes
+Aage chalo	Walk forward	आगे चलो
+Peeche chalo	Walk back	पीछे चलो
+Baayein chalo	Walk left	बाएँ चलो
+Daayein chalo	Walk right	दाएँ चलो
+Daudo: dabaake rakho	Run: keep it held	दौड़ो: दबाकर रखो
+Naksha kholo, phir band karo	Open the map, then close it	नक्शा खोलो, फिर बंद करो
+Phone kholo, phir band karo	Open the phone, then close it	फ़ोन खोलो, फिर बंद करो
+Uncle ke peeche bike pe baitho	Get on the bike behind Uncle	अंकल के पीछे बाइक पर बैठो
+Uncle ke peeche baitho	Sit behind Uncle	अंकल के पीछे बैठो
+Bus stand se tourist ko sahi hotel tak le jaao	Take the tourist from the bus stand to the right hotel	बस स्टैंड से टूरिस्ट को सही होटल तक ले जाओ
+Bus stand pe tourist se baat karo	Talk to the tourist at the bus stand	बस स्टैंड पर टूरिस्ट से बात करो
+Tourist se baat karo	Talk to the tourist	टूरिस्ट से बात करो
+Tourist ko hotel tak le jaao	Take the tourist to the hotel	टूरिस्ट को होटल तक ले जाओ
+Tourist ko {0} le jaao	Take the tourist to {0}	टूरिस्ट को {0} ले जाओ
+Ab bus stand pe aur tourist milenge - jab chaho kaam karo	More tourists will wait at the bus stand - work whenever you like	अब बस स्टैंड पर और टूरिस्ट मिलेंगे - जब चाहो काम करो
+Tourist peeche chhoot gaya	The tourist got left behind	टूरिस्ट पीछे छूट गया
+Tourist kho gaya	The tourist got lost	टूरिस्ट खो गया
+Galat hotel - tourist naraz ho gaya	Wrong hotel - the tourist is upset	ग़लत होटल - टूरिस्ट नाराज़ हो गया
+Galat hotel - koi commission nahi	Wrong hotel - no commission	ग़लत होटल - कोई कमीशन नहीं
+Bunty ki dukaan: DL check karo, sahi scooty do	Bunty's stall: check the licence, hand over the right scooty	बंटी की दुकान: DL चेक करो, सही स्कूटी दो
+Bunty ka bonus - aur ab DL banwana hai: ARTO, Tallital	Bunty's bonus - and now get your own licence: ARTO, Tallital	बंटी का बोनस - और अब DL बनवाना है: ARTO, तल्लीताल
+Customer ki madad karo	Help the customer	कस्टमर की मदद करो
+Customer dhoondo (Tallital) aur baat karo	Find the customer (Tallital) and talk to them	कस्टमर ढूँढो (तल्लीताल) और बात करो
+Customer se baat karo	Talk to the customer	कस्टमर से बात करो
+Customer ko Ghumakkad Rentals le jaao	Take the customer to Ghumakkad Rentals	कस्टमर को घुमक्कड़ रेंटल्स ले जाओ
+Scooty kiraye pe	Scooty rental	स्कूटी किराए पर
+Tourist ko hotel	Tourist to a hotel	टूरिस्ट को होटल
+ARTO, Tallital: token, form aur fees (Rs #)	ARTO, Tallital: token, form and fee (Rs #)	ARTO, तल्लीताल: टोकन, फ़ॉर्म और फ़ीस (Rs #)
+Token lo (machine counter ke paas)	Take a token (the machine by the counter)	टोकन लो (काउंटर के पास मशीन)
+Token lo	Take a token	टोकन लो
+Counter pe Babu ji ke paas jaao	Go to Babu ji at the counter	काउंटर पर बाबू जी के पास जाओ
+Apna number aane do (Token #)	Wait for your number (Token #)	अपना नंबर आने दो (टोकन #)
+Form bharo	Fill in the form	फ़ॉर्म भरो
+Form bharo: Babu ji	Fill in the form: Babu ji	फ़ॉर्म भरो: बाबू जी
+Learner licence mil gaya - ab car ka test (Tallital bus stand)	Learner's licence done - now the car test (Tallital bus stand)	लर्नर लाइसेंस मिल गया - अब कार का टेस्ट (तल्लीताल बस स्टैंड)
+Car ka test: kuch chhoona nahi, raasta mat chhodna, time pe pahuncho	Car test: touch nothing, stay on the road, arrive in time	कार का टेस्ट: कुछ छूना नहीं, रास्ता मत छोड़ना, टाइम पर पहुँचो
+Scooty ka test: examiner peeche baithenge	Scooty test: the examiner rides behind you	स्कूटी का टेस्ट: एग्ज़ामिनर पीछे बैठेंगे
+Test car mein baitho	Get in the test car	टेस्ट कार में बैठो
+Scooty pe baitho	Get on the scooty	स्कूटी पर बैठो
+Sariyatal ki taraf chalo	Drive towards Sariyatal	सरियाताल की तरफ़ चलो
+Khurpatal ki taraf chalo	Drive towards Khurpatal	खुर्पाताल की तरफ़ चलो
+# baar takkar - test fail	# knocks - test failed	# बार टक्कर - टेस्ट फ़ेल
+Raasta chhod diya - test fail	You left the road - test failed	रास्ता छोड़ दिया - टेस्ट फ़ेल
+Test ke beech gaadi chhod di - fail	You left the vehicle mid-test - failed	टेस्ट के बीच गाड़ी छोड़ दी - फ़ेल
+Scooty gir gayi - test fail	The scooty went down - test failed	स्कूटी गिर गई - टेस्ट फ़ेल
+Test ki gaadi nahi rahi	The test vehicle is gone	टेस्ट की गाड़ी नहीं रही
+Dobara test ki fees Rs # - pehle paise jama karo	A retest costs Rs # - earn the money first	दोबारा टेस्ट की फ़ीस Rs # - पहले पैसे जमा करो
+Car pass - ab gaadi chala sakte ho. Agla: scooty ka test	Car passed - you can drive now. Next: the scooty test	कार पास - अब गाड़ी चला सकते हो। अगला: स्कूटी का टेस्ट
+DL mil gaya! Ab car aur scooty dono chala sakte ho	Licence done! You can drive cars and scooties now	DL मिल गया! अब कार और स्कूटी दोनों चला सकते हो
+Sharma ji ki gaadi: tourists ko Nainital ghumao	Sharma ji's car: show tourists around Nainital	शर्मा जी की गाड़ी: टूरिस्ट्स को नैनीताल घुमाओ
+Tour poora hua	Tour complete	टूर पूरा हुआ
+Hotel ki gaadi mein baitho	Get in the hotel's car	होटल की गाड़ी में बैठो
+Petrol bharwao (pump)	Fill up with petrol (the pump)	पेट्रोल भरवाओ (पंप)
+Mallital boat point pe Mrs. Bansal ko lo	Pick up Mrs. Bansal at the Mallital boat point	मल्लीताल बोट पॉइंट पर मिसेज़ बंसल को लो
+Mrs. Bansal ko wapas boat point chhodo	Drop Mrs. Bansal back at the boat point	मिसेज़ बंसल को वापस बोट पॉइंट छोड़ो
+Gaadi nahi rahi	The car is gone	गाड़ी नहीं रही
+Gaadi toot gayi - tour fail	The car is wrecked - tour failed	गाड़ी टूट गई - टूर फ़ेल
+Mission poora!	Mission complete!	मिशन पूरा!
+Mission ki jagah	The mission's place	मिशन की जगह
+Sharma ji se baat karo	Talk to Sharma ji	शर्मा जी से बात करो
+Bunty se baat karo	Talk to Bunty	बंटी से बात करो
+Baat karo	Talk	बात करो
+Gaadi (class)	Vehicle (class)	गाड़ी (क्लास)
+# --- the bus, rides, the ropeway, petrol
+Bus mein sawari karo	Ride the bus	बस में सवारी करो
+Bus se utro	Get off the bus	बस से उतरो
+Bus ruk rahi hai...	The bus is stopping...	बस रुक रही है...
+Bus ruk rahi hai... phir chadhoge	The bus is stopping... get on once it stands	बस रुक रही है... फिर चढ़ोगे
+Sawari: E - utro (chalti bus se kooda to chot lagegi)	Riding: E to get off (jumping off a moving bus hurts)	सवारी: E - उतरो (चलती बस से कूदे तो चोट लगेगी)
+Bus Sawari	Bus Ride	बस सवारी
+BUS SAWARI	BUS RIDE	बस सवारी
+Bus Sawari: Tallital bus stand → Mall Road → Eco Cave Park → Lovers Point → Khurpatal. V: camera, E: utro	Bus ride: Tallital bus stand → Mall Road → Eco Cave Park → Lovers Point → Khurpatal. V: camera, E: get off	बस सवारी: तल्लीताल बस स्टैंड → मॉल रोड → इको केव पार्क → लवर्स पॉइंट → खुर्पाताल। V: कैमरा, E: उतरो
+Bus Sawari: BD Pandey Hospital → Eco Cave Park → Lovers Point → Khurpatal. V: camera, E: utro	Bus ride: BD Pandey Hospital → Eco Cave Park → Lovers Point → Khurpatal. V: camera, E: get off	बस सवारी: बी.डी. पांडे अस्पताल → इको केव पार्क → लवर्स पॉइंट → खुर्पाताल। V: कैमरा, E: उतरो
+Pehle gaadi / sawari se utro, phir Bus Sawari	Get out of your vehicle first, then take the bus ride	पहले गाड़ी / सवारी से उतरो, फिर बस सवारी
+Bus abhi nahi mil rahi	No bus available right now	बस अभी नहीं मिल रही
+Bus mein jagah nahi mili	No room on the bus	बस में जगह नहीं मिली
+Agla stop: {0}	Next stop: {0}	अगला स्टॉप: {0}
+{0} aa gaya	Arrived: {0}	{0} आ गया
+Khurpatal aa gaya! E se utro	Khurpatal! Press E to get off	खुर्पाताल आ गया! E से उतरो
+Utarna ho to E - Seva mein Uttarakhand Parivahan Nigam, Nainital	To get off, press E - at your service, Uttarakhand Parivahan Nigam, Nainital	उतरना हो तो E - सेवा में उत्तराखंड परिवहन निगम, नैनीताल
+Seva mein - Uttarakhand Parivahan Nigam, Nainital	At your service - Uttarakhand Parivahan Nigam, Nainital	सेवा में - उत्तराखंड परिवहन निगम, नैनीताल
+Camera: aankhon se (ghumane ke liye drag / mouse)	Camera: first person (drag / mouse to look around)	कैमरा: आँखों से (घुमाने के लिए ड्रैग / माउस)
+Camera: peeche se	Camera: behind	कैमरा: पीछे से
+Sawari ke liye Rs # chahiye!	You need Rs # for the ride!	सवारी के लिए Rs # चाहिए!
+Ticket ke liye Rs # chahiye!	You need Rs # for a ticket!	टिकट के लिए Rs # चाहिए!
+Cable car mein baith gaye - Mallital ki taraf. Nazara dekho!	On the cable car - to Mallital. Enjoy the view!	केबल कार में बैठ गए - मल्लीताल की तरफ़। नज़ारा देखो!
+Cable car mein baith gaye - Snow View ki taraf. Nazara dekho!	On the cable car - to Snow View. Enjoy the view!	केबल कार में बैठ गए - स्नो व्यू की तरफ़। नज़ारा देखो!
+Snow View - bahar ka raasta seedhiyon se	Snow View - the way out is by the stairs	स्नो व्यू - बाहर का रास्ता सीढ़ियों से
+Mallital - bahar ka raasta seedhiyon se	Mallital - the way out is by the stairs	मल्लीताल - बाहर का रास्ता सीढ़ियों से
+Petrol pump: gaadi roko, tanki bhar denge (Rs # / litre)	Petrol pump: stop here and they fill the tank (Rs # / litre)	पेट्रोल पंप: गाड़ी रोको, टंकी भर देंगे (Rs # / लीटर)
+Aadhe mein chal diye: # litre, Rs #	Drove off half way: # litres, Rs #	आधे में चल दिए: # लीटर, Rs #
+Paise kam the: # litre bhara, Rs #	Not enough money: # litres filled, Rs #	पैसे कम थे: # लीटर भरा, Rs #
+Baarish aur ghana kohra - kuch dikh nahi raha, dheere chalao!	Rain and thick fog - you can barely see, drive slowly!	बारिश और घना कोहरा - कुछ दिख नहीं रहा, धीरे चलाओ!
+# --- cheats, bugs
+Cheat: game ki speed #x	Cheat: game speed #x	चीट: गेम की स्पीड #x
+TEZ  -  Game ki speed +	TEZ  -  Game speed +	TEZ  -  गेम की स्पीड +
+DHEEMA  -  Game ki speed -	DHEEMA  -  Game speed -	DHEEMA  -  गेम की स्पीड -
+DEV  -  Time / mausam / presets	DEV  -  Time / weather / presets	DEV  -  टाइम / मौसम / प्रीसेट
+Bug save ho gaya. Bhejo, ya Files app > Naina Horizons > BugReports	Bug saved. Send it, or find it in Files > Naina Horizons > BugReports	बग सेव हो गया। भेजो, या Files ऐप > Naina Horizons > BugReports
+# --- the hint chip's key words on a phone
+BAITHO	GET ON	बैठो
+# --- prompts and menus found by the wider code scan
+GAME LOAD KARO	LOAD GAME	गेम लोड करो
+Bus bhari hai	The bus is full	बस भरी है
+Oon ki topi	Woollen cap	ऊन की टोपी
+Customer chala gaya	The customer left	कस्टमर चला गया
+Customer peeche chhoot gaya	The customer got left behind	कस्टमर पीछे छूट गया
+Fees ke paise kam hain - kaam karke aao	Not enough for the fee - earn some first	फ़ीस के पैसे कम हैं - काम करके आओ
+ARTO ki fees Rs # hai - pehle kaam karke paise jama karo (hotel / rental)	The ARTO fee is Rs # - earn the money first (hotel / rental work)	ARTO की फ़ीस Rs # है - पहले काम करके पैसे जमा करो (होटल / रेंटल)
+Scooty ruk rahi hai...	The scooty is stopping...	स्कूटी रुक रही है...
+Bike ruk rahi hai...	The bike is stopping...	बाइक रुक रही है...
+Scooty uthao aur chalao	Pick up the scooty and ride	स्कूटी उठाओ और चलाओ
+Bike uthao aur chalao	Pick up the bike and ride	बाइक उठाओ और चलाओ
+Scooty rok ke baitho	Stop the scooty and get on	स्कूटी रोक के बैठो
+Bike rok ke baitho	Stop the bike and get on	बाइक रोक के बैठो
+Bike pe baitho	Get on the bike	बाइक पर बैठो
+Scooty ruk rahi hai... sawari utregi, phir aap baithoge	The scooty is stopping... the rider gets off, then you get on	स्कूटी रुक रही है... सवारी उतरेगी, फिर आप बैठोगे
+Bike ruk rahi hai... sawari utregi, phir aap baithoge	The bike is stopping... the rider gets off, then you get on	बाइक रुक रही है... सवारी उतरेगी, फिर आप बैठोगे

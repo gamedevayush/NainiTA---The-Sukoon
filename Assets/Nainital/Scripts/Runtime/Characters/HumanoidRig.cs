@@ -88,6 +88,8 @@ namespace Nainital
 
         // ---- state set by controllers
         [System.NonSerialized] public float speed;
+        /// <summary>Crouched (PlayerController.SetCrouch): the animator's Crouch state when it has one (AnimKit).</summary>
+        [System.NonSerialized] public bool crouched;
         [System.NonSerialized] public float verticalSpeed;
         [System.NonSerialized] public bool grounded = true, blocking, swimming, seated, rowing, dead;
         /// <summary>Police and the 108 crew (2026-11-18): pistol held out in both hands (aimPitch degrees up), hands up when
@@ -666,8 +668,8 @@ namespace Nainital
         static RuntimeAnimatorController locomotion;
         static bool lookedForLocomotion;
         static readonly int SpeedId = Animator.StringToHash("Speed");
-        const float WalkRef = 1.5f;   // speed (m/s) of the walking clip in the blend tree
-        const float RunRef = 4.4f;   // and of the run (Mixamo running / G.O.A.N. fast run)
+        const float WalkRef = 1.9f;   // speed (m/s) of the walking clip in the blend tree (Kevin Iglesias walk, AnimKit)
+        const float RunRef = 5.7f;   // and of the fastest clip (Kevin Iglesias sprint; walk 1.9 / run 3.8 / sprint 5.7)
 
         /// <summary>Resources/NainitalLocomotion (idle / walk / run from G.O.A.N.), built by the editor.</summary>
         public static RuntimeAnimatorController Locomotion
@@ -711,10 +713,25 @@ namespace Nainital
         }
 
         /// <summary>Speed (m/s) to blend-tree parameter + playback rate, so slow walkers still take whole steps.</summary>
+        static readonly int CrouchId = Animator.StringToHash("Crouch");
+        const float CrouchRef = 1.3f;   // the crouch walk clip's speed (AnimKit)
+        bool? hasCrouch;
+
         public void DriveAnimator(float sp, float dt)
         {
             if (!anim) return;
+            if (hasCrouch == null) { hasCrouch = false; foreach (var prm in anim.parameters) if (prm.name == "Crouch") hasCrouch = true; }
+            if (hasCrouch == true) anim.SetBool(CrouchId, crouched);
             float playback = GaitFor(bodyType).playback, param;
+            if (crouched && hasCrouch == true)
+            {
+                // the crouch tree: idle 0 .. walk CrouchRef, the playback following the speed
+                param = sp < 0.1f ? 0f : CrouchRef;
+                if (sp >= 0.1f) playback *= Mathf.Clamp(sp / CrouchRef, 0.6f, 1.4f);
+                if (dt > 0f) anim.SetFloat(SpeedId, param, 0.12f, dt); else anim.SetFloat(SpeedId, param);
+                anim.speed = playback;
+                return;
+            }
             if (sp < 0.15f) param = 0f;
             else if (sp < WalkRef) { param = WalkRef; playback *= Mathf.Max(0.55f, sp / WalkRef); }
             else if (sp <= RunRef) param = sp;

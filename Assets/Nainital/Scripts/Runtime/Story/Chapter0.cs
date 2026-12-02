@@ -79,7 +79,7 @@ namespace Nainital
             Key("A", "<", "Baayein chalo", () => GameInput.Move.x < -0.5f);
             Key("D", ">", "Daayein chalo", () => GameInput.Move.x > 0.5f);
             m3.steps.Add(new WhenStep("Daudo: Shift dabaake rakho", () => (ran += Speed() > 4.6f ? Time.deltaTime : 0f) > 1.2f,
-                begin: () => { ran = 0f; lastPos = P ? P.transform.position : Vector3.zero; StoryUI.Ensure().Hint(GameInput.KeyName("SHIFT"), Loc.T(GameInput.TouchUI ? "Daudo: joystick poora aage dhakelo" : "Daudo: dabaake rakho")); },
+                begin: () => { ran = 0f; lastPos = P ? P.transform.position : Vector3.zero; StoryUI.Ensure().Hint(GameInput.KeyName("SHIFT"), Loc.T(GameInput.TouchUI ? "Daudo: Run button dabaake rakho" : "Daudo: dabaake rakho")); },
                 end: () => StoryUI.Ensure().Hint(null, null)));
             m3.steps.Add(new WhenStep("Camera ghumao: mouse (ya screen pe ungli)", () => (looked += Mathf.Abs(GameInput.Look.x) + Mathf.Abs(GameInput.Look.y)) > 140f,
                 begin: () => { looked = 0f; StoryUI.Ensure().Hint(GameInput.TouchUI ? "DRAG" : "MOUSE", Loc.T(GameInput.TouchUI ? "Camera ghumao: screen ke daayein ungli ghisao" : "Camera ghumao")); },
@@ -101,7 +101,7 @@ namespace Nainital
             m4.steps.Add(new HookStep("", RideReady));
             bool asked = false;
             m4.steps.Add(new WhenStep("Uncle ke peeche bike pe baitho", () => SitBehind(ref asked), () => uncleBike ? uncleBike.transform.position : (Vector3?)null,
-                begin: () => { asked = false; StoryUI.Ensure().Hint(GameInput.TouchUI ? "BAITHO" : "E", Loc.T(GameInput.TouchUI ? "Bike ke paas jao, Baitho button dabao" : "Uncle ke peeche baitho")); },
+                begin: () => { asked = false; StoryUI.Ensure().Hint(GameInput.TouchUI ? Loc.L("BAITHO", "GET ON") : "E", Loc.T(GameInput.TouchUI ? "Bike ke paas jao, Baitho button dabao" : "Uncle ke peeche baitho")); },
                 end: () => StoryUI.Ensure().Hint(null, null)));
             m4.steps.Add(new HookStep("", Ride));
             m4.steps.Add(new TimelineStep(Scene, "c0_2_house"));
