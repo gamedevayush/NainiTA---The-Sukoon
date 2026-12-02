@@ -44,6 +44,7 @@ namespace Nainital
         float barsTarget, bars, objLife, blurTarget, blur;
         bool tapped;
         float skipHold;
+        bool touchSkip;   // the Skip ring held on a phone
         /// <summary>Skip is allowed now (a cutscene runs and the ring shows).</summary>
         public bool SkipAllowed { get; set; }
         /// <summary>The skip was held long enough (read and cleared by Cutscene).</summary>
@@ -93,6 +94,12 @@ namespace Nainital
             skipFill.fillMethod = Image.FillMethod.Radial360;
             skipFill.fillOrigin = 2;
             skipFill.fillAmount = 0f;
+            // a phone has no Esc: the ring and its words are a hold button (2 Dec 2026, owner: every key needs its button)
+            var skipHit = UiKit.Img("Skip hit", skipGroup.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-10f, -6f), new Vector2(420f, 110f), new Color(0, 0, 0, 0));
+            skipHit.raycastTarget = true;
+            var skipHb = skipHit.gameObject.AddComponent<HoldButton>();
+            skipHb.onDown = () => touchSkip = true;
+            skipHb.onUp = () => touchSkip = false;
             skipText = UiKit.Txt("Skip text", skipGroup.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-106f, -44f), new Vector2(420f, 36f), 24, TextAnchor.MiddleRight, HudStyle.InkDim);
 
             // the QTE: a big key and a bar in the middle
@@ -399,11 +406,13 @@ namespace Nainital
 
             // hold to skip
             var kb = Keyboard.current; var pad = Gamepad.current;
-            bool hold = SkipAllowed && ((kb != null && (kb.escapeKey.isPressed || kb.tabKey.isPressed)) || (pad != null && pad.startButton.isPressed));
+            if (!SkipAllowed) touchSkip = false;
+            skipGroup.blocksRaycasts = SkipAllowed;
+            bool hold = SkipAllowed && (touchSkip || (kb != null && (kb.escapeKey.isPressed || kb.tabKey.isPressed)) || (pad != null && pad.startButton.isPressed));
             skipHold = hold ? skipHold + dt : Mathf.Max(0f, skipHold - dt * 3f);
             skipFill.fillAmount = Mathf.Clamp01(skipHold / 0.9f);
             if (skipHold >= 0.9f) { SkipRequested = true; skipHold = 0f; }
-            skipText.text = GameInput.UsingTouch ? "" : Loc.L("Skip: Esc dabaake rakho", "Skip: hold Esc");
+            skipText.text = GameInput.TouchUI || GameInput.UsingTouch ? Loc.L("Skip: dabaake rakho", "Skip: hold") : Loc.L("Skip: Esc dabaake rakho", "Skip: hold Esc");
             skipGroup.alpha = Mathf.MoveTowards(skipGroup.alpha, SkipAllowed ? (skipHold > 0f ? 1f : 0.55f) : 0f, dt * 3f);
 
             if (!Mathf.Approximately(blur, blurTarget)) { blur = Mathf.MoveTowards(blur, blurTarget, dt * 0.6f); ApplyBlur(); }

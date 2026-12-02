@@ -468,7 +468,8 @@ namespace Nainital
         void RefreshLanguage()
         {
             foreach (var (t, src) in locTexts) if (t) t.text = Loc.T(src);
-            helpText.text = Loc.L("HUD_HELP", HelpEn);   // (the Hindi help is one entry in Tools/loc/strings.tsv)
+            helpText.text = showTouch ? Loc.L("HUD_HELP_TOUCH", HelpTouchEn)   // the phone's buttons (Tools/loc/strings_touch.tsv)
+                                      : Loc.L("HUD_HELP", HelpEn);   // (the Hindi help is one entry in Tools/loc/strings.tsv)
             revealText.text = Loc.T(revealSrc).ToUpperInvariant();
             placeText.text = Loc.T(placeSrc);
             dialogTitle.text = Loc.T(dialogTitleSrc);
@@ -492,6 +493,20 @@ namespace Nainital
             "Jheel mein gir gaye? Tairo, kinare pe Space dabake chadho.\n\n" +
             "<size=22><color=#B8C2C9>Map: (c) OpenStreetMap contributors (ODbL). Elevation: SRTM via AWS Terrain Tiles. Font: Rajdhani (Indian Type Foundry, SIL OFL). Shop signs: Pacifico, Lilita One, Cinzel Decorative, Yatra One, Rozha One, Bebas Neue, Anton, Limelight (SIL OFL). Shop interiors: made with Google Flow.</color></size>";
 
+        const string HelpTouchEn =
+            "<size=40><b>NAINA HORIZONS  -  Phone controls</b></size>\n\n" +
+            "<color=#FFB829>Joystick (left)</color>  move - push to the edge to run, on up onto AUTO RUN and let go to keep running\n" +
+            "<color=#FFB829>Drag the right side</color>  camera     <color=#FFB829>Two fingers</color>  zoom\n" +
+            "<color=#FFB829>Punch / Kick / Block / Roll / Jump</color>  the round buttons, bottom right\n" +
+            "<color=#FFB829>Use</color> (shows when something is near)  talk / read / eat / boat / bench / car / start mission / get on\n" +
+            "<color=#FFB829>Sawari</color>  ride in an auto (shows beside one)     <color=#FFB829>Utro</color>  get off / get out\n" +
+            "<color=#FFB829>Car</color>  arrow buttons steer, race and brake; Handbrake, Horn, Camera, Radio\n" +
+            "<color=#FFB829>Top right</color>  Menu, Map, More (Day / Night, Help, Weather, Cheats, Bug), Phone (X or a tap outside closes it)\n" +
+            "<color=#FFB829>Cutscenes</color>  tap to go on; hold the Skip ring (top right) to skip\n\n" +
+            "Gold 'M' marker = mission. Green light beam = next objective.\n" +
+            "Fell in the lake? Swim to the bank and press Jump to climb out.\n\n" +
+            "<size=22><color=#B8C2C9>Map: (c) OpenStreetMap contributors (ODbL). Elevation: SRTM via AWS Terrain Tiles. Font: Rajdhani (Indian Type Foundry, SIL OFL). Shop signs: Pacifico, Lilita One, Cinzel Decorative, Yatra One, Rozha One, Bebas Neue, Anton, Limelight (SIL OFL). Shop interiors: made with Google Flow.</color></size>";
+
         const string HelpEn =
             "<size=40><b>NAINA HORIZONS  -  Controls</b></size>\n\n" +
             "<color=#FFB829>WASD / Joystick</color>  move     <color=#FFB829>Shift</color>  sprint     <color=#FFB829>Alt</color>  walk\n" +
@@ -510,6 +525,7 @@ namespace Nainital
         void OnToast(string msg, float seconds)
         {
             if (string.IsNullOrEmpty(msg)) return;
+            msg = TouchWords.For(msg);   // a phone: the button's name, not the key's
             // the same message again only refreshes its card
             foreach (var t in toasts) if (t.src == msg) { t.life = Mathf.Max(t.life, t.age + seconds); return; }
             var card = Panel("Toast", toastRoot, new Vector2(0, showTouch ? 1 : 0), new Vector2(0, showTouch ? 1 : 0), Vector2.zero, new Vector2(520, 64), HudStyle.Glass);
@@ -556,6 +572,7 @@ namespace Nainital
 
         void OnBanner(string title, string sub, Color c)
         {
+            sub = TouchWords.For(sub);
             bannerTitleSrc = title;
             bannerSubSrc = sub;
             bannerTitle.text = Loc.T(title).ToUpperInvariant();
@@ -740,8 +757,8 @@ namespace Nainital
                 var st = steps[si];
                 bool done = si < cur, now = si == cur;
                 r.row.anchoredPosition = new Vector2(20, y);
-                string words = Loc.T(st.text);
-                if (now) { string prog = Loc.T(st.Progress); if (prog.Length > 0) words += "  <color=#FFB829>" + prog + "</color>"; }
+                string words = Loc.T(TouchWords.For(st.text));
+                if (now) { string prog = Loc.T(TouchWords.For(st.Progress)); if (prog.Length > 0) words += "  <color=#FFB829>" + prog + "</color>"; }
                 r.text.text = words;
                 r.text.color = done ? new Color(HudStyle.InkDim.r, HudStyle.InkDim.g, HudStyle.InkDim.b, 0.55f) : now ? HudStyle.Ink : HudStyle.InkDim;
                 r.text.fontSize = now ? 26 : 23;

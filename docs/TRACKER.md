@@ -1429,3 +1429,11 @@ Next: drive 2.1 through (pump, Bansal, a 6-point tour), then 2.2 Tower 360 (go-k
 - **Mall fronts** (owner: ground floor ~90% lit at night): ~2/3 of the video's shutters become the stretch's shops (`NextMallRoom`) - needs Build World.
 - Build World 2 Dec 00:40 (13 min): timelines kept by `KeepOnRebuild` (3 roots, 5 bindings ok), Mall 141 units: 4 shut; walkways 412. IPA 00:59 (frameworks ok). Pending: owner's look at the hill clouds and skies.
 - **Street lamps (owner's night shot, 2 Dec: "ye lights kyun ajeeb lgri?")**: they were point lights 0.4 m under the bulb with a 34 m range - the pole and arm lit white, trees above lit, neighbours' light merged into one flat-lit road, and 0.9 m halos at 3x colour read as balls. Now `LampManager`: street lamps are SPOT lights pointing down from just under the head (lampRange 30, lampIntensity 150, cone 142 / inner 92): pools under each lamp, darker between, poles dark; LampGlow halos a small hot core + faint ring, the wide glow only in fog/rain (`_NtLampFog`). Shop / porch / accent lights stay point lights.
+
+## 2 Dec 2026 - phone controls: every key the game asks for has a button
+- Owner (iPhone): missions said "E dabao" to get on Uncle's bike - no E on a phone; the phone's close button sat under the open phone.
+- Cause: the Use button showed only when `PlayerInteractor.Current` existed. Story steps (Chapter0 `SitBehind`) and `GoToStep(pressE)` read `InteractPressed` with no Interactable, so no button. J (AutoRide), R (Radio), hold-Esc skip (StoryUI) and Esc in bowling had no touch input at all.
+- Fix: `GameInput.AskUse/AskRide` (frame-stamped, read by `TouchControls.SetInteractVisible/UpdateExtras`), `TouchRadio` -> `RadioPressed` (Radio reads it), Sawari + Radio buttons, StoryUI skip hit area (HoldButton), bowling quit (pressed down, before a touch can charge), Phone X + tap-outside (mobile).
+- Texts: `TouchWords.For()` in HUD toasts / banners / mission tracker; `strings_touch.tsv` (build_loc.py re-run: 1088 strings, 0 without Hindi).
+- Compile check OK. Open: a phone-mode play test (nt_touch=1 or the IPA): Uncle's bike Baitho, an auto's Sawari, radio, skip, phone X.
+

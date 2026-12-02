@@ -35,6 +35,8 @@ namespace Nainital
         float vol;
         int userIndex = -1;
         bool inVehicle, loading, fromMiddle;
+        /// <summary>The radio plays now (in a car / on a bike / a hired ride): the phone shows its Radio button.</summary>
+        public static bool On => Instance && Instance.inVehicle;
         CarController busFor;
         int userFails;   // own files in a row that would not play (an .m4a on a PC): after all of them, the first station
         Coroutine userLoad;
@@ -121,8 +123,7 @@ namespace Nainital
                 Tune(false);
             }
             else if (!now && inVehicle) { inVehicle = false; }
-            var kb = Keyboard.current;
-            if (inVehicle && kb != null && kb.rKey.wasPressedThisFrame && !GameInput.UiBlocking) Next();
+            if (inVehicle && GameInput.RadioPressed && !GameInput.UiBlocking) Next();   // R / the Radio button
             float target = inVehicle && current < stations.Count ? 0.55f * GameSettings.Master : 0f;
             vol = Mathf.MoveTowards(vol, target, Time.unscaledDeltaTime * 0.8f);
             BusRadio.StepDuck();

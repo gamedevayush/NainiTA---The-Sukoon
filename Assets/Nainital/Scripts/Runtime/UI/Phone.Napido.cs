@@ -164,8 +164,11 @@ namespace Nainital
             var tip = Glass(p, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -480), new Vector2(SW - 40, 110), 26, Color.white);
             tip.raycastTarget = false;
             Label(tip.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(SW - 80, 100), 18, TextAnchor.MiddleCenter, NapInk, true, false).text =
-                Loc.L("Gaadi sadak pe aake rukegi - uske paas jao, baith jaoge. Raaste mein R: radio, J: beech mein utro.",
-                      "It stops at the road - walk up to it and you get in. On the way R: radio, J: get off.");
+                (GameInput.TouchUI
+                    ? Loc.L("Gaadi sadak pe aake rukegi - uske paas jao, baith jaoge. Raaste mein Radio button: gaane, Utro: beech mein utro.",
+                            "It stops at the road - walk up to it and you get in. On the way Radio: next station, Utro: get off.")
+                    : Loc.L("Gaadi sadak pe aake rukegi - uske paas jao, baith jaoge. Raaste mein R: radio, J: beech mein utro.",
+                            "It stops at the road - walk up to it and you get in. On the way R: radio, J: get off."));
         }
 
         void UpdateNapido()
@@ -226,7 +229,10 @@ namespace Nainital
             var fare = Glass(p, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(SW - 40, 120), 26, Color.white);
             fare.raycastTarget = false;
             Label(fare.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(SW - 70, 110), 18, TextAnchor.MiddleCenter, NapInk, true, false).text =
-                Loc.L($"Bus booking nahi hoti - stop pe ruko, bus aaye to chadho (E).\nKiraya: ₹{BusPassenger.FareBase} + ₹{BusPassenger.FarePerKm}/km, utarte waqt katega.",
+                GameInput.TouchUI
+                ? Loc.L($"Bus booking nahi hoti - stop pe ruko, bus aaye to Use button se chadho.\nKiraya: ₹{BusPassenger.FareBase} + ₹{BusPassenger.FarePerKm}/km, utarte waqt katega.",
+                        $"Buses aren't booked - wait at the stop and get on with Use.\nFare: ₹{BusPassenger.FareBase} + ₹{BusPassenger.FarePerKm}/km, paid as you get off.")
+                : Loc.L($"Bus booking nahi hoti - stop pe ruko, bus aaye to chadho (E).\nKiraya: ₹{BusPassenger.FareBase} + ₹{BusPassenger.FarePerKm}/km, utarte waqt katega.",
                       $"Buses aren't booked - wait at the stop and get on (E).\nFare: ₹{BusPassenger.FareBase} + ₹{BusPassenger.FarePerKm}/km, paid as you get off.");
         }
     }

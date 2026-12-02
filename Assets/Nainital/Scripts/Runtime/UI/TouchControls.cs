@@ -159,6 +159,14 @@ namespace Nainital
             // seated in a vehicle: behind it / through his own eyes (ThirdPersonCamera.FirstPerson; drag to look round)
             cameraButton = Hold(hud, root, "Camera", new Vector2(-90, 625), 110, () => GameInput.TouchCamera = true, null);
             cameraButton.SetActive(false);
+            // J on a PC: hire an auto / get off it on the way (AutoRide); R: the next radio station (2 Dec 2026, owner:
+            // every key the game asks for needs its button on the phone)
+            rideButton = Hold(hud, root, "Sawari", new Vector2(-260, 580), 120, () => GameInput.TouchRide = true, null);
+            rideButton.GetComponent<Image>().color = new Color(0.15f, 0.45f, 0.3f, 0.8f);
+            rideLabel = rideButton.GetComponentInChildren<Text>();
+            rideButton.SetActive(false);
+            radioButton = Hold(hud, root, "Radio", new Vector2(-420, 560), 100, () => GameInput.TouchRadio = true, null);
+            radioButton.SetActive(false);
 
             // driving: steer with the left thumb, accelerator and brake under the right thumb, horn and handbrake above
             var dg = new GameObject("DriveControls", typeof(RectTransform));
@@ -251,7 +259,27 @@ namespace Nainital
         public void SetInteractVisible(bool v)
         {
             v |= Jetpack.Flying;   // "Utro" takes the jetpack off
+            // a story / mission step reads E itself (no Interactable near): the button shows with its word
+            bool asked = GameInput.UseAsked(out string word);
+            v |= asked;
             if (interactButton && interactButton.activeSelf != v) interactButton.SetActive(v);
+            string want = asked && !string.IsNullOrEmpty(word) ? word : lastMode <= 0 ? "Use" : "Utro";
+            if (useLabel && useKey != want) { useKey = want; useLabel.text = Loc.T(want); }
+        }
+        string useKey = "Use";
+        GameObject rideButton, radioButton;
+        Text rideLabel;
+        string rideKey;
+
+        /// <summary>The Sawari and Radio buttons, every frame (they don't follow the mode alone).</summary>
+        void UpdateExtras()
+        {
+            bool ride = GameInput.RideAsked(out string word) || AutoRide.Riding;
+            if (rideButton && rideButton.activeSelf != ride) rideButton.SetActive(ride);
+            string want = AutoRide.Riding ? "Utro" : string.IsNullOrEmpty(word) ? "Sawari" : word;
+            if (rideLabel && rideKey != want) { rideKey = want; rideLabel.text = Loc.T(want); }
+            bool radio = Radio.On && !GameInput.UiBlocking;
+            if (radioButton && radioButton.activeSelf != radio) radioButton.SetActive(radio);
         }
 
         int lastMode = -1;
@@ -261,7 +289,8 @@ namespace Nainital
         void Relabel()
         {
             foreach (var (t, key) in labels) if (t) t.text = Loc.T(key);
-            lastMode = -1;   // the jump / block / use labels follow on the next update
+            lastMode = -1;
+            useKey = rideKey = null;   // the jump / block / use labels follow on the next update
         }
         void OnDestroy() { Loc.Changed -= Relabel; }
 
@@ -271,6 +300,7 @@ namespace Nainital
 
         void Update()
         {
+            UpdateExtras();
             if (lastMode == 2) GameInput.TouchMove = new Vector2(steerR - steerL, gas - brake);
             bool fly = Jetpack.Flying;
             bool drive = CarController.Driving != null;
@@ -284,7 +314,8 @@ namespace Nainital
             wasFlying = fly;
             if (jumpLabel) jumpLabel.text = Loc.T(mode == 1 ? "Upar" : mode == 4 ? "Brake" : "Jump");
             if (blockLabel) blockLabel.text = Loc.T(mode == 1 ? "Neeche" : "Block");
-            if (useLabel) useLabel.text = Loc.T(mode == 0 ? "Use" : "Utro");
+            useKey = mode == 0 ? "Use" : "Utro";
+            if (useLabel) useLabel.text = Loc.T(useKey);
             foreach (var b in fightButtons) if (b) b.SetActive(mode == 0);
             if (jumpLabel) jumpLabel.transform.parent.gameObject.SetActive(mode == 0 || mode == 1 || mode == 4);
             if (blockLabel) blockLabel.transform.parent.gameObject.SetActive(mode == 0 || mode == 1);

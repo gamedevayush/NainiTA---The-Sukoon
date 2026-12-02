@@ -118,6 +118,25 @@ namespace Nainital
             var lens = h.Img("Lens", cam.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-1.5f, 1.5f), new Vector2(5, 5), new Color(0.25f, 0.3f, 0.5f, 0.8f));
             lens.sprite = Spr("circle"); lens.raycastTarget = false;
 
+            // closing it without T / Esc (owner, 2 Dec 2026: "mobile me phone on krne ka button hai but bnd krne ka usike
+            // niche hai" - the open phone covers the Phone button that opened it): a round X beside its top-left corner,
+            // and on a phone a tap anywhere outside it
+            if (mobile)
+            {
+                var outside = h.Img("Outside", phone, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(8000, 8000), new Color(0, 0, 0, 0.001f));
+                outside.transform.SetSiblingIndex(0);   // behind the phone itself
+                var ob = outside.gameObject.AddComponent<Button>();
+                ob.transition = Selectable.Transition.None;
+                ob.onClick.AddListener(Close);
+            }
+            var xb = h.Img("CloseX", phone, new Vector2(0, 1), new Vector2(0.5f, 0.5f), new Vector2(-62f, -44f), new Vector2(88, 88), new Color(0.06f, 0.08f, 0.11f, 0.85f));
+            xb.sprite = Spr("circle");
+            var xt = h.Txt("X", xb.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(88, 88), 44, TextAnchor.MiddleCenter, Color.white);
+            xt.fontStyle = FontStyle.Bold;
+            xt.text = "X";
+            xt.raycastTarget = false;
+            Tap(xb, Close);
+
             phone.gameObject.SetActive(false);
             Loc.Changed += OnLanguage;
         }

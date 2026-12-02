@@ -66,6 +66,7 @@ namespace Nainital
             if (needCar && P.CurrentMode != PlayerController.Mode.Vehicle) return false;
             if (needBoat && P.CurrentMode != PlayerController.Mode.Boat) return false;
             if (!Near(target, radius)) return false;
+            if (pressE) GameInput.AskUse();   // the phone's Use button
             return !pressE || GameInput.InteractPressed;
         }
         public override string Progress => pressE && Near(target, radius) ? "(E dabao)" : "";

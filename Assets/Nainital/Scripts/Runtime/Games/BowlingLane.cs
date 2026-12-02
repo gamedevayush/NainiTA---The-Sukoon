@@ -220,7 +220,7 @@ namespace Nainital
                     rolling = false;
                     while (!rolling)
                     {
-                        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) { quit = true; break; }
+                        if (quitTap || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)) { quit = true; break; }
                         Aim(Time.unscaledDeltaTime);
                         Watch(false);
                         yield return null;
@@ -301,7 +301,8 @@ namespace Nainital
         {
             if (info)
             {
-                info.text = Loc.L("A/D: jagah  Q/E: tircha  Space dabaake chhodo", "A/D: move  Q/E: angle  hold & release Space");
+                info.text = GameInput.TouchUI ? Loc.L("Ungli ghisao: jagah  -  dabaake rakho aur chhodo: phenko", "Drag: move  -  hold and let go: bowl")
+                                              : Loc.L("A/D: jagah  Q/E: tircha  Space dabaake chhodo", "A/D: move  Q/E: angle  hold & release Space");
                 scoreLine.text = Loc.F("Frame {0}/5  Roll {1}  Score {2}   {3}", frame + 1, roll + 1, total, string.Join("  ", sheet));
             }
             if (!cam) return;
@@ -326,7 +327,16 @@ namespace Nainital
             meter.type = Image.Type.Filled;
             meter.fillMethod = Image.FillMethod.Vertical;
             meter.fillAmount = 0f;
+            // a phone has no Esc: a Band karo button (2 Dec 2026); pressed down it quits before the touch can charge a roll
+            quitTap = false;
+            var q = UiKit.Panel("Quit", canvas.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-40f, -40f), new Vector2(220f, 72f), HudStyle.Coral, true);
+            var qt = UiKit.Txt("Label", q.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(220f, 72f), 28, TextAnchor.MiddleCenter, Color.white, true);
+            qt.text = Loc.T("Band karo");
+            qt.raycastTarget = false;
+            q.raycastTarget = true;
+            q.gameObject.AddComponent<HoldButton>().onDown = () => quitTap = true;
         }
+        bool quitTap;
 
         void Stop()
         {

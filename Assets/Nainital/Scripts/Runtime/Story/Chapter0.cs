@@ -71,7 +71,7 @@ namespace Nainital
             void Key(string key, string touch, string what, System.Func<bool> pressed)
             {
                 m3.steps.Add(new WhenStep(what, () => (held = pressed() ? held + Time.deltaTime : Mathf.Max(0f, held - Time.deltaTime * 0.5f)) > 0.7f,
-                    begin: () => { held = 0f; StoryUI.Ensure().Hint(GameInput.UsingTouch ? touch : key, Loc.T(what)); },
+                    begin: () => { held = 0f; StoryUI.Ensure().Hint(GameInput.TouchUI ? touch : key, Loc.T(what)); },
                     end: () => StoryUI.Ensure().Hint(null, null)));
             }
             Key("W", "^", "Aage chalo", () => GameInput.Move.y > 0.5f);
@@ -79,15 +79,15 @@ namespace Nainital
             Key("A", "<", "Baayein chalo", () => GameInput.Move.x < -0.5f);
             Key("D", ">", "Daayein chalo", () => GameInput.Move.x > 0.5f);
             m3.steps.Add(new WhenStep("Daudo: Shift dabaake rakho", () => (ran += Speed() > 4.6f ? Time.deltaTime : 0f) > 1.2f,
-                begin: () => { ran = 0f; lastPos = P ? P.transform.position : Vector3.zero; StoryUI.Ensure().Hint(GameInput.UsingTouch ? "RUN" : "SHIFT", Loc.T("Daudo: dabaake rakho")); },
+                begin: () => { ran = 0f; lastPos = P ? P.transform.position : Vector3.zero; StoryUI.Ensure().Hint(GameInput.KeyName("SHIFT"), Loc.T(GameInput.TouchUI ? "Daudo: joystick poora aage dhakelo" : "Daudo: dabaake rakho")); },
                 end: () => StoryUI.Ensure().Hint(null, null)));
             m3.steps.Add(new WhenStep("Camera ghumao: mouse (ya screen pe ungli)", () => (looked += Mathf.Abs(GameInput.Look.x) + Mathf.Abs(GameInput.Look.y)) > 140f,
-                begin: () => { looked = 0f; StoryUI.Ensure().Hint(GameInput.UsingTouch ? "DRAG" : "MOUSE", Loc.T("Camera ghumao")); },
+                begin: () => { looked = 0f; StoryUI.Ensure().Hint(GameInput.TouchUI ? "DRAG" : "MOUSE", Loc.T(GameInput.TouchUI ? "Camera ghumao: screen ke daayein ungli ghisao" : "Camera ghumao")); },
                 end: () => StoryUI.Ensure().Hint(null, null)));
             m3.steps.Add(new WhenStep("Naksha kholo aur band karo: M", () => { if (Minimap.BigMapOpen) mapSeen = true; return mapSeen && !Minimap.BigMapOpen; },
-                begin: () => { mapSeen = false; StoryUI.Ensure().Hint("M", Loc.T("Naksha kholo, phir band karo")); }, end: () => StoryUI.Ensure().Hint(null, null)));
+                begin: () => { mapSeen = false; StoryUI.Ensure().Hint(GameInput.KeyName("M"), Loc.T(GameInput.TouchUI ? "Upar map button se naksha kholo, phir band karo" : "Naksha kholo, phir band karo")); }, end: () => StoryUI.Ensure().Hint(null, null)));
             m3.steps.Add(new WhenStep("Phone kholo aur band karo: T", () => { if (Phone.IsOpen) phoneSeen = true; return phoneSeen && !Phone.IsOpen; },
-                begin: () => { phoneSeen = false; StoryUI.Ensure().Hint("T", Loc.T("Phone kholo, phir band karo")); }, end: () => StoryUI.Ensure().Hint(null, null)));
+                begin: () => { phoneSeen = false; StoryUI.Ensure().Hint(GameInput.KeyName("T"), Loc.T(GameInput.TouchUI ? "Upar phone button se phone kholo, phir band karo (X)" : "Phone kholo, phir band karo")); }, end: () => StoryUI.Ensure().Hint(null, null)));
             m3.steps.Add(new GoToStep("Jheel ke kinare jaao", StoryWalker.Ground(UncleSpot), 5f));
             list.Add(m3);
 
@@ -101,7 +101,7 @@ namespace Nainital
             m4.steps.Add(new HookStep("", RideReady));
             bool asked = false;
             m4.steps.Add(new WhenStep("Uncle ke peeche bike pe baitho", () => SitBehind(ref asked), () => uncleBike ? uncleBike.transform.position : (Vector3?)null,
-                begin: () => { asked = false; StoryUI.Ensure().Hint("E", Loc.T("Uncle ke peeche baitho")); },
+                begin: () => { asked = false; StoryUI.Ensure().Hint(GameInput.TouchUI ? "BAITHO" : "E", Loc.T(GameInput.TouchUI ? "Bike ke paas jao, Baitho button dabao" : "Uncle ke peeche baitho")); },
                 end: () => StoryUI.Ensure().Hint(null, null)));
             m4.steps.Add(new HookStep("", Ride));
             m4.steps.Add(new TimelineStep(Scene, "c0_2_house"));
@@ -293,6 +293,7 @@ namespace Nainital
         {
             if (!P || !uncleBike) return false;
             if (P.CurrentMode == PlayerController.Mode.Mount && !P.Boarding) return true;
+            if (!asked && Flat(P.transform.position - uncleBike.transform.position) < 3f) GameInput.AskUse("Baitho");   // the phone's button
             if (!asked && (GameInput.InteractPressed || TestPress) && Flat(P.transform.position - uncleBike.transform.position) < 3f)
             {
                 asked = true;
@@ -424,7 +425,8 @@ namespace Nainital
             yield return StoryVoice.Say(RideScene, "ride_end", mouth);
             talking = false;
             // the rest of the way is quiet: say it can be skipped (the ride is ~3 min; owner: "user bore na ho")
-            GameEvents.ShowToast(Loc.L("Ghar tak skip karna ho to Esc dabaye rakho", "Hold Esc to skip to the house"), 4f);
+            GameEvents.ShowToast(GameInput.TouchUI ? Loc.L("Ghar tak skip karna ho to upar-daayein Skip ko dabaye rakho", "Hold Skip (top right) to skip to the house")
+                                                   : Loc.L("Ghar tak skip karna ho to Esc dabaye rakho", "Hold Esc to skip to the house"), 4f);
         }
 
         static void EndChoice()

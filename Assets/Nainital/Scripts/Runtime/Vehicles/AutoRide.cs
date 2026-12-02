@@ -79,10 +79,12 @@ namespace Nainital
             }
             if (p.CurrentMode != PlayerController.Mode.Normal || p.Boarding || GameInput.StoryLock || GameInput.UiBlocking) return;
             var t = Nearest(p.transform.position, 6f);
+            if (t && t.Speed < 3f) GameInput.AskRide();   // the phone's Sawari button
             if (t && Time.time > hintAt && t.Speed < 3f)
             {
                 hintAt = Time.time + 20f;
-                GameEvents.ShowToast(Loc.L("J - auto mein baitho (sawari)", "J - ride in the auto"), 2.5f);
+                GameEvents.ShowToast(GameInput.TouchUI ? Loc.L("Sawari button - auto mein baitho", "Sawari button - ride in the auto")
+                                                       : Loc.L("J - auto mein baitho (sawari)", "J - ride in the auto"), 2.5f);
             }
             if (GameInput.RidePressed && t) StartCoroutine(Hire(p, t));
             else if (!t && Time.time > callHintAt && FarTarget(p) && (!Napido.Instance || Napido.Instance.Current == Napido.State.None))
@@ -90,7 +92,8 @@ namespace Nainital
                 // a far mission place on foot: book a ride (owner, 29 Nov 2026: no hard-coded autos - "book krstke hain ka
                 // suggestion aayega")
                 callHintAt = Time.time + 75f;
-                GameEvents.ShowToast(Loc.L("Door hai - phone (T) pe Napido se ride book karo", "It's far - book a ride on Napido (phone: T)"), 3.5f);
+                GameEvents.ShowToast((GameInput.TouchUI ? Loc.L("Door hai - phone kholo, Napido se ride book karo", "It's far - open the phone and book a ride on Napido")
+                                                       : Loc.L("Door hai - phone (T) pe Napido se ride book karo", "It's far - book a ride on Napido (phone: T)")), 3.5f);
             }
         }
 
@@ -174,6 +177,10 @@ namespace Nainital
                 car = t;
                 boarded = true;
                 leave = false;
+                if (GameInput.TouchUI)
+                    GameEvents.ShowToast(prepaid ? Loc.L("Sawari shuru - UPI se paid. Radio button: gaane, Utro: beech mein utro", "Ride on - paid by UPI. Radio: next station, Utro: get off on the way")
+                                                 : Loc.L($"Sawari: Rs {fare} - Radio button: gaane, Utro: beech mein utro", $"Ride: Rs {fare} - Radio: next station, Utro: get off on the way"), 3f);
+                else
                 GameEvents.ShowToast(prepaid ? Loc.L("Sawari shuru - UPI se paid. R: radio, J: beech mein utro", "Ride on - paid by UPI. R: radio, J: get off on the way")
                                              : Loc.L($"Sawari: Rs {fare} - R: radio, J: beech mein utro", $"Ride: Rs {fare} - R: radio, J: get off on the way"), 3f);
                 t.FollowRoute(steps, goal);

@@ -152,13 +152,14 @@ namespace Nainital
             MapPressed = Take(ref TouchMap) || (kb != null && kb.mKey.wasPressedThisFrame) || (pad != null && pad.dpad.left.wasPressedThisFrame);
             PausePressed = (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame)) || (pad != null && pad.startButton.wasPressedThisFrame);
             HornPressed = Take(ref TouchHorn) || (kb != null && kb.gKey.wasPressedThisFrame) || (pad != null && pad.leftShoulder.wasPressedThisFrame);
+            RadioPressed = Take(ref TouchRadio) || (kb != null && kb.rKey.wasPressedThisFrame);
             CameraPressed = Take(ref TouchCamera) || (kb != null && kb.vKey.wasPressedThisFrame) || (pad != null && pad.rightStickButton.wasPressedThisFrame);
             if (StoryLock)
             {
                 // a cutscene runs (Story/Cutscene.cs): the game hears nothing; the story UI reads the keys itself
                 Move = Look = Vector2.zero; Zoom = 0f;
                 JumpPressed = AttackPressed = KickPressed = RollPressed = InteractPressed = NightTogglePressed = RidePressed = false;
-                BlockHeld = SprintHeld = WalkHeld = JumpHeld = MapPressed = PausePressed = HornPressed = CameraPressed = false;
+                BlockHeld = SprintHeld = WalkHeld = JumpHeld = MapPressed = PausePressed = HornPressed = CameraPressed = RadioPressed = false;
             }
             // a story mission without fighting (StoryRules, the intro): no punches, kicks or blocks
             if (StoryRules.NoCombat) { AttackPressed = KickPressed = false; BlockHeld = false; }
@@ -172,5 +173,41 @@ namespace Nainital
 
         /// <summary>The view in a vehicle: behind it / through his own eyes (ThirdPersonCamera, V / the Camera button).</summary>
         public static bool CameraPressed, TouchCamera;
+
+        /// <summary>R / the on-screen Radio button: the next station in a vehicle (Radio).</summary>
+        public static bool RadioPressed, TouchRadio;
+
+        /// <summary>The on-screen controls are up (a phone, or the editor's phone play test): words name the buttons, not
+        /// the keys (owner, 2 Dec 2026: "phone pe kehra E dabao..pr whan E kaise dbaaye").</summary>
+        public static bool TouchUI => TouchControls.Instance != null;
+
+        /// <summary>Code that reads InteractPressed / RidePressed without an Interactable (a story step: get on behind Uncle,
+        /// a mission's "press E here", an auto to hire) calls these every frame it wants the press, so the phone shows the
+        /// Use / Sawari button (with this label) for it.</summary>
+        public static void AskUse(string label = null) { askUseFrame = Time.frameCount; askUseLabel = label; }
+        public static void AskRide(string label = null) { askRideFrame = Time.frameCount; askRideLabel = label; }
+        static int askUseFrame = -10, askRideFrame = -10;
+        static string askUseLabel, askRideLabel;
+        public static bool UseAsked(out string label) { label = askUseLabel; return Time.frameCount - askUseFrame <= 1; }
+        public static bool RideAsked(out string label) { label = askRideLabel; return Time.frameCount - askRideFrame <= 1; }
+
+        /// <summary>A key's name for a hint: the key on a PC, the button's word on a phone.</summary>
+        public static string KeyName(string key)
+        {
+            if (!TouchUI) return key;
+            switch (key)
+            {
+                case "E": return Loc.L("USE", "USE");
+                case "J": return Loc.L("SAWARI", "RIDE");
+                case "M": return Loc.L("MAP", "MAP");
+                case "T": return Loc.L("PHONE", "PHONE");
+                case "R": return Loc.L("RADIO", "RADIO");
+                case "V": return Loc.L("CAMERA", "CAMERA");
+                case "G": return Loc.L("HORN", "HORN");
+                case "SPACE": return Loc.L("JUMP", "JUMP");
+                case "SHIFT": return Loc.L("RUN", "RUN");
+                default: return key;
+            }
+        }
     }
 }

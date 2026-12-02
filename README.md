@@ -108,6 +108,13 @@ The quick way: close Unity and run `Tools/pipeline/make_ipa.ps1` (see the helper
 
 ## Work in progress (last updated 2 Dec 2026)
 
+### 2 Dec 2026 - phone controls for every key (owner: "missions me kehra bike pe bethne ke liye E dabao..pr whan E kaise dbaaye")
+- **Use button on demand**: a step that reads E itself (Uncle's bike in 0.3, a mission's "press E here") calls `GameInput.AskUse(label)` every frame; the phone shows the Use button with that word (Baitho). Hints name the button on a phone (`GameInput.KeyName`, `TouchUI`).
+- **New buttons**: **Sawari** (J: hire an auto beside it; Utro while riding), **Radio** (R, while the radio plays), **Skip** ring holdable on a phone (cutscenes, Uncle's ride), **Band karo** in bowling.
+- **Phone**: a round **X** beside the open phone, and a tap outside closes it (the open phone covered its own button).
+- **Texts**: toasts / steps / banners that name keys have phone versions (`Input/TouchWords.cs`, English + Hindi in `Tools/loc/strings_touch.tsv`); phone help page `HUD_HELP_TOUCH`. A new text that names a key: add it to both.
+- Compile-checked (`compile_check.py`); not play-tested on the phone yet.
+
 ### 1-2 Dec 2026 - Naina Horizons: name, teaser timeline, real sun, skies, lake mirror, hill clouds, dev mode, street lamps (details: docs/TRACKER.md "1 Dec" / "1-2 Dec")
 - **Name**: the game is **Naina Horizons** (boot, main menu, app name, help, bug paths). Player folders keep "NainiTA". The main menu has its own **portrait layout**.
 - **Teaser**: one Timeline, object **Teaser** in the Nainital scene (EditorOnly: never in a build). It has a free camera (Activation + Animation tracks), **game actions as Signals** (SignalReceiver -> `TeaserActions`: Hour, Busy, Crowd, PlayerAt, Walk, Car, MenuHover, Title...; arguments editable in the Inspector), and the voice track. Record: `call Teaser.BeginMenu`, then menu **Nainital > Teaser > Record** -> `Cinematics/teaser/NainaHorizons_timeline_9x16.mp4`. **"Build teaser timeline" overwrites hand edits.** VO: `docs/promo/naina_vo_hindi_v2.mp3`.
