@@ -625,6 +625,11 @@ namespace Nainital
             int touches;
             bool seated;
             float lastTouch;
+            // held still until he is aboard (owner, 2 Dec 2026: "gaadi hava se girti hai..pehle hi damage hojaata hai..or
+            // mission fail"): no damage, no touches, no fall before he has driven a few metres
+            bool released;
+            float touchFrom;
+            Vector3 startPos, spawnAt, spawnDir;
             const int MaxTouches = 3;
 
             public DriveTest(bool bike) { this.bike = bike; }
@@ -678,7 +683,11 @@ namespace Nainital
                 timeLimit = Mathf.Max(90f, length / steady * 1.5f);
                 Vector3 dir = route[Mathf.Min(2, route.Count - 1)] - route[0]; dir.y = 0f; dir = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.forward;
                 Vector3 left = new Vector3(-dir.z, 0f, dir.x);
-                Vector3 at = Surface(route[0] + left * 1.8f);
+                // the ground right under the road point (a short ray from just above the road: the old one started 6 m over
+                // the first thing a 40 m ray met), and its slope: the start is on a ~7% hill, and a car set down level
+                // sank its uphill end, dropped its downhill end and rolled into a touch before the test began
+                Vector3 at = Surface(route[0] + left * 1.8f, route[0].y, out Vector3 up);
+                spawnAt = at; spawnDir = dir; released = false; touchFrom = float.MaxValue;
                 if (bike)
                 {
                     var lib = VehicleLibrary.Instance;
@@ -690,6 +699,7 @@ namespace Nainital
                         br.Place(at, dir); br.Park();
                         pbike = vehicle.AddComponent<PlayerBike>();
                         br.OnCrash += (p, g) => Crashed();
+                        vehicle.GetComponent<Rigidbody>().constraints = RigidbodyConstraints.FreezeAll;   // still till he is on
                     }
                 }
                 else
@@ -698,12 +708,13 @@ namespace Nainital
                     vehicle = VehicleFactory.Create(CarType.Hatchback, Px.CarWhite, PoliceManager.Mat, true, "Story: test car", idx);
                     // set down ON the ground, still, and spared the settling bump: it used to drop and dent itself
                     // before the test began (owner, 29 Nov)
-                    vehicle.transform.SetPositionAndRotation(at + Vector3.up * 0.05f, Quaternion.LookRotation(dir));
+                    Vector3 fwd = Vector3.ProjectOnPlane(dir, up).normalized;
+                    vehicle.transform.SetPositionAndRotation(at + up * 0.04f, Quaternion.LookRotation(fwd, up));   // along the slope
                     Physics.SyncTransforms();
                     var rb = vehicle.GetComponent<Rigidbody>();
-                    if (rb) { rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
+                    if (rb) { rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; rb.constraints = RigidbodyConstraints.FreezeAll; }
                     var dmg = vehicle.GetComponent<VehicleDamage>();
-                    if (dmg) dmg.graceUntil = Time.time + 4f;
+                    if (dmg) dmg.graceUntil = float.MaxValue;   // until Release
                     car = vehicle.GetComponent<CarController>();
                     VehicleDamage.Knocked += Knocked;
                     CarController.HitPerson += HitPerson;
@@ -737,7 +748,24 @@ namespace Nainital
                         seated = true;
                     }
                 }
-                return on && (seated || !ex);
+                bool ready = on && (seated || !ex);
+                if (ready && !released) Release();
+                return ready;
+            }
+
+            /// <summary>He is aboard: the vehicle is free to move; knocks and touches count once it has gone a few metres
+            /// (3 s and 3 m: the springs settle and a bump at the start is not the examiner's business).</summary>
+            void Release()
+            {
+                released = true;
+                if (!vehicle) return;
+                var rb = vehicle.GetComponent<Rigidbody>();
+                if (rb) { rb.constraints = RigidbodyConstraints.None; rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
+                var dmg = vehicle.GetComponent<VehicleDamage>();
+                if (dmg) dmg.graceUntil = Time.time + 3f;
+                touchFrom = Time.time + 3f;
+                startPos = vehicle.transform.position;
+                Debug.Log($"[Nainital] chapter 1: test {(bike ? "scooty" : "car")} released at {startPos:F2} (spawned {spawnAt:F2})");
             }
 
             static int FrontPassenger(VehicleParts vp)
@@ -750,12 +778,33 @@ namespace Nainital
 
             void Knocked(VehicleDamage d, float dv, Vector3 at) { if (vehicle && d && d.gameObject == vehicle) Touch(); }
             void HitPerson(CarController c, GameObject who) { if (c == car) Touch(); }
-            void Crashed() { if (step != null && step.fail == null && vehicle) { fell = true; } }
+            void Crashed()
+            {
+                if (!vehicle) return;
+                // knocked over before the drive really began (standing, being mounted): set it up again, no fail
+                if (!released || Time.time < touchFrom || Flat(vehicle.transform.position - startPos) < 3f)
+                {
+                    var br = vehicle.GetComponent<BikeRide>();
+                    if (br) StoryMissions.Run(StandUp(br));
+                    return;
+                }
+                if (step != null && step.fail == null) fell = true;
+            }
+
+            IEnumerator StandUp(BikeRide br)
+            {
+                yield return null;
+                if (!br || !br.Crashed) yield break;
+                br.Recover();
+                if (!released) { br.Place(spawnAt, spawnDir); br.Park(); }
+                Debug.Log("[Nainital] chapter 1: the test scooty went over before the drive - stood up again");
+            }
             bool fell;
 
             void Touch()
             {
                 if (Time.time - lastTouch < 1.2f) return;
+                if (!released || Time.time < touchFrom || (vehicle && Flat(vehicle.transform.position - startPos) < 3f)) return;
                 lastTouch = Time.time;
                 touches++;
                 if (ex && touches < MaxTouches) ex.Bark("c1_test", touches == 1 ? "touch1" : "touch2");
@@ -769,7 +818,8 @@ namespace Nainital
                 st.timeLimit = timeLimit;
                 fell = false;
                 float off = 0f, speedAt = -99f, wrongAt = -99f;
-                bool half = false, late = false, stopSaid = false, fellSaid = false;
+                bool half = false, late = false, stopSaid = false, fellSaid = false, speedSaid = false;
+                tipAt = Time.time + 6f; tips = 0; tipBends.Clear(); leftSaid = downSaid = upSaid = false;
                 var mm = MissionManager.Instance;
                 while (true)
                 {
@@ -801,7 +851,9 @@ namespace Nainital
                     }
                     if (touches >= MaxTouches) { if (ex) ex.Bark("c1_test", "fail_touch"); yield return Wait(2f); st.fail = $"{MaxTouches} baar takkar - test fail"; yield break; }
                     float kmh = Speed * 3.6f;
-                    if (kmh > (bike ? 42f : 50f) && Time.time - speedAt > 9f && ex) { speedAt = Time.time; ex.Bark("c1_test", "speed"); }
+                    // once a test (owner, 2 Dec 2026: "speed pe baar baar alert aata hai..ek baar aaye max")
+                    if (!speedSaid && kmh > (bike ? 42f : 50f) && ex && !ex.Barking) { speedSaid = true; speedAt = Time.time; ex.Bark("c1_test", "speed"); }
+                    Tip(kmh);
                     if (!half && along > length * 0.5f) { half = true; if (ex) ex.Bark("c1_test", "half"); }
                     if (mm && mm.Timed && !late && mm.TimeLeft < timeLimit * 0.25f) { late = true; if (ex) ex.Bark("c1_test", "late"); }
                     if (mm && mm.Timed && mm.TimeLeft < 1.6f && ex && !ex.Barking) ex.Bark("c1_test", "fail_time");
@@ -813,6 +865,56 @@ namespace Nainital
             }
 
             static IEnumerator Wait(float s) { for (float t = 0f; t < s; t += Time.deltaTime) yield return null; }
+
+            // ------------------------------------------------------------ the examiner's tips
+            // (owner, 2 Dec 2026: "tips bulva skte ho..like sharp mod pe oppeosite side extra leke kaatna type se"): before
+            // a sharp bend on the route, on a steep climb / descent, and once early to keep left. At most one every 15 s,
+            // never over another line, each bend once, six a test at most.
+            float tipAt;
+            int tips;
+            readonly HashSet<int> tipBends = new HashSet<int>();
+            bool leftSaid, downSaid, upSaid;
+            const int MaxTips = 6;
+
+            /// <summary>The route's flat heading at distance s.</summary>
+            Vector3 DirAt(float s)
+            {
+                Vector3 a = PointAt(Mathf.Clamp(s - 4f, 0f, length)), b = PointAt(Mathf.Clamp(s + 4f, 0f, length));
+                Vector3 d = b - a; d.y = 0f;
+                return d.sqrMagnitude > 1e-4f ? d.normalized : Vector3.zero;
+            }
+
+            void Tip(float kmh)
+            {
+                if (!ex || ex.Barking || tips >= MaxTips || Time.time < tipAt || route.Count < 3) return;
+                if (kmh < 8f) return;   // not while standing or crawling
+                string line = null;
+                // a sharp bend 25-70 m ahead: the heading turns over 55 degrees within 30 m
+                for (float s = along + 25f; s <= Mathf.Min(length - 10f, along + 70f); s += 5f)
+                {
+                    Vector3 d0 = DirAt(s), d1 = DirAt(s + 30f);
+                    if (d0 == Vector3.zero || d1 == Vector3.zero) continue;
+                    if (Vector3.Angle(d0, d1) < 55f) continue;
+                    int bend = Mathf.RoundToInt(s / 40f);
+                    if (tipBends.Contains(bend) || tipBends.Contains(bend - 1) || tipBends.Contains(bend + 1)) break;
+                    tipBends.Add(bend);
+                    int n = tipBends.Count;
+                    line = n == 1 ? "tip_bend" : bike && n == 2 ? "tip_lean" : n == 2 ? "tip_brake" : n == 3 ? "tip_horn" : "tip_bend2";
+                    break;
+                }
+                if (line == null)
+                {
+                    // the road over the next 60 m: a steep fall or climb (over 9 m)
+                    float h0 = PointAt(along).y, h1 = PointAt(Mathf.Min(length, along + 60f)).y;
+                    if (!downSaid && h0 - h1 > 9f) { downSaid = true; line = "tip_down"; }
+                    else if (!upSaid && h1 - h0 > 9f) { upSaid = true; line = "tip_up"; }
+                    else if (!leftSaid && along > 60f) { leftSaid = true; line = "tip_left"; }
+                }
+                if (line == null) return;
+                tips++;
+                tipAt = Time.time + 15f;
+                ex.Bark("c1_test", line);
+            }
 
             /// <summary>Stopped at the end: out of the vehicle (a short fade), face to face with the examiner, the verdict;
             /// the scooty test ends with Bunty at his stall.</summary>
@@ -872,12 +974,26 @@ namespace Nainital
                 if (Minimap.FixedRoute == route) Minimap.FixedRoute = null;
             }
 
-            /// <summary>The ground at p's x / z: a ray from 6 m above that ignores vehicles and people.</summary>
-            static Vector3 Surface(Vector3 p)
+            /// <summary>The ground at p's x / z near the height `refY` (the road's): a ray from 2.5 m above it that ignores
+            /// vehicles, people, water and triggers; `up` = the ground's normal (the slope). Else the terrain.</summary>
+            static Vector3 Surface(Vector3 p, float refY, out Vector3 up)
             {
-                int mask = ~((1 << VehicleFactory.VehicleLayer) | (1 << 8) | (1 << 9));
-                return Physics.Raycast(new Vector3(p.x, G(p).y + 6f, p.z), Vector3.down, out var hit, 12f, mask, QueryTriggerInteraction.Ignore)
-                    ? hit.point : G(p);
+                int mask = ~((1 << VehicleFactory.VehicleLayer) | (1 << 8) | (1 << 9) | (1 << 2) | (1 << 4));
+                if (Physics.Raycast(new Vector3(p.x, refY + 2.5f, p.z), Vector3.down, out var hit, 6f, mask, QueryTriggerInteraction.Ignore))
+                {
+                    up = hit.normal.y > 0.8f ? hit.normal : Vector3.up;
+                    return hit.point;
+                }
+                var t = Terrain.activeTerrain;
+                up = Vector3.up;
+                if (t)
+                {
+                    Vector3 lp = p - t.transform.position;
+                    var td = t.terrainData;
+                    up = td.GetInterpolatedNormal(lp.x / td.size.x, lp.z / td.size.z);
+                    return new Vector3(p.x, t.SampleHeight(p) + t.transform.position.y, p.z);
+                }
+                return G(p);
             }
         }
 

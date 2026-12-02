@@ -190,6 +190,70 @@
       "key": "Shukriya, Bunty bhai.",
       "en": "Thanks, Bunty bhai.",
       "voice": "Voices/Story/c1_test/21"
+    },
+    {
+      "op": "say",
+      "name": "tip_bend",
+      "who": "examiner",
+      "key": "Aage tez mod hai. Mod ki ulti taraf thodi jagah lo, phir andar ki taraf kaato.",
+      "en": "Sharp bend ahead. Take a little room on the far side first, then cut in.",
+      "voice": "Voices/Story/c1_test/22"
+    },
+    {
+      "op": "say",
+      "name": "tip_brake",
+      "who": "examiner",
+      "key": "Mod se pehle speed kam karo. Mod ke beech mein brake mat dabana.",
+      "en": "Slow down before the bend. Don't brake in the middle of it.",
+      "voice": "Voices/Story/c1_test/23"
+    },
+    {
+      "op": "say",
+      "name": "tip_horn",
+      "who": "examiner",
+      "key": "Andha mod hai, horn bajao. Saamne se kuch bhi aa sakta hai.",
+      "en": "Blind bend - sound the horn. Anything can come the other way.",
+      "voice": "Voices/Story/c1_test/24"
+    },
+    {
+      "op": "say",
+      "name": "tip_bend2",
+      "who": "examiner",
+      "key": "Mod pe jaldi mat kaato, aur nikalte hue dheere dheere race do.",
+      "en": "Don't cut into the bend too early, and ease on the throttle as you come out.",
+      "voice": "Voices/Story/c1_test/25"
+    },
+    {
+      "op": "say",
+      "name": "tip_lean",
+      "who": "examiner",
+      "key": "Mod pe scooty ko halka sa jhukao, handle ko jhatka mat do.",
+      "en": "Lean the scooty gently into the bend - don't jerk the handlebar.",
+      "voice": "Voices/Story/c1_test/26"
+    },
+    {
+      "op": "say",
+      "name": "tip_down",
+      "who": "examiner",
+      "key": "Utraai hai. Gaadi ko khud mat bhaagne do, halka halka brake lagao.",
+      "en": "Downhill. Don't let it run away - brake gently, a little at a time.",
+      "voice": "Voices/Story/c1_test/27"
+    },
+    {
+      "op": "say",
+      "name": "tip_up",
+      "who": "examiner",
+      "key": "Chadhaai hai. Ek si race rakho, beech mein ruko mat.",
+      "en": "Uphill. Keep the throttle steady, don't stop halfway.",
+      "voice": "Voices/Story/c1_test/28"
+    },
+    {
+      "op": "say",
+      "name": "tip_left",
+      "who": "examiner",
+      "key": "Pahad pe hamesha baayein chalo. Saamne se gaadi achanak aati hai.",
+      "en": "In the hills, always keep left. Cars come round the bends suddenly.",
+      "voice": "Voices/Story/c1_test/29"
     }
   ]
 }

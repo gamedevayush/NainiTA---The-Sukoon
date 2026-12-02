@@ -22,7 +22,7 @@ namespace Nainital
             ["Bus Sawari: BD Pandey Hospital → Eco Cave Park → Lovers Point → Khurpatal. V: camera, E: utro"] = "Bus Sawari: BD Pandey Hospital → Eco Cave Park → Lovers Point → Khurpatal. Camera button: view, Utro: utro",
             ["Khurpatal aa gaya! E se utro"] = "Khurpatal aa gaya! Utro button se utro",
             ["W/S: race-brake, A/D: steering, Space: handbrake, E: utro"] = "Teer wale button: race-brake aur steering, Handbrake button, Utro: bahar niklo",
-            ["W/S: race-brake, A/D: mod, Space: brake, E: utro"] = "Joystick: race aur mod, Brake button: brake, Utro: utro",
+            ["W/S: race-brake, A/D: mod, Space: brake, E: utro"] = "Teer wale button: race-brake aur mod, Brake button, Utro: utro",
             ["Gaadi mein aag! Jaldi bahar niklo (E)"] = "Gaadi mein aag! Jaldi bahar niklo (Utro)",
             ["Daudo: Shift dabaake rakho"] = "Daudo: joystick poora aage dhakelo",
             ["Naksha kholo aur band karo: M"] = "Naksha kholo aur band karo: upar map button",

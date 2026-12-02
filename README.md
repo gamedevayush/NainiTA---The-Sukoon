@@ -108,6 +108,12 @@ The quick way: close Unity and run `Tools/pipeline/make_ipa.ps1` (see the helper
 
 ## Work in progress (last updated 2 Dec 2026)
 
+### 2 Dec 2026 (later) - driving tests, bike arrows on the phone (owner: "gaadi hava se girti hai..pehle hi damage", "speed pe baar baar alert", "tips bulva skte ho")
+- **Phone**: a bike / scooty drives with the car's arrow buttons (left / right, race, brake), not the joystick; the hand-brake button reads "Brake".
+- **Test vehicle** (`Chapter1.DriveTest`): set down on the ground under the road point (short ray from road height) and along the slope (the start is a ~7% hill; it stood level, sank one end and dropped the other), held still (FreezeAll) until he is aboard, then free; no damage, touches or "fell" until 3 s and 3 m after that (a scooty knocked over before stands up again).
+- **Examiner**: "Dheere!" once a test. Tips (8 new ElevenLabs lines in c1_test, checked by speech-to-text): before sharp bends on the route ("mod ki ulti taraf thodi jagah lo, phir andar kaato", brake before the bend, horn on a blind bend, don't cut early / lean the scooty), steep descent / climb, keep left. One per 15 s, six at most.
+- Compile-checked; not played yet.
+
 ### 2 Dec 2026 - mission hours + ride stops on the road (owner: "aadhi raat me bhi mission allow hore hain", "customer ko road pe rkho")
 - **Mission hours** (`Missions/MissionHours.cs`): each job begins only in its hours (Sharma ji 8 AM-8 PM, Bunty 9 AM-7 PM, ARTO 10 AM-5 PM, tests 10 AM-4 PM, tour 7 AM-4 PM, tourists 7 AM-9 PM). Closed: grey marker / radar M, no "!", no job people; near it a toast says when it opens (night: sleep, wake at 7). The call after a mission shows the next one's hours.
 - **2.1 tour**: Mrs. Bansal waits on the kerb of the road nearest the boat point (the boat point is ~80 m from any road); every point's stop, marker and GPS are on the nearest road (`Chapter2.StopFor`), never inside the place. The old search used height 0, so hill places found no road and the stop fell inside them.

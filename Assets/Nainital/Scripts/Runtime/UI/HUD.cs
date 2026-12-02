@@ -500,7 +500,7 @@ namespace Nainital
             "<color=#FFB829>Punch / Kick / Block / Roll / Jump</color>  the round buttons, bottom right\n" +
             "<color=#FFB829>Use</color> (shows when something is near)  talk / read / eat / boat / bench / car / start mission / get on\n" +
             "<color=#FFB829>Sawari</color>  ride in an auto (shows beside one)     <color=#FFB829>Utro</color>  get off / get out\n" +
-            "<color=#FFB829>Car</color>  arrow buttons steer, race and brake; Handbrake, Horn, Camera, Radio\n" +
+            "<color=#FFB829>Car / bike / scooty</color>  arrow buttons steer, race and brake; Handbrake (Brake on a bike), Horn, Camera, Radio\n" +
             "<color=#FFB829>Top right</color>  Menu, Map, More (Day / Night, Help, Weather, Cheats, Bug), Phone (X or a tap outside closes it)\n" +
             "<color=#FFB829>Cutscenes</color>  tap to go on; hold the Skip ring (top right) to skip\n\n" +
             "Gold 'M' marker = mission. Green light beam = next objective.\n" +

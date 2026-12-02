@@ -301,7 +301,7 @@ namespace Nainital
         void Update()
         {
             UpdateExtras();
-            if (lastMode == 2) GameInput.TouchMove = new Vector2(steerR - steerL, gas - brake);
+            if (lastMode == 2 || lastMode == 4) GameInput.TouchMove = new Vector2(steerR - steerL, gas - brake);
             bool fly = Jetpack.Flying;
             bool drive = CarController.Driving != null;
             var pc = PlayerController.Instance;
@@ -312,15 +312,17 @@ namespace Nainital
             if (mode == lastMode) return;
             lastMode = mode;
             wasFlying = fly;
-            if (jumpLabel) jumpLabel.text = Loc.T(mode == 1 ? "Upar" : mode == 4 ? "Brake" : "Jump");
+            if (jumpLabel) jumpLabel.text = Loc.T(mode == 1 ? "Upar" : "Jump");
             if (blockLabel) blockLabel.text = Loc.T(mode == 1 ? "Neeche" : "Block");
             useKey = mode == 0 ? "Use" : "Utro";
             if (useLabel) useLabel.text = Loc.T(useKey);
             foreach (var b in fightButtons) if (b) b.SetActive(mode == 0);
-            if (jumpLabel) jumpLabel.transform.parent.gameObject.SetActive(mode == 0 || mode == 1 || mode == 4);
+            if (jumpLabel) jumpLabel.transform.parent.gameObject.SetActive(mode == 0 || mode == 1);
             if (blockLabel) blockLabel.transform.parent.gameObject.SetActive(mode == 0 || mode == 1);
-            if (stickArea) stickArea.SetActive(mode != 2 && mode != 3);
-            if (driveGroup) driveGroup.SetActive(mode == 2);
+            if (stickArea) stickArea.SetActive(mode != 2 && mode != 3 && mode != 4);
+            // a car and a bike / scooty (2 Dec 2026: arrows, not the joystick): the bike's hand brake is "Brake"
+            if (driveGroup) driveGroup.SetActive(mode == 2 || mode == 4);
+            if (pedalHand) pedalHand.text = Loc.T(mode == 4 ? "Brake" : "Handbrake");
             if (cameraButton) cameraButton.SetActive(mode >= 2);
             if (stick) stick.Release();
             steerL = steerR = gas = brake = 0f;
@@ -332,7 +334,7 @@ namespace Nainital
 
         void LateUpdate()
         {
-            if (lastMode == 2) GameInput.TouchMove = new Vector2(steerR - steerL, gas - brake);   // the car reads Move: x steer, y throttle
+            if (lastMode == 2 || lastMode == 4) GameInput.TouchMove = new Vector2(steerR - steerL, gas - brake);   // the car reads Move: x steer, y throttle
         }
 
         // ------------------------------------------------------------------ panels
