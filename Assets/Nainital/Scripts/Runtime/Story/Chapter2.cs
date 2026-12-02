@@ -45,6 +45,57 @@ namespace Nainital
         static float Flat(Vector3 d) { d.y = 0f; return d.magnitude; }
         static Vector3 G(Vector3 p) => StoryWalker.Ground(p + Vector3.up * 1.5f);
 
+        // ------------------------------------------------------------------ stops on the road
+        /// <summary>Where the car stops for a place and where its passenger stands.</summary>
+        public struct RoadStop { public Vector3 road, kerb, along; public bool ok; }
+
+        /// <summary>The stop for a place (owner, 2 Dec 2026: "cab ya ride mission me customer ko road pe rkho..naina devi ya
+        /// kisi bhi spot ke andr gaadi leke thodi na jayenge...nearest road se uthe vo"): the drivable road's point nearest
+        /// the place (RoadRoute over the place's GROUND height - with y = 0 a hill place found no road, or only the lowest,
+        /// and the stop fell inside the place itself), and the kerb on the place's side of it; the other kerb when that
+        /// side drops away or climbs (a valley road, a wall), else the road's own edge.</summary>
+        public static RoadStop StopFor(Vector3 place)
+        {
+            Vector3 gp = G(place);
+            var r = new RoadStop { road = gp, kerb = gp, along = Vector3.forward };
+            if (!RoadRoute.ReadyAny()) return r;
+            int k = RoadRoute.Nearest(gp, 600f);
+            if (k < 0) return r;
+            Vector3 rp = RoadRoute.Pos(k), dir = RoadRoute.Heading(k);
+            Vector3 left = new Vector3(-dir.z, 0f, dir.x);
+            float half = RoadRoute.Width(k) * 0.5f;
+            Vector3 to = gp - rp; to.y = 0f;
+            float side = to.magnitude < half || Vector3.Dot(to, left) >= 0f ? 1f : -1f;   // on the road itself: the left kerb
+            Vector3 kerb = rp + left * side * Mathf.Max(0.5f, half - 0.6f);
+            foreach (float sd in new[] { side, -side })
+            {
+                Vector3 c = rp + left * sd * (half + 1.1f);
+                if (Physics.Raycast(c + Vector3.up * 2f, Vector3.down, out var hit, 6f, StoryWalker.GroundMask, QueryTriggerInteraction.Ignore)
+                    && Mathf.Abs(hit.point.y - rp.y) < 1.2f)
+                { kerb = hit.point; break; }
+            }
+            r.road = rp; r.kerb = kerb; r.along = dir; r.ok = true;
+            return r;
+        }
+
+        static RoadStop pickStop;
+        /// <summary>The pick-up's stop: the road nearest the boat point (the boat point itself is ~80 m from any road).</summary>
+        static RoadStop PickStop()
+        {
+            if (!pickStop.ok) pickStop = StopFor(Pickup);
+            return pickStop;
+        }
+
+        static readonly Dictionary<string, RoadStop> stops = new Dictionary<string, RoadStop>();
+        static RoadStop StopOf(Point pt)
+        {
+            if (stops.TryGetValue(pt.key, out var s) && s.ok) return s;
+            s = StopFor(pt.at);
+            stops[pt.key] = s;
+            if (s.ok) Debug.Log($"[Nainital] chapter 2: stop for {pt.key}: road {s.road:F1}, kerb {s.kerb:F1}, {Flat(s.road - G(pt.at)):F0} m from the place");
+            return s;
+        }
+
         public static void Build(List<Mission> list)
         {
             list.Add(Sightseeing());
@@ -81,12 +132,13 @@ namespace Nainital
             m.steps.Add(new WhenStep("Hotel ki gaadi mein baitho", () => P && car && P.CurrentMode == PlayerController.Mode.Vehicle && P.Car && P.Car.gameObject == car,
                 () => car ? car.transform.position : (Vector3?)null, begin: SpawnCar));
             m.steps.Add(new CoStep("Petrol bharwao (pump)", Fuel, NearestPump));
-            m.steps.Add(new CoStep("Mallital boat point pe Mrs. Bansal ko lo", Meet, () => G(Pickup)) { checkpoint = true });
-            var tour = new CoStep("Tour", Tour, () => left.Count > 0 ? G(left[0].at) : (Vector3?)null);
+            m.steps.Add(new CoStep("Mallital boat point pe Mrs. Bansal ko lo", Meet, () => PickStop().road) { checkpoint = true });
+            // the marker and the GPS go to the road's stop, never into the place (2 Dec 2026)
+            var tour = new CoStep("Tour", Tour, () => left.Count > 0 ? StopOf(left[0]).road : (Vector3?)null);
             tour.progress = () => Loc.L($"(Jagah {Total - left.Count + 1}/{Total})  Takkar: {knocks}", $"(Stop {Total - left.Count + 1}/{Total})  Knocks: {knocks}");
             tour.progress01 = () => Total > 0 ? (Total - left.Count) / (float)Total : 0f;
             m.steps.Add(tour);
-            m.steps.Add(new CoStep("Mrs. Bansal ko wapas boat point chhodo", st => Back(st, m), () => G(Pickup)));
+            m.steps.Add(new CoStep("Mrs. Bansal ko wapas boat point chhodo", st => Back(st, m), () => PickStop().road));
             return m;
         }
 
@@ -156,13 +208,15 @@ namespace Nainital
         /// <summary>At the boat point: she comes to the car, picks the package (talk from the car, no walking about), gets in.</summary>
         static IEnumerator Meet(CoStep st)
         {
+            // she waits on the kerb of the road nearest the boat point, facing the road (2 Dec 2026)
+            var ps = PickStop();
             tourist = StoryNpc.Get("bansal");
-            if (!tourist) tourist = Chapter1.Spawn(File, "bansal", "f_mummy", true, false, G(Pickup) + new Vector3(2.5f, 0f, 1.5f), Vector3.back);
+            if (!tourist) tourist = Chapter1.Spawn(File, "bansal", "f_mummy", true, false, ps.kerb, Vector3.ProjectOnPlane(ps.road - ps.kerb, Vector3.up));
             while (true)
             {
                 if (!car) { st.fail = "Gaadi nahi rahi"; yield break; }
                 var cc = car.GetComponent<CarController>();
-                bool there = Flat(car.transform.position - Pickup) < 14f && cc && cc.Speed < 1f && P && P.Car == cc;
+                bool there = Flat(car.transform.position - ps.road) < 14f && cc && cc.Speed < 1f && P && P.Car == cc;
                 if (there) break;
                 yield return null;
             }
@@ -205,8 +259,8 @@ namespace Nainital
         /// <summary>The nearest point first (the GPS takes him there).</summary>
         static void SortLeft()
         {
-            Vector3 from = car ? car.transform.position : Pickup;
-            left.Sort((a, b) => Flat(a.at - from).CompareTo(Flat(b.at - from)));
+            Vector3 from = car ? car.transform.position : PickStop().road;
+            left.Sort((a, b) => Flat(StopOf(a).road - from).CompareTo(Flat(StopOf(b).road - from)));
         }
 
         static IEnumerator Tour(CoStep st)
@@ -218,8 +272,7 @@ namespace Nainital
                 if (dmg && dmg.Wrecked) { st.fail = "Gaadi toot gayi - tour fail"; yield break; }
                 var cc = car.GetComponent<CarController>();
                 var pt = left[0];
-                Vector3 stop = G(pt.at);
-                if (RoadRoute.ReadyAny()) { int k = RoadRoute.Nearest(pt.at, 400f); if (k >= 0) stop = RoadRoute.Pos(k); }
+                Vector3 stop = StopOf(pt).road;
                 bool there = Flat(car.transform.position - stop) < 30f && cc && cc.Speed < 1f && P && P.Car == cc;
                 if (there)
                 {
@@ -242,7 +295,8 @@ namespace Nainital
                 vp.Leave(tourist.transform);
                 tourist.transform.SetParent(null, true);
                 Vector3 outAt = vp.WayOut(tourSeat, out _);
-                tourist.Place(outAt, Vector3.ProjectOnPlane(car.transform.forward, Vector3.up));
+                Vector3 look = Vector3.ProjectOnPlane(G(pt.at) - outAt, Vector3.up);   // she looks at the place
+                tourist.Place(outAt, look.sqrMagnitude > 0.01f ? look : Vector3.ProjectOnPlane(car.transform.forward, Vector3.up));
                 tourist.enabled = true;
             }
             yield return StoryVoice.Say(File, pt.line, tourist ? tourist.gameObject : null);
@@ -256,7 +310,7 @@ namespace Nainital
             {
                 if (!car) { st.fail = "Gaadi nahi rahi"; yield break; }
                 var cc = car.GetComponent<CarController>();
-                if (Flat(car.transform.position - Pickup) < 18f && cc && cc.Speed < 1f && P && P.Car == cc) break;
+                if (Flat(car.transform.position - PickStop().road) < 18f && cc && cc.Speed < 1f && P && P.Car == cc) break;
                 yield return null;
             }
             int pay = twelve ? Pay12 : Pay6;

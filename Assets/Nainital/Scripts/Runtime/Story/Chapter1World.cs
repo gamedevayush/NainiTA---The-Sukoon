@@ -46,6 +46,8 @@ namespace Nainital
 
         static bool Done(string id) => GameState.IsDone(id);
         static bool Next(string id) { var n = StoryMissions.Next; return n != null && n.id == id; }
+        /// <summary>Next AND in its hours (MissionHours): only then the person's "!" (owner, 2 Dec 2026: no jobs at midnight).</summary>
+        static bool OpenNext(string id) => Next(id) && MissionHours.IsOpen(id);
 
         void Update()
         {
@@ -63,7 +65,7 @@ namespace Nainital
 
             // Sharma ji: always at his door
             var sh = Ensure("c1_sharma", "sharma", "m_hotel", false, false, Chapter1.SharmaSpot, Chapter1.Hotels[1].outDir);
-            sh.Mark(free && (Next("s1_1") || Next("s2_1")) ? "!" : null);   // (2.1: his car, 29 Nov)
+            sh.Mark(free && (OpenNext("s1_1") || OpenNext("s2_1")) ? "!" : null);   // (2.1: his car, 29 Nov)
             sh.talkPrompt = "Sharma ji se baat karo";
             sh.talk = free && Done("s1_1") ? (Action)(() => sh.Bark("c1_sharma", "again")) : null;
 
@@ -71,7 +73,7 @@ namespace Nainital
             if (Done("s1_1"))
             {
                 var b = Ensure("c1_bunty", "bunty", "m_rental", false, false, Chapter1.BuntySpot, Chapter1.StationOut);
-                b.Mark(free && Next("s1_2") ? "!" : null);
+                b.Mark(free && OpenNext("s1_2") ? "!" : null);
                 b.talkPrompt = "Bunty se baat karo";
                 b.talk = free && Done("s1_2") ? (Action)(() => b.Bark("c1_bunty", "again")) : null;
                 EnsureScooties(actId);
@@ -80,7 +82,7 @@ namespace Nainital
             if (Done("s1_2"))
             {
                 var bb = Ensure("c1_rto", "babu", "m_rto", false, true, Chapter1.BabuSpot, Chapter1.ArtoOut);
-                if (actId != "s1_3") { bb.Mark(free && Next("s1_3") ? "!" : null); bb.talk = null; }
+                if (actId != "s1_3") { bb.Mark(free && OpenNext("s1_3") ? "!" : null); bb.talk = null; }
             }
             // the examiner while a test is next (a running test places him itself)
             bool testNext = Next("s1_4") || Next("s1_5");
@@ -89,7 +91,7 @@ namespace Nainital
                 if (testNext && Done("s1_3"))
                 {
                     var ex = Ensure("c1_test", "examiner", "m_examiner", false, false, Chapter1.TestStart + new Vector3(-2.5f, 0f, 1.5f), new Vector3(-0.6f, 0f, 0.8f));
-                    ex.Mark(free ? "!" : null);
+                    ex.Mark(free && MissionHours.IsOpen(Next("s1_4") ? "s1_4" : "s1_5") ? "!" : null);
                 }
                 else StoryNpc.Remove("examiner");
             }
@@ -110,6 +112,13 @@ namespace Nainital
         {
             if (actId == "j_tourist") return;
             var n = jobTourist != null ? StoryNpc.Get(jobTourist) : null;
+            if (!MissionHours.IsOpen("j_tourist"))
+            {
+                // outside the hours: no tourist waits (one waiting goes - no one gets off a bus at 2 AM)
+                if (n) StoryNpc.Remove(jobTourist);
+                jobTourist = null;
+                return;
+            }
             if (!n)
             {
                 jobTourist = null;
@@ -129,6 +138,13 @@ namespace Nainital
         {
             if (actId == "j_rental" || actId == "s1_2") return;
             var n = jobCustomer != null ? StoryNpc.Get(jobCustomer) : null;
+            if (!MissionHours.IsOpen("j_rental"))
+            {
+                // the stall is shut: no customer waits
+                if (n) StoryNpc.Remove(jobCustomer);
+                jobCustomer = null;
+                return;
+            }
             if (!n)
             {
                 jobCustomer = null;

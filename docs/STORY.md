@@ -58,7 +58,18 @@ personality / age / background, when and how the Boss reveal comes, Tower 360 re
 | Chapter | Missions | Status |
 |---|---|---|
 | 0 Prologue | 0.0, 0.0b, 0.0c, 0.1, 0.2 | **built and played through (26 Nov 2026)**, English and Hindi |
-| 1-10 | 1.1 ... 10.4 | not started |
+| 1 Naya Kaam | 1.1 Rooms for Tourists, 1.2 Wheels for Hire, 1.3 Paperwork, 1.4 Car Test, 1.5 Scooty Test + repeat jobs (tourist, rental) | **built (29 Nov 2026)**, played in the editor except driving the tests through |
+| 2 Learn the City | 2.1 Sightseeing Rounds | **built (29 Nov 2026)**; played up to the car at the hotel (pump, pick-up, stops, pay not driven yet) |
+| 2 (rest) - 10 | 2.2 Tower 360 ... 10.4 | not started |
+
+**Mission hours (2 Dec 2026, owner: "aadhi raat me bhi mission allow hore hain")**: `Missions/MissionHours.cs` - 1.1 8 AM-8 PM,
+tourist job 7 AM-9 PM, 1.2 / rental job 9 AM-7 PM, 1.3 ARTO 10 AM-5 PM, 1.4 / 1.5 tests 10 AM-4 PM, 2.1 tour 7 AM-4 PM.
+Only beginning is bound (a running mission and its retry carry on). Closed: grey marker and radar M, no "!", no job people,
+a toast near the marker with the hours (at night: sleep, the bed wakes him at 7). A new mission: add its hours there.
+
+**Ride stops on the road (2 Dec 2026, owner: "customer ko road pe rkho...nearest road se uthe vo")**: `Chapter2.StopFor(place)` -
+the nearest drivable road point to the place (searched from the place's ground height) and the kerb on its side; the
+pick-up, every tour point's marker / GPS / stop check and the drop use it. Any later cab / taxi job: use StopFor.
 
 ## Chapter 0 as built (26 Nov 2026)
 

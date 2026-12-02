@@ -28,7 +28,9 @@ namespace Nainital
         float buildDelay = 1f;
         bool built;
         Transform beam;
-        Material giverMat, targetMat;
+        Material giverMat, targetMat, closedMat;
+        bool retrying;      // the retry after a fail: past closing time is fine (MissionHours binds beginning only)
+        float closedToastAt;
 
         // ------------------------------------------------------------------ markers
         static Mesh beamMesh;
@@ -96,6 +98,8 @@ namespace Nainital
             {
                 giverMat = new Material(baseMat);
                 giverMat.SetColor("_BaseColor", new Color(1f, 0.82f, 0.15f, 0.35f));
+                closedMat = new Material(baseMat);   // outside the mission's hours (MissionHours)
+                closedMat.SetColor("_BaseColor", new Color(0.55f, 0.57f, 0.6f, 0.22f));
                 targetMat = new Material(baseMat);
                 targetMat.SetColor("_BaseColor", new Color(0.3f, 1f, 0.45f, 0.28f));
             }
@@ -121,6 +125,12 @@ namespace Nainital
             {
                 GameEvents.ShowToast("Ye mission sirf raat mein milega. (N dabake raat karo)", 3f);
                 return;
+            }
+            // owner, 2 Dec 2026: no jobs at midnight - each mission begins only in its hours (a retry carries on)
+            if (!retrying && fromStep == 0)
+            {
+                string shut = MissionHours.ClosedNote(m);
+                if (shut != null) { GameEvents.ShowToast(shut, 4f); return; }
             }
             string no = m.canBegin?.Invoke(fromStep);
             if (!string.IsNullOrEmpty(no)) { GameEvents.ShowToast(Loc.T(no), 3.5f); return; }
@@ -202,11 +212,30 @@ namespace Nainital
             if (Active == null && retryMission != null && retryAt > 0f && Time.time >= retryAt && !Cutscene.Playing)
             {
                 var rm = retryMission; retryMission = null; retryAt = -1f;
-                Begin(rm, retryStep);
+                retrying = true;
+                try { Begin(rm, retryStep); } finally { retrying = false; }
             }
             // giver markers only while free, and only the story's next mission
             foreach (var (m, mk) in Givers)
-                if (mk) mk.gameObject.SetActive(Active == null && retryMission == null && StoryMissions.IsNext(m));
+            {
+                if (!mk) continue;
+                bool on = Active == null && retryMission == null && StoryMissions.IsNext(m);
+                mk.gameObject.SetActive(on);
+                if (!on) continue;
+                // grey outside its hours; near it, a word on when it opens
+                bool open = MissionHours.IsOpen(m);
+                var mr = mk.GetComponentInChildren<MeshRenderer>();
+                var want = open ? giverMat : closedMat;
+                if (mr && want && mr.sharedMaterial != want) mr.sharedMaterial = want;
+                var tm = mk.GetComponentInChildren<TextMesh>();
+                if (tm) tm.color = open ? new Color(1f, 0.85f, 0.2f) : new Color(0.7f, 0.72f, 0.75f);
+                var pl = PlayerController.Instance;
+                if (!open && pl && Time.time > closedToastAt && !GameInput.UiBlocking && !Cutscene.Playing)
+                {
+                    Vector3 d = pl.transform.position - m.giver; d.y = 0f;
+                    if (d.magnitude < 12f) { closedToastAt = Time.time + 25f; GameEvents.ShowToast(MissionHours.ClosedNote(m), 4.5f); }
+                }
+            }
 
             if (Active == null) return;
             var p = PlayerController.Instance;
@@ -245,7 +274,8 @@ namespace Nainital
     {
         public Mission mission;
         public override string Prompt => mission == null ? "" :
-            "Mission: " + Loc.T(mission.title) + (mission.reward > 0 ? "  (Rs " + mission.reward + ")" : "");
+            "Mission: " + Loc.T(mission.title) + (mission.reward > 0 ? "  (Rs " + mission.reward + ")" : "")
+            + (MissionHours.IsOpen(mission) ? "" : "  (" + Loc.L("band hai", "closed") + ": " + MissionHours.Hours(mission) + ")");
         public override bool CanInteract(PlayerController p) => MissionManager.Instance && MissionManager.Instance.Active == null;
         public override void Interact(PlayerController p) => MissionManager.Instance.Begin(mission);
     }

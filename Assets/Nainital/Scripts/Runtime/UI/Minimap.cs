@@ -82,6 +82,8 @@ namespace Nainital
                 if (!show) continue;
                 if (g.shownAt < 0f) g.shownAt = Time.unscaledTime;
                 g.rt.anchoredPosition = RadarPos(g.m.giver, pp, rpx, true);
+                var gi = g.rt.GetComponent<Image>();   // grey outside the mission's hours (MissionHours)
+                if (gi) { var want = MissionHours.IsOpen(g.m) ? HudStyle.Marigold : new Color(0.55f, 0.57f, 0.6f, 1f); if (gi.color != want) gi.color = want; }
                 g.rt.localRotation = Quaternion.Inverse(rotator.localRotation);
                 // the first time it shows: it pops in, then pulses for a few seconds
                 float a = Time.unscaledTime - g.shownAt;

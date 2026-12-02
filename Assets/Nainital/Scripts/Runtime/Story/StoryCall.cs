@@ -60,7 +60,10 @@ namespace Nainital
                 yield return StoryVoice.Say(Scene, l, null, Loc.L("Call: ", "Call: "));
                 for (float t = 0f; t < 0.3f; t += Time.deltaTime) yield return null;
             }
-            StoryUI.Ensure().Objective(Loc.L(c.nextKey, c.nextEn), 7f);
+            // with its hours (MissionHours, 2 Dec 2026): he knows when the next one can begin
+            string obj = Loc.L(c.nextKey, c.nextEn), hrs = MissionHours.Hours(StoryMissions.Next);
+            if (hrs.Length > 0) obj += "  (" + hrs + ")";
+            StoryUI.Ensure().Objective(obj, 7f);
             running = null;
         }
 

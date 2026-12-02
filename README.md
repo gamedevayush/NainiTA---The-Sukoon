@@ -108,6 +108,11 @@ The quick way: close Unity and run `Tools/pipeline/make_ipa.ps1` (see the helper
 
 ## Work in progress (last updated 2 Dec 2026)
 
+### 2 Dec 2026 - mission hours + ride stops on the road (owner: "aadhi raat me bhi mission allow hore hain", "customer ko road pe rkho")
+- **Mission hours** (`Missions/MissionHours.cs`): each job begins only in its hours (Sharma ji 8 AM-8 PM, Bunty 9 AM-7 PM, ARTO 10 AM-5 PM, tests 10 AM-4 PM, tour 7 AM-4 PM, tourists 7 AM-9 PM). Closed: grey marker / radar M, no "!", no job people; near it a toast says when it opens (night: sleep, wake at 7). The call after a mission shows the next one's hours.
+- **2.1 tour**: Mrs. Bansal waits on the kerb of the road nearest the boat point (the boat point is ~80 m from any road); every point's stop, marker and GPS are on the nearest road (`Chapter2.StopFor`), never inside the place. The old search used height 0, so hill places found no road and the stop fell inside them.
+- Compile-checked; not played yet.
+
 ### 2 Dec 2026 - phone controls for every key (owner: "missions me kehra bike pe bethne ke liye E dabao..pr whan E kaise dbaaye")
 - **Use button on demand**: a step that reads E itself (Uncle's bike in 0.3, a mission's "press E here") calls `GameInput.AskUse(label)` every frame; the phone shows the Use button with that word (Baitho). Hints name the button on a phone (`GameInput.KeyName`, `TouchUI`).
 - **New buttons**: **Sawari** (J: hire an auto beside it; Utro while riding), **Radio** (R, while the radio plays), **Skip** ring holdable on a phone (cutscenes, Uncle's ride), **Band karo** in bowling.

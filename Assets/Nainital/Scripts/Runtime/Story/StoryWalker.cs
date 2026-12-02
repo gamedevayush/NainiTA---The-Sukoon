@@ -21,7 +21,7 @@ namespace Nainital
         int next = 1;
         float speedNow;
 
-        static readonly int GroundMask = ~((1 << 2) | (1 << 4) | (1 << 8) | (1 << 9) | (1 << VehicleFactory.VehicleLayer));
+        public static readonly int GroundMask = ~((1 << 2) | (1 << 4) | (1 << 8) | (1 << 9) | (1 << VehicleFactory.VehicleLayer));
 
         public static Vector3 Ground(Vector3 p)
         {

@@ -1437,3 +1437,9 @@ Next: drive 2.1 through (pump, Bansal, a 6-point tour), then 2.2 Tower 360 (go-k
 - Texts: `TouchWords.For()` in HUD toasts / banners / mission tracker; `strings_touch.tsv` (build_loc.py re-run: 1088 strings, 0 without Hindi).
 - Compile check OK. Open: a phone-mode play test (nt_touch=1 or the IPA): Uncle's bike Baitho, an auto's Sawari, radio, skip, phone X.
 
+## 2 Dec 2026 - mission hours, ride stops on the road
+- Owner: "missions ko time bound kro..aadhi raat me bhi mission allow hore hain"; "cab ya ride mission me customer ko road pe rkho..naina devi ya kisi bhi spot ke andr gaadi leke thodi na jayenge...nearest road se uthe vo".
+- MissionHours (table by mission id, game hours): MissionManager.Begin refuses outside them (not a retry: `retrying`), giver marker grey (closedMat) + TextMesh grey, Minimap giver blip grey, toast within 12 m (every 25 s), MissionGiver prompt "(band hai: 8 AM - 8 PM)", Chapter1World `OpenNext` for the "!" marks, tourist / rental job people removed outside hours, StoryCall objective + hours. Strings in strings_touch.tsv (Loc.F format keys).
+- Chapter 2 stops: RoadRoute.Nearest was called with the place at y = 0 - its height term (0.25 dy^2) made a hill place (Tiffin Top ~944 m) find nothing in 400 m, so the stop = the place itself; the CoStep target (beam, GPS) was the place too. Now `StopFor` (ground height, 600 m, kerb on the place's side with a 6 m ray: the other side / the road edge when it drops). Offline (2D) nearest roads from RoadNetwork.asset: Naina Devi 54 m, Snow View 153, Tiffin Top 368, Raj Bhavan 47, Zoo 10, Tower 360 34, Eco Cave 7, Lovers Pt 13, Land's End 118, Khurpatal View 20, Sariyatal 30, Khurpatal 178; the boat point pick-up 82 m (Lower Mall Road) - she waited where no car could reach.
+- Compile OK. Next: play 2.1 through (log lines "chapter 2: stop for ..."), check the kerbs in shots; the closed-mission toast at night.
+

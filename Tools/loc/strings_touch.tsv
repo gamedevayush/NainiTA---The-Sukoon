@@ -27,3 +27,13 @@ Ghar tak skip karna ho to upar-daayein Skip ko dabaye rakho	Hold Skip (top right
 Skip: dabaake rakho	Skip: hold	छोड़ें: दबाकर रखो
 Ungli ghisao: jagah  -  dabaake rakho aur chhodo: phenko	Drag: move  -  hold and let go: bowl	उँगली घिसाओ: जगह  -  दबाकर रखो और छोड़ो: फेंको
 HUD_HELP_TOUCH	(English help is in the code)	<size=40><b>नैनीताल  -  फ़ोन कंट्रोल</b></size>\n\n<color=#FFB829>जॉयस्टिक (बाएँ)</color>  चलो - किनारे तक धकेलो तो दौड़ो, ऊपर AUTO RUN तक ले जाकर छोड़ो तो दौड़ते रहो\n<color=#FFB829>दायाँ हिस्सा खींचो</color>  कैमरा     <color=#FFB829>दो उँगलियाँ</color>  ज़ूम\n<color=#FFB829>Punch / Kick / Block / Roll / Jump</color>  नीचे-दाएँ गोल बटन\n<color=#FFB829>इस्तेमाल</color> (कुछ पास हो तब दिखता है)  बात करो / पढ़ो / खाओ / नाव / बेंच / गाड़ी / मिशन शुरू / बैठो\n<color=#FFB829>सवारी</color>  ऑटो में बैठो (ऑटो के पास दिखता है)     <color=#FFB829>उतरो</color>  उतरो / बाहर निकलो\n<color=#FFB829>गाड़ी</color>  तीर वाले बटन: स्टीयरिंग, रेस और ब्रेक; हैंडब्रेक, हॉर्न, कैमरा, रेडियो\n<color=#FFB829>ऊपर-दाएँ</color>  मेन्यू, मैप, More (दिन / रात, मदद, मौसम, चीट, बग), फ़ोन (X या फ़ोन के बाहर टैप से बंद)\n<color=#FFB829>कटसीन</color>  आगे बढ़ने को टैप; स्किप रिंग (ऊपर-दाएँ) दबाए रखो तो स्किप\n\nसुनहरा 'M' निशान = मिशन। हरी रोशनी का खंभा = अगला निशाना।\nझील में गिर गए? तैरो, किनारे पर Jump दबाकर चढ़ो।
+# Mission hours (Missions/MissionHours.cs, 2 Dec 2026). {0} {1} {2} {3}: format arguments (who, clock times).
+Sharma ji ka kaam	Sharma ji's work	शर्मा जी का काम
+Bus stand pe tourist	Tourists at the bus stand	बस स्टैंड पर टूरिस्ट
+Bunty ki dukaan	Bunty's stall	बंटी की दुकान
+ARTO daftar	The ARTO office	ARTO दफ़्तर
+Driving test	The driving test	ड्राइविंग टेस्ट
+Sharma ji ki tour	Sharma ji's tour	शर्मा जी का टूर
+band hai	closed	बंद है
+{0} {1} baje khulega - abhi {2} hai. Thoda ruko.	{0} opens at {1} - it's {2} now. Wait a little.	{0} {1} बजे खुलेगा - अभी {2} है। थोड़ा रुको।
+{0}: {1} se {2} tak. Abhi {3} hai - ghar jaake so jao (subah 7 baje uthoge).	{0}: {1} to {2}. It's {3} now - go home and sleep (you wake at 7 AM).	{0}: {1} से {2} तक। अभी {3} है - घर जाकर सो जाओ (सुबह 7 बजे उठोगे)।
