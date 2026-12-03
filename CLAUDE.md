@@ -70,6 +70,28 @@ The main PC's Windows crashed and was reinstalled; C: is fresh, this repo on D: 
 - Code check without the editor: `python -I Tools/pipeline/compile_check.py` (Unity's own compiler on the current files,
   7 s; minutes while Unity is building - run it in the background). Free-roam test steps: `Editor/FreeroamTest.cs`.
 
+## 3 Dec 2026 - the second PC, and what came in that night (README "Work in progress" 3 Dec night, docs/TRACKER.md)
+- **Second PC (Unity 6000.3.28f1 at `D:\Unity\Hub\Editor\6000.3.28f1`, no 6000.4)**: compile_check.py and both batch
+  runners fall back to it. Opening the project there rewrites many `.fbx.meta`, `plaster_detail.png.meta`,
+  `ProjectVersion.txt`, `packages-lock.json`, `PC_Renderer.asset`, and its Build World rewrites `Nainital.unity` -
+  **never commit those from that PC** (stage files by name, never `git add -A`); nor Build World's bundleVersion /
+  NainitalCharacter.controller (see Rules). Its Python: `D:\NainiTA---The-Sukoon\Tools\.venv\Scripts\python.exe -I`.
+- **Custom shots into a sub-folder** (`shot lanes/x;...`): make the folder under `Shots/` first - PreviewCapture does not,
+  and the whole shot step fails ("DirectoryNotFoundException").
+- **.NET file calls from PowerShell need absolute paths**: `[IO.File]` resolves against the process folder, not the
+  PowerShell location - one call wrote `LandmarkBuilder.Worship.cs` empty (restored from git).
+- **New systems** (each has its doc comment): lanes and stairs to every house - `Tools/roads/hill_lanes.py` ->
+  `Data/extra_roads.json` (~5 min), built by `Editor/WorldBuilder.HillLanes.cs` (NOT in world.json's roads: traffic,
+  lamps, walls untouched); earth paths kept off paved roads (`DirtKeep`); Naina Devi's court below its gate -
+  `Editor/LandmarkBuilder.NainaDevi.cs` (plan step before the houses); Gurudwara front in `LandmarkBuilder.Worship.cs`;
+  Upper Mall duplicate houses - `MallShops.PlanDuplicates`; temple monkeys = the Tripo monkey (`Monkey.cs`,
+  `WorldBuilder.BuildMonkeys`).
+- **Leaving a house of the data out**: never by a keep-clear circle before the Buildings step (the house loop skips it
+  BEFORE its random draws and every later house re-rolls its looks); add it to the skip lists checked at `leftOut` in
+  `WorldBuilder.BuildBuildings` (eateries, Naina Devi's court, Upper Mall duplicates) - it still draws, unseen.
+- **Owner's word that night**: no new missions for now ("abhi missions aage mt bhdaao"); testing and the next work on the
+  other PC - first thing there: pull, Build World, then the checks in README "Work in progress" 3 Dec night.
+
 ## Cinematics (27 Nov 2026)
 - The owner makes camera shots as Timelines in Nainital.unity: **CinematicAnimation** (his own, 121 s, 10 shots cut by
   jumps in the recorded camera curve) and **MorningShot** (`call CinemaReel.MakeMorningShot` built it, edit mode; arg
