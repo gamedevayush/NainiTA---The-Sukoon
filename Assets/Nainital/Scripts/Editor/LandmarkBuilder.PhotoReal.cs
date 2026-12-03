@@ -18,6 +18,60 @@ namespace Nainital.EditorTools
             "Naina Devi Mandir", "Gurudwara Sri Guru Singh Sabha", "Jama Masjid",
         };
 
+        /// <summary>Rebuilds the three places of worship where they stand, without a 20-minute Build World: the site from
+        /// the "ViewShot &lt;title&gt;" marker (origin + 1.7 m, the site's rotation), the plinth depth from the old
+        /// object's bounds, the meshes into the world's mesh bank. For looking at changes; Build World still makes the real one.</summary>
+        [MenuItem("Nainital/Worship places: rebuild in place (quick look)", priority = 41)]
+        public static void RebuildWorshipInPlace()
+        {
+            var bank = AssetDatabase.LoadAssetAtPath<AssetBank>(WorldBuilder.Gen + "/WorldMeshes.asset");
+            var atlasMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Nainital/Generated/Materials/M_Atlas.mat");
+            if (!bank || !atlasMat) { Debug.LogError("[Nainital] worship rebuild: no world mesh bank or atlas; run Build World once"); return; }
+            var ctx = new WorldCtx { mats = new TextureKit.Materials { atlas = atlasMat }, bank = bank, bankPath = AssetDatabase.GetAssetPath(bank) };
+            realMats.Clear();
+            var builders = new (string title, System.Action<MeshBuilder, float> build)[]
+            {
+                ("Naina Devi Mandir", NainaDeviTemple), ("Gurudwara Sri Guru Singh Sabha", SinghSabhaGurudwara), ("Jama Masjid", JamaMasjid),
+            };
+            foreach (var (title, build) in builders)
+            {
+                var old = GameObject.Find(title);
+                var marker = GameObject.Find("ViewShot " + title);
+                Vector3 origin; Quaternion rot;
+                if (marker) { origin = marker.transform.position - Vector3.up * 1.7f; rot = marker.transform.rotation; }
+                else if (title == "Jama Masjid" && GameObject.Find("WorshipShot Jama Masjid") && old)
+                {
+                    // the masjid has no ViewShot: its collider object keeps the site's frame in its mesh; use the old bounds'
+                    // bottom-centre and the shot's look direction flattened
+                    var shot = GameObject.Find("WorshipShot Jama Masjid").transform;
+                    // the shot looks along rot * (14, 5, -42): its yaw is the site's + atan2(14, -42)
+                    rot = Quaternion.Euler(0f, shot.eulerAngles.y - Mathf.Atan2(14f, -42f) * Mathf.Rad2Deg, 0f);
+                    origin = PlaceFromShot(shot, rot);
+                }
+                else { Debug.LogWarning("[Nainital] worship rebuild: no site marker for " + title); continue; }
+                float depth = 1.5f;
+                Transform parent = old ? old.transform.parent : null;
+                if (old) { depth = Mathf.Clamp(origin.y - Bounds(old).min.y, 0.5f, 16f); Object.DestroyImmediate(old); }
+                var mb = new MeshBuilder { M = Matrix4x4.TRS(origin, rot, Vector3.one) };
+                build(mb, depth);
+                EmitPhotoReal(ctx, title, mb, parent, true);
+                Debug.Log("[Nainital] worship rebuilt in place: " + title + " depth " + depth.ToString("0.0"));
+            }
+            AssetDatabase.SaveAssets();
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        }
+
+        /// <summary>The masjid's site from its shot marker: the shot stands at origin + rot * (-12, 3, 42).</summary>
+        static Vector3 PlaceFromShot(Transform shot, Quaternion rot) => shot.position - rot * new Vector3(-12f, 3f, 42f);
+
+        static Bounds Bounds(GameObject go)
+        {
+            var rs = go.GetComponentsInChildren<Renderer>();
+            var b = rs.Length > 0 ? rs[0].bounds : new Bounds(go.transform.position, Vector3.zero);
+            foreach (var r in rs) b.Encapsulate(r.bounds);
+            return b;
+        }
+
         enum Skin { Atlas, Plaster, Paint, Marble, Gold, Tin, Wood, Stone, DarkStone, Concrete, Iron }
 
         static GameObject EmitPhotoReal(WorldCtx ctx, string name, MeshBuilder mb, Transform parent, bool collider)
@@ -92,7 +146,7 @@ namespace Nainital.EditorTools
                     case Pal.TempleRed: case Pal.JacketRed: case Pal.BoatRed: skin = roofish ? Skin.Tin : Skin.Paint; return;
                     case Pal.Gold: case Pal.JacketYellow: skin = Skin.Gold; return;
                     case Pal.WoodDark: case Pal.WoodLight: case Pal.Trunk: case Pal.ShoeBrown: skin = Skin.Wood; return;
-                    case Pal.StoneGrey: skin = Skin.Stone; return;
+                    case Pal.StoneGrey: skin = Skin.DarkStone; return;   // the jaali screens: dark, not the brown wall scan
                     case Pal.Concrete: skin = Skin.Concrete; return;
                     case Pal.IronBlack: case Pal.IronGreen: case Pal.JacketBlack: skin = Skin.Iron; return;
                     case Pal.LampBulb: case Pal.WindowGlow: skin = Skin.Atlas; return;   // they glow at night

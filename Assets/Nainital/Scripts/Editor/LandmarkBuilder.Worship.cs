@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Nainital.EditorTools
@@ -56,6 +57,88 @@ namespace Nainital.EditorTools
             Vector3 r = Vector3.Cross(Vector3.up, n).normalized * (w * 0.5f), u = Vector3.up * (h * 0.5f);
             mb.Quad(c - r - u, c + r - u, c + r + u, c - r + u, uv, n);
             mb.Tri(c - r + u, c + r + u, c + u + Vector3.up * rise, uv, n);
+        }
+
+        // ------------------------------------------------------------------ depth helpers (photoreal pass, 3 Dec)
+        /// <summary>A surface of revolution round the vertical through <paramref name="c"/>: profile points are
+        /// (radius, height), bottom to top.</summary>
+        static void Lathe(MeshBuilder mb, Vector3 c, Vector2[] prof, int seg, Vector2 uv)
+        {
+            for (int i = 0; i < seg; i++)
+            {
+                float a0 = i * Mathf.PI * 2f / seg, a1 = (i + 1) * Mathf.PI * 2f / seg;
+                Vector3 d0 = new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)), d1 = new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1));
+                Vector3 mid = (d0 + d1).normalized;
+                for (int k = 0; k + 1 < prof.Length; k++)
+                {
+                    Vector3 b0 = c + d0 * prof[k].x + Vector3.up * prof[k].y, b1 = c + d1 * prof[k].x + Vector3.up * prof[k].y;
+                    Vector3 t0 = c + d0 * prof[k + 1].x + Vector3.up * prof[k + 1].y, t1 = c + d1 * prof[k + 1].x + Vector3.up * prof[k + 1].y;
+                    float dr = prof[k + 1].x - prof[k].x, dy = prof[k + 1].y - prof[k].y;
+                    Vector3 outward = (mid * dy - Vector3.up * dr).normalized;
+                    if (outward.sqrMagnitude < 1e-6f) outward = Vector3.up;
+                    if (prof[k + 1].x < 1e-4f) mb.Tri(b0, b1, t0, uv, uv, uv, outward);
+                    else if (prof[k].x < 1e-4f) mb.Tri(b0, t1, t0, uv, uv, uv, outward);
+                    else mb.Quad(b0, b1, t1, t0, uv, outward);
+                }
+            }
+        }
+
+        /// <summary>An onion dome of base radius r and height h on c (the Sikh and Mughal kind): a waist, a swell
+        /// wider than the drum, a concave neck to the finial.</summary>
+        static Vector2[] OnionProfile(float r, float h)
+        {
+            var pts = new List<Vector2>();
+            float[] t = { 0f, 0.08f, 0.18f, 0.3f, 0.42f, 0.54f, 0.65f, 0.75f, 0.84f, 0.91f, 0.96f, 1f };
+            foreach (float s in t)
+            {
+                float rr;
+                if (s < 0.3f) rr = Mathf.Lerp(0.92f, 1.14f, Mathf.Sin(s / 0.3f * Mathf.PI * 0.5f));
+                else rr = 1.14f * Mathf.Pow(Mathf.Cos((s - 0.3f) / 0.7f * Mathf.PI * 0.5f), 1.6f);
+                if (s > 0.85f) rr = Mathf.Max(rr, 0.04f);
+                pts.Add(new Vector2(r * (s >= 1f ? 0f : rr), h * s));
+            }
+            return pts.ToArray();
+        }
+
+        /// <summary>A window with depth on a wall facing +z: the pane set back, jambs, a sill and a pointed hood.</summary>
+        static void DeepArchWindow(MeshBuilder mb, Vector3 c, float w, float h, float rise, Vector2 glass, Vector2 trim)
+        {
+            ArchPane(mb, c + Vector3.back * 0.12f, w, h, rise, glass, Vector3.forward);
+            float hw = w * 0.5f, hh = h * 0.5f;
+            foreach (float s in new[] { -1f, 1f })
+                mb.Box(c + new Vector3(s * (hw + 0.07f), 0f, 0.02f), new Vector3(0.14f, h + 0.1f, 0.28f), trim);
+            mb.Box(c + new Vector3(0f, -hh - 0.06f, 0.06f), new Vector3(w + 0.4f, 0.12f, 0.36f), trim);          // sill
+            Vector3 top = c + Vector3.up * hh;
+            float len = Mathf.Sqrt(hw * hw + rise * rise) + 0.12f, ang = Mathf.Atan2(rise, hw) * Mathf.Rad2Deg;
+            mb.Box(top + new Vector3(-hw * 0.5f, rise * 0.5f + 0.06f, 0.04f), new Vector3(len, 0.13f, 0.3f), Quaternion.Euler(0, 0, ang), trim);
+            mb.Box(top + new Vector3(hw * 0.5f, rise * 0.5f + 0.06f, 0.04f), new Vector3(len, 0.13f, 0.3f), Quaternion.Euler(0, 0, -ang), trim);
+        }
+
+        /// <summary>The khanda in 3D, s tall, facing +z: the double-edged sword up the middle, the chakkar ring,
+        /// the two kirpans curving out either side.</summary>
+        static void Khanda(MeshBuilder mb, Vector3 c, float s, Vector2 uv)
+        {
+            mb.Box(c + Vector3.up * (0.05f * s), new Vector3(0.07f * s, 0.75f * s, 0.05f * s), uv);                 // blade
+            mb.Box(c + Vector3.down * (0.36f * s), new Vector3(0.2f * s, 0.05f * s, 0.06f * s), uv);                // guard
+            mb.Box(c + Vector3.down * (0.44f * s), new Vector3(0.05f * s, 0.14f * s, 0.05f * s), uv);               // grip
+            int n = 18; float R = 0.22f * s;
+            for (int i = 0; i < n; i++)
+            {
+                float a0 = i * Mathf.PI * 2f / n, a1 = (i + 1) * Mathf.PI * 2f / n;
+                Vector3 p0 = c + new Vector3(Mathf.Cos(a0), Mathf.Sin(a0), 0f) * R, p1 = c + new Vector3(Mathf.Cos(a1), Mathf.Sin(a1), 0f) * R;
+                mb.Limb(p0, p1, 0.035f * s, 0.035f * s, 4, uv, false);
+            }
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Vector3 last = c + new Vector3(side * 0.12f * s, -0.42f * s, 0f);
+                for (int k = 1; k <= 6; k++)
+                {
+                    float t = k / 6f, a = Mathf.Lerp(-80f, 70f, t) * Mathf.Deg2Rad;
+                    Vector3 p = c + new Vector3(side * (0.12f + 0.36f * Mathf.Cos(a) * 0.9f + 0.1f) * s, (-0.1f + 0.36f * Mathf.Sin(a)) * s, 0f);
+                    mb.Limb(last, p, 0.035f * s * (1f - t * 0.6f), 0.035f * s * (1f - t * 0.7f), 4, uv, false);
+                    last = p;
+                }
+            }
         }
 
         // ------------------------------------------------------------------ Naina Devi
@@ -245,6 +328,9 @@ namespace Nainital.EditorTools
                 mb.Box(new Vector3(0f, -0.15f - s * 0.17f, z1 + 0.2f + s * 0.35f), new Vector3(hw * 2f, 0.3f + s * 0.34f, 0.36f), marble);
             edge(new Vector3(-hw, 0f, z0), new Vector3(-hw, 0f, z1));
             edge(new Vector3(hw, 0f, z0), new Vector3(hw, 0f, z1));
+            // depth (3 Dec, the 360 photo in the court): large grey-white slabs, 1.2 m, their joints dark grey
+            for (float x = -hw + 1.2f; x < hw - 0.1f; x += 1.2f) mb.Box(new Vector3(x, 0.006f, (z0 + z1) * 0.5f), new Vector3(0.035f, 0.012f, z1 - z0), stone);
+            for (float z = z0 + 1.2f; z < z1 - 0.1f; z += 1.2f) mb.Box(new Vector3(0f, 0.006f, z), new Vector3(hw * 2f, 0.012f, 0.035f), stone);
 
             // 1. the bell pavilion: two rows of lavender pillars on red bases with gold capitals, an orange tin roof, bells
             float bx0 = -13f, bx1 = -6.6f;
@@ -255,6 +341,7 @@ namespace Nainital.EditorTools
                     mb.Box(new Vector3(x, 0.3f, z), new Vector3(0.6f, 0.6f, 0.6f), red);
                     mb.Box(new Vector3(x, 1.9f, z), new Vector3(0.38f, 2.6f, 0.38f), lavender);
                     mb.Box(new Vector3(x, 3.3f, z), new Vector3(0.55f, 0.22f, 0.55f), gold);
+                    foreach (float by in new[] { 0.95f, 2.0f, 2.95f }) mb.Box(new Vector3(x, by, z), new Vector3(0.42f, 0.07f, 0.42f), gold);   // gold bands
                     LedL(new Vector3(x + 0.2f, 0.7f, z + 0.2f), new Vector3(x + 0.2f, 3.2f, z + 0.2f), warm, 0.12f, 0.04f, 2.2f);
                 }
             mb.Box(new Vector3((bx0 + bx1) * 0.5f, 3.5f, 17.25f), new Vector3(bx1 - bx0 + 1.2f, 0.18f, 10.6f), orange);
@@ -425,42 +512,62 @@ namespace Nainital.EditorTools
             mb.Box(new Vector3(0f, 4.78f, 1.7f), new Vector3(12.8f, 0.18f, 1.7f), white);                          // balcony
             mb.Box(new Vector3(0f, 5.72f, 2.45f), new Vector3(12.8f, 0.1f, 0.16f), white);
             for (float x = -6.2f; x <= 6.21f; x += 0.4f) mb.Cylinder(new Vector3(x, 4.87f, 2.45f), 0.06f, 0.045f, 0.82f, 5, white, false);
-            foreach (float x in new[] { -3.6f, -1.2f, 1.2f, 3.6f }) ArchPane(mb, new Vector3(x, 5.75f, 1.02f), 1.0f, 1.3f, 0.45f, glass, Vector3.forward);
+            // windows with depth (3 Dec): jambs, sill, pointed hood; the ground-floor ones too
+            foreach (float x in new[] { -3.6f, -1.2f, 1.2f, 3.6f }) DeepArchWindow(mb, new Vector3(x, 5.75f, 1.02f), 1.0f, 1.3f, 0.45f, glass, white);
+            foreach (float x in new[] { -4.2f, -2.4f, 2.4f, 4.2f })
+            {
+                foreach (float s in new[] { -1f, 1f }) mb.Box(new Vector3(x + s * 0.68f, 1.85f, 1.12f), new Vector3(0.14f, 2.05f, 0.24f), white);
+                mb.Box(new Vector3(x, 0.8f, 1.16f), new Vector3(1.5f, 0.12f, 0.32f), white);
+                mb.Box(new Vector3(x, 2.92f, 1.14f), new Vector3(1.55f, 0.16f, 0.28f), white);
+            }
+            // the door's marble surround and three steps up to it
+            foreach (float s in new[] { -1f, 1f }) mb.Box(new Vector3(s * 1.08f, 1.55f, 1.14f), new Vector3(0.26f, 3.1f, 0.28f), marble);
+            mb.Box(new Vector3(0f, 3.2f, 1.14f), new Vector3(2.5f, 0.3f, 0.3f), marble);
+            for (int k = 0; k < 3; k++)   // k = 0 the lowest, out front
+            {
+                float top = 0.07f * (k + 1);   // low marble tiers: edges that catch the light, the door's sill stays clear
+                mb.Box(new Vector3(0f, (top - 0.6f) * 0.5f, 1.25f + (2 - k) * 0.34f), new Vector3(3.4f - k * 0.4f, top + 0.6f, 0.36f), marble);
+            }
+            // pilasters between the bays, to break the flat front
+            foreach (float x in new[] { -5.85f, -3.3f, 3.3f, 5.85f }) mb.Box(new Vector3(x, 2.3f, 1.08f), new Vector3(0.36f, 4.6f, 0.2f), white);
             foreach (float x in new[] { -5.9f, 5.9f })                                                              // corner kiosks on the balcony
             {
                 Oct(mb, new Vector3(x, 4.87f, 2.0f), 0.8f, 0.8f, 1.9f, white);
                 Oct(mb, new Vector3(x, 6.77f, 2.0f), 1.0f, 1.0f, 0.12f, white, true, true);
-                mb.Sphere(new Vector3(x, 6.89f, 2.0f), new Vector3(0.82f, 0.8f, 0.82f), 10, 4, grey, 0f, 90f);
-                mb.Cylinder(new Vector3(x, 7.6f, 2.0f), 0.05f, 0f, 0.6f, 5, gold, false);
+                Lathe(mb, new Vector3(x, 6.89f, 2.0f), OnionProfile(0.72f, 1.5f), 16, grey);
+                mb.Cylinder(new Vector3(x, 8.35f, 2.0f), 0.05f, 0f, 0.5f, 5, gold, false);
             }
             mb.Box(new Vector3(0f, 7.1f, -4f), new Vector3(12.5f, 0.2f, 10.5f), white);                            // cornice
             // the upper room, set back, and the dome over it
             mb.Box(new Vector3(0f, 8.8f, -4.5f), new Vector3(8.4f, 3.2f, 7f), white);
-            foreach (float x in new[] { -2.6f, 0f, 2.6f }) ArchPane(mb, new Vector3(x, 8.6f, -0.98f), 1.1f, 1.3f, 0.5f, glass, Vector3.forward);
+            foreach (float x in new[] { -2.6f, 0f, 2.6f }) DeepArchWindow(mb, new Vector3(x, 8.6f, -0.98f), 1.1f, 1.3f, 0.5f, glass, white);
             mb.Box(new Vector3(0f, 10.45f, -4.5f), new Vector3(8.9f, 0.18f, 7.5f), white);
             mb.Box(new Vector3(0f, 10.95f, -0.85f), new Vector3(8.9f, 0.08f, 0.12f), white);                       // terrace rail
             for (float x = -4.2f; x <= 4.21f; x += 0.42f) mb.Cylinder(new Vector3(x, 10.54f, -0.85f), 0.05f, 0.04f, 0.4f, 5, white, false);
             mb.Cylinder(new Vector3(0f, 10.54f, -4.5f), 2.75f, 2.75f, 0.9f, 16, white, true);
-            mb.Sphere(new Vector3(0f, 11.44f, -4.5f), new Vector3(2.95f, 2.75f, 2.95f), 16, 6, grey, 0f, 90f);
-            for (int k = 0; k < 16; k++)   // the dome's ribs
+            // the onion dome (3 Dec, was a half sphere): swells past the drum, a lotus band at its foot, ribs along it
+            Vector3 dc = new Vector3(0f, 11.44f, -4.5f);
+            var onion = OnionProfile(2.6f, 4.6f);
+            Lathe(mb, dc, onion, 32, grey);
+            mb.Cylinder(dc + Vector3.down * 0.05f, 2.95f, 2.75f, 0.25f, 32, white, true);                        // the lotus band
+            for (int k = 0; k < 16; k++)
             {
                 float a = k * Mathf.PI / 8f;
                 Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                Vector3 last = new Vector3(0f, 11.44f, -4.5f) + dir * 2.97f;
-                for (int s = 1; s <= 5; s++)
+                for (int s = 0; s + 1 < onion.Length - 1; s++)
                 {
-                    float la = s * 17f * Mathf.Deg2Rad;
-                    Vector3 p = new Vector3(0f, 11.44f + Mathf.Sin(la) * 2.77f, -4.5f) + dir * (Mathf.Cos(la) * 2.97f);
-                    mb.Limb(last, p, 0.045f, 0.045f, 4, white, false);
-                    last = p;
+                    Vector3 p0 = dc + dir * (onion[s].x + 0.03f) + Vector3.up * onion[s].y;
+                    Vector3 p1 = dc + dir * (onion[s + 1].x + 0.03f) + Vector3.up * onion[s + 1].y;
+                    mb.Limb(p0, p1, 0.05f, 0.05f, 4, white, false);
                 }
             }
-            Kalash(mb, new Vector3(0f, 14.1f, -4.5f), 0.8f, gold);
+            Kalash(mb, dc + Vector3.up * 4.5f, 0.9f, gold);
+            Khanda(mb, dc + Vector3.up * 6.0f, 0.9f, gold);
             foreach (float x in new[] { -3.9f, 3.9f }) foreach (float z in new[] { -7.7f, -1.3f })
             {
                 mb.Cylinder(new Vector3(x, 10.54f, z), 0.4f, 0.4f, 0.7f, 8, white, true);
-                mb.Sphere(new Vector3(x, 11.24f, z), new Vector3(0.5f, 0.55f, 0.5f), 8, 4, grey, 0f, 90f);
-                mb.Cylinder(new Vector3(x, 11.75f, z), 0.04f, 0f, 0.45f, 5, gold, false);
+                Lathe(mb, new Vector3(x, 11.24f, z), OnionProfile(0.42f, 0.95f), 12, grey);
+                mb.Cylinder(new Vector3(x, 12.15f, z), 0.04f, 0f, 0.45f, 5, gold, false);
             }
             // the yellow arch over the gate, the Nishan Sahib either side, the iron fence on its marble plinth
             const float gz = 10.4f;
@@ -469,6 +576,9 @@ namespace Nainital.EditorTools
                 mb.Box(new Vector3(x, 1.5f, gz), new Vector3(1.0f, 3.0f, 0.3f), yellow);
                 mb.Sphere(new Vector3(x, 2.1f, gz + 0.17f), new Vector3(0.36f, 0.36f, 0.04f), 10, 4, blue);       // the khanda roundel
                 Flag(mb, new Vector3(x * 1.22f, 0f, gz), 11f, Pal.Saffron);
+                // the Nishan Sahib: the pole wrapped in saffron cloth (the chola), the khanda on top
+                mb.Cylinder(new Vector3(x * 1.22f, 0.3f, gz), 0.12f, 0.1f, 8.6f, 8, S(Pal.Saffron), true);
+                Khanda(mb, new Vector3(x * 1.22f, 11.45f, gz), 0.7f, gold);
                 mb.Box(new Vector3(x * 1.62f, 0.4f, gz), new Vector3(4.0f, 0.8f, 0.5f), marble);
                 mb.Box(new Vector3(x * 1.62f, 2.1f, gz), new Vector3(4.0f, 0.06f, 0.06f), dark);
                 for (float s = -1.9f; s <= 1.91f; s += 0.24f) mb.Box(new Vector3(x * 1.62f + s, 1.5f, gz), new Vector3(0.04f, 1.4f, 0.04f), dark);
@@ -553,6 +663,82 @@ namespace Nainital.EditorTools
             }
         }
 
+        /// <summary>The masjid's portal in depth (3 Dec; Street View 29.39100 79.45364): a frame 0.8 m proud round the
+        /// big pointed arch so the arch reads as a deep iwan, cusps along its edge, the black-and-white checker inlay on
+        /// the frame, the carved wooden door in panels with brass studs, the white gate and steps down to the road.
+        /// p: the portal's front face (z).</summary>
+        static void PortalDepth(MeshBuilder mb, float p, Vector2 white, Vector2 dark, Vector2 wood, Vector2 gold, Vector2 marble)
+        {
+            const float hw = 1.7f, spring = 6.7f, apex = 8.7f, ow = 2.3f, top = 9.5f, fd = 0.8f;
+            float fz = p + fd;                                   // the frame's front face
+            foreach (float s in new[] { -1f, 1f })
+            {
+                mb.Box(new Vector3(s * (hw + ow) * 0.5f, spring * 0.5f, p + fd * 0.5f), new Vector3(ow - hw, spring, fd), white);   // jamb
+                // the spandrel over each half of the arch, front face, and the arch's soffit behind it
+                mb.Quad(new Vector3(s * ow, spring, fz), new Vector3(s * hw, spring, fz), new Vector3(0f, apex, fz), new Vector3(s * ow, apex, fz), white, Vector3.forward);
+                mb.Quad(new Vector3(s * ow, apex, fz), new Vector3(0f, apex, fz), new Vector3(0f, top, fz), new Vector3(s * ow, top, fz), white, Vector3.forward);
+                mb.Quad(new Vector3(s * ow, spring, p), new Vector3(s * ow, spring, fz), new Vector3(s * ow, top, fz), new Vector3(s * ow, top, p), white, Vector3.right * s);
+                Vector3 a = new Vector3(s * hw, spring, 0f), b = new Vector3(0f, apex, 0f);
+                mb.Quad(a + Vector3.forward * p, a + Vector3.forward * fz, b + Vector3.forward * fz, b + Vector3.forward * p, white, Vector3.down + Vector3.right * -s);
+                // cusps along the arch edge, and down the jamb's inner edge
+                for (int k = 0; k <= 6; k++)
+                {
+                    Vector3 c = Vector3.Lerp(a, b, k / 6f) + new Vector3(-s * 0.12f, -0.1f, fz - 0.03f);
+                    mb.Sphere(c, new Vector3(0.17f, 0.17f, 0.07f), 6, 3, white);
+                }
+                for (float y = 1.2f; y < spring; y += 0.9f)
+                    mb.Sphere(new Vector3(s * (hw - 0.04f), y, fz - 0.03f), new Vector3(0.06f, 0.2f, 0.05f), 6, 3, white);
+            }
+            mb.Box(new Vector3(0f, top + 0.12f, p + fd * 0.5f + 0.05f), new Vector3(ow * 2f + 0.3f, 0.24f, fd + 0.1f), white);   // cornice
+            // the checker inlay: a band of black squares on alternate cells up both jambs and over the top
+            const float cs = 0.24f;
+            for (int i = 0; ; i++)
+            {
+                float y = 0.3f + i * cs;
+                if (y > top - 0.2f) break;
+                for (int j = 0; j < 2; j++)
+                    if (((i + j) & 1) == 0)
+                        foreach (float s in new[] { -1f, 1f })
+                        {
+                            float x = s * (ow - 0.06f - cs * 0.5f - j * cs);   // on the jamb / outer spandrel, clear of the arch
+                            mb.Box(new Vector3(x, y, fz + 0.01f), new Vector3(cs, cs, 0.02f), dark);
+                        }
+            }
+            for (float x = -ow + 0.06f + cs * 0.5f; x < ow - 0.06f; x += cs)
+                for (int j = 0; j < 2; j++)
+                    if ((Mathf.RoundToInt((x + ow) / cs) + j & 1) == 0)
+                        mb.Box(new Vector3(x, top - 0.12f - j * cs, fz + 0.01f), new Vector3(cs, cs, 0.02f), dark);
+            // the carved door: two leaves of raised panels, a dark meeting line, brass studs
+            const float dz = 0.1f;
+            for (int leaf = 0; leaf < 2; leaf++)
+            {
+                float lx = leaf == 0 ? -0.5f : 0.5f;
+                for (int r = 0; r < 4; r++)
+                {
+                    float y = 0.45f + r * 0.72f;
+                    mb.Box(new Vector3(lx, y, p + dz + 0.03f), new Vector3(0.72f, 0.55f, 0.06f), wood);
+                    mb.Box(new Vector3(lx, y, p + dz + 0.07f), new Vector3(0.5f, 0.35f, 0.04f), wood);
+                    foreach (float sx in new[] { -0.3f, 0.3f }) mb.Sphere(new Vector3(lx + sx, y + 0.24f, p + dz + 0.07f), Vector3.one * 0.03f, 5, 3, gold);
+                }
+            }
+            mb.Box(new Vector3(0f, 1.5f, p + dz + 0.04f), new Vector3(0.04f, 3.0f, 0.08f), dark);
+            // the white gate at the plinth's front, and steps down to the road
+            const float gz = 8.25f;
+            foreach (float s in new[] { -1f, 1f })
+            {
+                Vector3 gp = new Vector3(s * 3.9f, 0f, gz);
+                mb.Box(gp + Vector3.up * 1.6f, new Vector3(0.7f, 3.2f, 0.7f), white);
+                mb.Box(gp + Vector3.up * 3.25f, new Vector3(0.9f, 0.12f, 0.9f), white);
+                mb.Sphere(gp + Vector3.up * 3.3f, new Vector3(0.38f, 0.5f, 0.38f), 8, 4, white, 0f, 90f);
+                mb.Cylinder(gp + Vector3.up * 3.75f, 0.03f, 0f, 0.3f, 4, gold, false);
+            }
+            for (int k = 0; k < 3; k++)
+            {
+                float stepTop = -0.17f * (k + 1);   // each one a riser lower, out towards the road
+                mb.Box(new Vector3(0f, stepTop - 0.3f, 8.5f + 0.19f + k * 0.38f), new Vector3(7.2f + k * 0.4f, 0.6f, 0.38f), marble);
+            }
+        }
+
         // ------------------------------------------------------------------ Jama Masjid
         static void JamaMasjid(MeshBuilder mb, float depth)
         {
@@ -569,6 +755,17 @@ namespace Nainital.EditorTools
                 mb.Box(jc + jn * 0.06f, new Vector3(1.55f, 2.9f, 0.05f), jq, white);
                 mb.Box(jc + Vector3.down * 0.35f + jn * 0.09f, new Vector3(0.95f, 1.9f, 0.05f), jq, jali);
                 ArchPane(mb, jc + Vector3.up * 0.9f + jn * 0.12f, 0.95f, 0.6f, 0.55f, jali, jn);
+                // depth (3 Dec): pilasters proud of the wall either side, a sill, cusps along the head
+                foreach (float s in new[] { -1f, 1f })
+                    mb.Box(jc + jq * new Vector3(s * 0.88f, 0f, 0f) + jn * 0.16f, new Vector3(0.16f, 3.1f, 0.3f), jq, white);
+                mb.Box(jc + Vector3.down * 1.38f + jn * 0.18f, new Vector3(1.9f, 0.12f, 0.36f), jq, white);
+                Vector3 jr = jq * Vector3.right;
+                for (int k = 0; k <= 4; k++)
+                {
+                    float t = k / 4f, side = t < 0.5f ? -1f : 1f, f = Mathf.Abs(t - 0.5f) * 2f;   // up one slope, down the other
+                    Vector3 cp = jc + Vector3.up * (0.9f + 0.3f + (1f - f) * 0.55f) + jr * (side * f * 0.475f) + jn * 0.14f;
+                    mb.Sphere(cp, new Vector3(0.11f, 0.11f, 0.05f), 6, 3, white);
+                }
             }
             void Chajja(float cy, float cz, float cw, float xc)   // a projecting slab with a row of lobes under its edge
             {
@@ -616,6 +813,7 @@ namespace Nainital.EditorTools
             mb.Box(new Vector3(0f, 5.0f, p + 0.03f), new Vector3(4.4f, 9.0f, 0.04f), white);
             ArchPane(mb, new Vector3(0f, 3.4f, p + 0.06f), 3.4f, 6.6f, 2.0f, shade, Vector3.forward);
             ArchPane(mb, new Vector3(0f, 1.6f, p + 0.08f), 2.0f, 3.2f, 1.0f, wood, Vector3.forward);
+            PortalDepth(mb, p, white, dark, wood, gold, M(Atlas.MatMarble));
             mb.Box(new Vector3(0f, 11.05f, zf + 0.5f), new Vector3(6.2f, 0.9f, 0.3f), white);
             foreach (float x in new[] { -3.1f, 3.1f })
             {
