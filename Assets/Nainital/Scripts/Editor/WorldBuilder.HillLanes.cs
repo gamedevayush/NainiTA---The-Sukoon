@@ -235,7 +235,8 @@ namespace Nainital.EditorTools
             if (HillWays.Count == 0) return;
             var parent = new GameObject("Hill lanes: stairs").transform;
             parent.SetParent(ctx.worldRoot, false);
-            var mat = PhotoMaterial("concrete_floor_worn_001", "M_HillStairs", new Color(0.86f, 0.85f, 0.82f), 0.2f) ?? ctx.mats.paver;
+            // lifted: the scan at 0.86 read almost black on the treads in the first build's shots (3 Dec)
+            var mat = PhotoMaterial("concrete_floor_worn_001", "M_HillStairs", new Color(1.45f, 1.42f, 1.36f), 0.2f) ?? ctx.mats.paver;
             var chunks = new Dictionary<Vector2Int, MeshBuilder>();
             MeshBuilder Chunk(Vector2 p)
             {

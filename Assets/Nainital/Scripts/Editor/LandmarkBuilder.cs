@@ -768,8 +768,8 @@ namespace Nainital.EditorTools
                 SinghSabhaGurudwara(mb, s.depth);
                 // gold letters on the white band either side of the gate portal (the owner's short); the viewer's left is +x
                 var goldLetters = new Color(0.95f, 0.72f, 0.25f);
-                Words(s, "GURUDWARA SHRI", new Vector3(3.95f, 4.25f, 1.11f), 0.36f, goldLetters);
-                Words(s, "GURU SINGH SABHA", new Vector3(-3.95f, 4.25f, 1.11f), 0.36f, goldLetters);
+                Words(s, "GURUDWARA SHRI", new Vector3(4.3f, 4.25f, 1.11f), 0.3f, goldLetters);   // clear of the portal's sides (x 2.0-2.45)
+                Words(s, "GURU SINGH SABHA", new Vector3(-4.3f, 4.25f, 1.11f), 0.3f, goldLetters);
                 Shot("WorshipShot Gurudwara", s, new Vector3(2.5f, 2.2f, 24f), new Vector3(0f, 6.5f, 0f));
             }, 30f, gurFace);
             Make("Church", "St. Francis Church", 15f, (mb, s) =>
