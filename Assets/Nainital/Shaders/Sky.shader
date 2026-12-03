@@ -105,7 +105,7 @@ Shader "Nainital/Sky"
                 float blueHour = saturate(1.0 - abs(sunElB + 6.5) / 7.0);   // the sun -13.5 .. +0.5 degrees
                 float3 bh = lerp(float3(0.05, 0.09, 0.27), float3(0.22, 0.2, 0.42), hb);
                 col = lerp(col, bh, blueHour * clearB * 0.85);
-                col = max(col, lerp(float3(0.006, 0.012, 0.034), float3(0.014, 0.02, 0.045), hb) * _NightFactor * (0.4 + 0.6 * clearB));
+                col = max(col, lerp(float3(0.01, 0.02, 0.058), float3(0.026, 0.036, 0.08), hb) * _NightFactor * (0.4 + 0.6 * clearB));
 
                 // sunset / sunrise glow towards the sun
                 float sunLow = saturate(1.0 - abs(sun.y) * 3.5);

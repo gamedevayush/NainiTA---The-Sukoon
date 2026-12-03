@@ -157,7 +157,14 @@ namespace Nainital
         static GameObject Plate(Vector3 table, ShopItem meal)
         {
             var mb = new MeshBuilder();
-            Vector2 white = Atlas.SolidUV(Pal.ShirtWhite), food = Atlas.SolidUV(meal != null && meal.id.Contains("pizza") ? Pal.Saffron : meal != null && meal.id.Contains("chai") ? Pal.WoodLight : Pal.JacketYellow);
+            string id = meal != null ? meal.id : "";
+            int foodPal = id.Contains("pizza") || id.Contains("biryani") || id.Contains("paneer") ? Pal.Saffron
+                        : id.Contains("chai") || id.Contains("coffee") || id.Contains("shake") ? Pal.WoodLight
+                        : id.Contains("icecream") || id.Contains("softy") || id.Contains("pastry") ? Pal.SareePink
+                        : id.Contains("brownie") || id.Contains("waffle") || id.Contains("dalmakhani") || id.Contains("kebab") ? Pal.WoodDark
+                        : id.Contains("burger") || id.Contains("fries") || id.Contains("garlic") ? Pal.BoatYellow
+                        : Pal.JacketYellow;
+            Vector2 white = Atlas.SolidUV(Pal.ShirtWhite), food = Atlas.SolidUV(foodPal);
             mb.Cylinder(new Vector3(0f, 0f, 0f), 0.13f, 0.12f, 0.015f, 14, white, true);
             mb.Cylinder(new Vector3(0f, 0.015f, 0f), 0.09f, 0.07f, 0.03f, 12, food, true);
             mb.Cylinder(new Vector3(0.2f, 0f, 0.05f), 0.04f, 0.035f, 0.09f, 10, white, true);

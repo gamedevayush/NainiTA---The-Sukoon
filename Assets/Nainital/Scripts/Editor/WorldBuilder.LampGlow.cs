@@ -91,12 +91,12 @@ namespace Nainital.EditorTools
             lampGlowMat.shader = sh;
 
             var cells = new Dictionary<Vector2Int, (List<Vector3> v, List<Color> c, List<Vector2> uv, List<Vector2> uv2, List<int> t)>();
-            void Halo(Vector3 at, Color col, float size)
+            void Halo(Vector3 at, Color col, float size, float farFrom = 0f)
             {
                 var key = new Vector2Int(Mathf.FloorToInt(at.x / 250f), Mathf.FloorToInt(at.z / 250f));
                 if (!cells.TryGetValue(key, out var m)) { m = (new List<Vector3>(), new List<Color>(), new List<Vector2>(), new List<Vector2>(), new List<int>()); cells[key] = m; }
                 int b = m.v.Count;
-                for (int k = 0; k < 4; k++) { m.v.Add(at); m.c.Add(col); m.uv2.Add(new Vector2(size, 0f)); }
+                for (int k = 0; k < 4; k++) { m.v.Add(at); m.c.Add(col); m.uv2.Add(new Vector2(size, farFrom)); }
                 m.uv.Add(new Vector2(0, 0)); m.uv.Add(new Vector2(1, 0)); m.uv.Add(new Vector2(1, 1)); m.uv.Add(new Vector2(0, 1));
                 m.t.AddRange(new[] { b, b + 1, b + 2, b, b + 2, b + 3 });
             }
@@ -140,6 +140,35 @@ namespace Nainital.EditorTools
             }
             // the bulbs by the doors: a small warm halo each (no lake streak: they are small)
             foreach (var pl in ctx.porchLights) Halo(pl, new Color(2.2f, 1.6f, 0.95f, 1f), 0.28f);
+            // the houses' lit windows from far off (owner, 3 Dec 2026, night photos from Naina / Cheena Peak: the whole bowl
+            // glitters with warm points): a point a little in front of some windows, one storey at a time, shown only past
+            // ~180 m (Shaders/LampGlow: uv2.y) where the real lit windows are a pixel or less. Mostly warm, some white
+            // tubes / LEDs. The shader keeps the hour's share lit (as NainitalRooms.hlsl), so after midnight most go dark.
+            int windowDots = 0;
+            foreach (var hb in HouseBoxes)
+            {
+                uint hs = (uint)(Mathf.RoundToInt(hb.c.x * 7.1f) * 73856093 ^ Mathf.RoundToInt(hb.c.y * 5.3f) * 19349663);
+                float Rnd() { hs ^= hs << 13; hs ^= hs >> 17; hs ^= hs << 5; return (hs & 0xFFFFFF) / 16777216f; }
+                Quaternion q = Quaternion.Euler(0f, hb.yaw, 0f);
+                int floors = Mathf.Clamp(hb.levels, 1, 6);
+                bool big = hb.w * hb.d > 70f;
+                for (int k = 0; k < floors; k++)
+                    for (int side = 0; side < (big ? 2 : 1); side++)
+                    {
+                        if (Rnd() > 0.7f) continue;
+                        int face = (int)(Rnd() * 4f) & 3;
+                        bool alongW = (face & 1) == 0;
+                        float half = alongW ? hb.d * 0.5f : hb.w * 0.5f, span = alongW ? hb.w : hb.d;
+                        Vector3 n = q * (face == 0 ? Vector3.forward : face == 1 ? Vector3.right : face == 2 ? Vector3.back : Vector3.left);
+                        Vector3 t = q * (alongW ? Vector3.right : Vector3.forward);
+                        Vector3 at = new Vector3(hb.c.x, hb.street + k * BuildingKit.FloorH + 1.55f, hb.c.y) + n * (half + 0.35f) + t * ((Rnd() - 0.5f) * span * 0.7f);
+                        float r = Rnd();
+                        Color c = r < 0.72f ? new Color(2.4f, 1.62f, 0.86f, 1f) : r < 0.93f ? new Color(2.1f, 1.95f, 1.6f, 1f) : new Color(1.6f, 1.9f, 2.3f, 1f);
+                        Halo(at, c * Mathf.Lerp(0.75f, 1.15f, Rnd()), 0.45f, 180f);
+                        windowDots++;
+                    }
+            }
+            Debug.Log($"[Nainital] far window lights: {windowDots} on {HouseBoxes.Count} houses");
             var root = new GameObject("Lamp glow (night)").transform;
             root.SetParent(parent, false);
             int idx = 0;

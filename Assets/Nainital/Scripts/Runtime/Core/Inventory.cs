@@ -241,6 +241,20 @@ namespace Nainital
             N("meal_pakode", "Pakode", 70, 0.3f, 10f);
             N("meal_bhatt", "Bhatt ki churkani aur bhaat", 150, 0.65f, 24f);
             N("meal_softy", "Softy ice cream", 50, 0.1f, 4f);
+            // the Mall Road eateries you walk into (3 Dec 2026, Editor/LandmarkBuilder.Eateries.cs)
+            N("meal_garlicbread", "Garlic bread", 120, 0.3f, 6f);
+            N("meal_pasta", "White sauce pasta", 180, 0.5f, 14f);
+            N("meal_pastry", "Chocolate pastry", 90, 0.2f, 5f);
+            N("meal_burger", "Masala burger", 120, 0.5f, 12f);
+            N("meal_fries", "Masala fries", 90, 0.3f, 6f);
+            N("meal_shake", "Cold coffee shake", 120, 0.2f, 6f);
+            N("meal_icecream", "Ice cream sundae", 110, 0.15f, 5f);
+            N("meal_waffle", "Chocolate waffle", 150, 0.35f, 6f);
+            N("meal_brownie", "Brownie with ice cream", 160, 0.3f, 5f);
+            N("meal_dalmakhani", "Dal makhani aur naan", 160, 0.65f, 22f);
+            N("meal_paneer", "Paneer butter masala", 220, 0.7f, 24f);
+            N("meal_biryani", "Biryani", 220, 0.75f, 24f);
+            N("meal_kebab", "Seekh kebab", 200, 0.5f, 18f);
         }
     }
 

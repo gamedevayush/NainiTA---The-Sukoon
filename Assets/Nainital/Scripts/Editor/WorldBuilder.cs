@@ -232,6 +232,7 @@ namespace Nainital.EditorTools
             Step("Fire station plan", () => LandmarkBuilder.PlanFireStation(ctx));   // keeps its footprint clear (LandmarkBuilder.FireStation.cs, 22 Nov)
             Step("House plan (Zoo Road)", () => LandmarkBuilder.PlanHouse(ctx));   // the player's house replaces the one house on its spot (LandmarkBuilder.House.cs)
             Step("Pump and sit-out plans", () => { LandmarkBuilder.PlanPetrolPumps(ctx); LandmarkBuilder.PlanRestaurants(ctx); });   // the houses skip their ground (PetrolPumps.cs, Shops.cs)
+            Step("Mall Road eateries plan (restaurants you walk into)", () => LandmarkBuilder.PlanEateries(ctx));   // LandmarkBuilder.Eateries.cs (3 Dec): picks the houses, digs their rooms
             BuildingKit.ShopFront = (p, n, w) => ctx.shopFronts.Add((p, n, w));
             BuildingKit.Ground = p => ctx.H(p);   // plinths and aprons follow the real ground
             Step("Buildings", () => BuildBuildings(ctx));
@@ -785,6 +786,8 @@ namespace Nainital.EditorTools
         /// (skipped houses, G.O.A.N. boxes and houses whose floors were changed are not / are as built). 24 Nov 2026:
         /// Mall Road's balconies took the data's floors from the deck's height and floated over shorter houses.</summary>
         internal static readonly Dictionary<int, (float street, int levels)> BuiltHouses = new Dictionary<int, (float street, int levels)>();
+        /// <summary>Every house that stands (the ordinary and the G.O.A.N. ones), for its far window lights (BuildLampGlow).</summary>
+        internal static readonly List<(Vector2 c, float w, float d, float yaw, float street, int levels)> HouseBoxes = new List<(Vector2, float, float, float, float, int)>();
 
         static void BuildBuildings(WorldCtx ctx)
         {
@@ -804,6 +807,7 @@ namespace Nainital.EditorTools
             var h = ctx.world.houses;
             int count = 0, highCount = 0, colonialCount = 0, rooftopCount = 0;
             BuiltHouses.Clear();
+            HouseBoxes.Clear();
             PrepareHighStreet(ctx);
             for (int i = 0; i + 8 < h.Length; i += 9)
             {
@@ -851,11 +855,12 @@ namespace Nainital.EditorTools
                     colonialCount++;
                 }
                 HighStreetOccupy(c, Mathf.Sqrt(w * w + d * d) * 0.5f * 0.8f);
+                HouseBoxes.Add((c, w, d, yaw, gMax - 0.25f, levels));
                 // roof type 2: the satellite photo shows a coloured tin roof here and its colour is in the data
                 // (Tools/roof_colours_from_satellite.py, 15 Nov): a sloped tin roof in that colour, never a flat terrace or a
                 // G.O.A.N. box, whatever the street
                 bool photoTin = h[i + 8] > 1.5f;
-                if (!lowOnly && !high && !colonial && !photoTin && TryGoanHouse(ctx, i / 9, c, w, d, yaw, gMin, gMax, shop, Chunk(c)[0])) { count++; continue; }
+                if (!lowOnly && !high && !colonial && !photoTin && !LandmarkBuilder.IsEateryHouse(i / 9) && !LandmarkBuilder.IsEaterySkip(i / 9) && TryGoanHouse(ctx, i / 9, c, w, d, yaw, gMin, gMax, shop, Chunk(c)[0])) { count++; continue; }
                 // a rooftop cafe on some of the front row along Mall Road's busy stretches (user, 2026-11-17: "kuch rooftop
                 // cafe"; WorldBuilder.MallFronts.cs): a flat roof for it
                 bool rooftop = colonial && w > 5f && d > 5f && MallBusy(MallVideoSeconds(ctx, c)) && ((uint)(i / 9) * 2246822519u >> 20) % 100u < 28u;
@@ -867,6 +872,29 @@ namespace Nainital.EditorTools
                     colonial = colonial, rooftopCafe = rooftop,
                 };
                 var ch = Chunk(c);
+                if (LandmarkBuilder.IsEaterySkip(i / 9))
+                {
+                    // a house of the data standing inside an eatery's room (the generated rows overlap): left out, its
+                    // random picks still drawn so the rest of the town stays as it was
+                    var keepFront = BuildingKit.ShopFront;
+                    BuildingKit.ShopFront = null;
+                    BuildingKit.House(new MeshBuilder(), new MeshBuilder(), c, w, d, yaw, levels, gMin, gMax, st, ctx.rng);
+                    BuildingKit.ShopFront = keepFront;
+                    continue;
+                }
+                if (LandmarkBuilder.IsEateryHouse(i / 9))
+                {
+                    // a restaurant you walk into on the ground floor (owner, 3 Dec 2026; LandmarkBuilder.Eateries.cs). The house
+                    // still goes through BuildingKit once, unseen, so every later house's random picks stay as they were
+                    var keepFront = BuildingKit.ShopFront;
+                    BuildingKit.ShopFront = null;
+                    BuildingKit.House(new MeshBuilder(), new MeshBuilder(), c, w, d, yaw, levels, gMin, gMax, st, ctx.rng);
+                    BuildingKit.ShopFront = keepFront;
+                    float floor = LandmarkBuilder.BuildEateryHouse(ctx, i / 9, ch[0], ch[1], c, w, d, yaw, levels, st);
+                    BuiltHouses[i / 9] = (floor, levels);
+                    count++;
+                    continue;
+                }
                 BuildingKit.House(ch[0], ch[1], c, w, d, yaw, levels, gMin, gMax, st, ctx.rng);
                 BuiltHouses[i / 9] = (gMax - 0.25f, levels);   // what really stands (Mall Road's balconies hang on it)
                 count++;
@@ -1308,7 +1336,7 @@ namespace Nainital.EditorTools
             var night = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(night, nightPath);
             var nca = night.Add<ColorAdjustments>(true);
-            nca.postExposure.Override(0.1f);
+            nca.postExposure.Override(0.35f);   // 0.1 until 3 Dec 2026 (owner: "dark jyada hora hai")
             nca.colorFilter.Override(new Color(0.82f, 0.9f, 1f));
             nca.saturation.Override(-6f);
             nca.contrast.Override(12f);

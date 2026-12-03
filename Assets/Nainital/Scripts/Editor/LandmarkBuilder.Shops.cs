@@ -48,6 +48,7 @@ namespace Nainital.EditorTools
 
         internal static void BuildShopsAndRestaurants(WorldCtx ctx)
         {
+            ReportEateries();   // the Mall Road eateries (LandmarkBuilder.Eateries.cs) were built in the house loop
             Physics.SyncTransforms();
             var parent = new GameObject("Shops and restaurants").transform;
             parent.SetParent(ctx.worldRoot, false);

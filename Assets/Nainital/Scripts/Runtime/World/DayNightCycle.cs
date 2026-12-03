@@ -140,7 +140,7 @@ namespace Nainital
                 sun.color = useMoon ? moonCol : sunCol;
                 // the moon a little stronger than before (0.07: away from a lamp a street was black - owner, 21 Nov 2026: "raat ki
                 // overall lighting... bahut area blackout ya dimmed hain")
-                sun.intensity = (useMoon ? 0.2f : Mathf.Lerp(0.3f, 1.8f, day)) * fade * weatherDim + flash * 3f;   // a mountain sun, with less ambient below
+                sun.intensity = (useMoon ? 0.27f : Mathf.Lerp(0.3f, 1.8f, day)) * fade * weatherDim + flash * 3f;   // a mountain sun, with less ambient below
                 float oc = WeatherSystem.Instance ? WeatherSystem.Instance.Overcast : 0f;
                 sun.color = Color.Lerp(sun.color, new Color(0.8f, 0.82f, 0.85f), oc);   // what gets through cloud is grey
                 if (flash > 0f) sun.color = Color.Lerp(sun.color, new Color(0.8f, 0.85f, 1f), flash);
@@ -148,15 +148,18 @@ namespace Nainital
                 sun.shadowStrength = Mathf.Max(ShadowMin, Mathf.Lerp(useMoon ? 0.55f : 0.72f, 0.08f, oc));
             }
 
+            // (3 Dec 2026, owner: "dark jyada hora hai game me..ek base hlka sa light nhi dektte poore game me?" - night
+            // ambient x1.6, moon 0.2 -> 0.27, night haze a lighter navy, night grade +0.25 exposure, sky floor a deeper blue)
             // Ambient (trilight): at night a moonlit blue - the lamps, windows and headlights still carry the town, but a street
             // between two lamps, a lane without one, the wall of a house read in the moonlight instead of going black (the
             // old 0.016 / 0.01 / 0.004: owner, 21 Nov 2026: "abhi bhi bahut area balckout ya dimmed hain")
             // daylight ambient lowered (15 Nov, photoreal pass): a strong flat fill took the shape out of every wall and slope
             // (at 0.46 / 0.38 / 0.16 the streets in shade went near black: skylight still lights a shaded street well)
-            Color skyDay = new Color(0.52f, 0.62f, 0.78f), skyNight = new Color(0.07f, 0.083f, 0.12f), skyGold = new Color(0.75f, 0.5f, 0.4f);
-            Color eqDay = new Color(0.45f, 0.47f, 0.45f), eqNight = new Color(0.046f, 0.054f, 0.077f);
-            Color grDay = new Color(0.20f, 0.21f, 0.16f), grNight = new Color(0.018f, 0.019f, 0.025f);
+            Color skyDay = new Color(0.52f, 0.62f, 0.78f), skyNight = new Color(0.11f, 0.13f, 0.19f), skyGold = new Color(0.75f, 0.5f, 0.4f);
+            Color eqDay = new Color(0.45f, 0.47f, 0.45f), eqNight = new Color(0.075f, 0.088f, 0.125f);
+            Color grDay = new Color(0.20f, 0.21f, 0.16f), grNight = new Color(0.03f, 0.032f, 0.042f);
             if (nightVolume) nightVolume.weight = Mathf.SmoothStep(0f, 1f, NightFactor);
+            ProbeLighting.Blend(NightFactor);   // the baked bounce: day -> night (Editor/ProbeGI.cs; no-op without APV)
             // overcast (rain, fog, cloud: WeatherSystem.Overcast): the sun's share comes back as an even grey light from the
             // whole sky - flat, shadowless, a little dimmer, no blue in it (owner, 23 Nov 2026: "baarish me bhi dhoop hai hlki")
             float overcast = WeatherSystem.Instance ? WeatherSystem.Instance.Overcast : 0f;
@@ -187,7 +190,7 @@ namespace Nainital
             // aerial-perspective haze for the full-screen atmosphere pass
             // the golden hour's haze on the hills a cool mauve-blue (the photos' dark ridges against an orange sky), the orange
             // only towards the sun (_SunHazeColor)
-            Color hz = Color.Lerp(Color.Lerp(new Color(0.017f, 0.021f, 0.033f), new Color(0.60f, 0.70f, 0.85f), day), new Color(0.5f, 0.46f, 0.56f), golden * 0.6f);   // night: the ridges stand out against a moonlit haze
+            Color hz = Color.Lerp(Color.Lerp(new Color(0.026f, 0.034f, 0.058f), new Color(0.60f, 0.70f, 0.85f), day), new Color(0.5f, 0.46f, 0.56f), golden * 0.6f);   // night: the ridges stand out against a moonlit haze
             hz = Color.Lerp(hz, new Color(0.62f, 0.65f, 0.68f) * Mathf.Lerp(0.15f, 1f, day), wFog * 0.7f);
             bool moonUp = elev < -2f;
             Color scatter = moonUp ? new Color(0.02f, 0.025f, 0.04f)
