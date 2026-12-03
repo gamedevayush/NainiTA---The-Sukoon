@@ -263,6 +263,7 @@ namespace Nainital.EditorTools
             Step("Roads into the terrain", () => FinishRoadMask(ctx));
             Step("Kaladhungi road as on Street View (bushes, trees, barriers, roadside houses)", () => BuildStreetViewRoad(ctx));   // WorldBuilder.StreetViewRoad.cs (23 Nov): on the final ground
             Step("City Joggers Park (open gym)", () => LandmarkBuilder.BuildJoggersPark(ctx));
+            Step("Empty ground round the lake: bushes and litter", () => FillEmptyGround(ctx));   // WorldBuilder.FillEmpty.cs (3 Dec)
             Step("DSA road: wall, railing, stairs (on the final ground)", () => BuildDsaRoad(ctx));   // WorldBuilder.DsaRoad.cs (23 Nov)
             Step("One-way barricades (Mallital pair)", () => BuildOneWayBarricades(ctx));   // WorldBuilder.OneWay.cs (24 Nov; off 24-26 Nov)
             // (owner, 26 Nov 2026: back in their places, each barricade and each board one movable object)
