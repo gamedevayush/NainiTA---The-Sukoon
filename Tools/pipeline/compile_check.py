@@ -10,7 +10,9 @@ then Assembly-CSharp-Editor against it. Prints the errors (warnings with --warn)
 import glob, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-UNITY = r"C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data"
+UNITY = next((p for p in (r"C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data",
+                          r"D:\Unity\Hub\Editor\6000.3.28f1\Editor\Data")   # the second PC has 6000.3.28 only (3 Dec 2026)
+              if os.path.isdir(p)), r"C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data")
 DOTNET = os.path.join(UNITY, "NetCoreRuntime", "dotnet.exe")
 CSC = os.path.join(UNITY, "DotNetSdkRoslyn", "csc.dll")
 

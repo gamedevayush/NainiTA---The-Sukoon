@@ -710,9 +710,11 @@ namespace Nainital.EditorTools
                 MakeAt(poi.Value, face, title, radius, build, zoneR, signLocal, !bearing.HasValue, bearing.HasValue);
             }
 
-            void MakeAt(Vector2 at, Vector2 face, string title, float radius, System.Action<MeshBuilder, Site> build, float zoneR, Vector3? signLocal = null, bool clearRoads = false, bool lookout = false)
+            void MakeAt(Vector2 at, Vector2 face, string title, float radius, System.Action<MeshBuilder, Site> build, float zoneR, Vector3? signLocal = null, bool clearRoads = false, bool lookout = false) =>
+                MakeOnSite(MakeSite(ctx, at, face, radius, 14f, clearRoads || lookout ? title : null, lookout), title, radius, build, zoneR, signLocal);
+
+            void MakeOnSite(Site site, string title, float radius, System.Action<MeshBuilder, Site> build, float zoneR, Vector3? signLocal = null)
             {
-                var site = MakeSite(ctx, at, face, radius, 14f, clearRoads || lookout ? title : null, lookout);
                 var mb = new MeshBuilder { M = Matrix4x4.TRS(site.origin, site.rot, Vector3.one) };
                 build(mb, site);
                 Emit(ctx, title, site, mb, parent);
@@ -738,7 +740,16 @@ namespace Nainital.EditorTools
                 m.transform.SetPositionAndRotation(p, Quaternion.LookRotation(s.origin + s.rot * look - p));
             }
 
-            Make("Naina Devi", "Naina Devi Mandir", 12f, (mb, s) =>
+            // Naina Devi: on the site its plan step laid out behind the gate, the court below the square (LandmarkBuilder.NainaDevi.cs)
+            if (nainaSite.HasValue)
+                MakeOnSite(nainaSite.Value, "Naina Devi Mandir", 12f, (mb, s) =>
+                {
+                    KeepNainaCourtClear(ctx, s);
+                    NainaDeviTemple(mb, s.depth);
+                    Shot("WorshipShot Naina Devi", s, new Vector3(1.2f, nainaDrop + 1.7f, -19.4f), new Vector3(-3f, 3.5f, 0f));
+                    Shot("WorshipShot Naina Devi court", s, new Vector3(9f, 1.7f, 9f), new Vector3(-5f, 4f, -3f));
+                }, 45f, new Vector3(11.5f, 0f, -4f));
+            else Make("Naina Devi", "Naina Devi Mandir", 12f, (mb, s) =>
             {
                 // the court in front (LandmarkBuilder.Worship.cs NainaDeviCourt): the ground there no higher than the court,
                 // no tree or house on it
@@ -755,7 +766,10 @@ namespace Nainital.EditorTools
             Make("Gurudwara", "Gurudwara Sri Guru Singh Sabha", 10f, (mb, s) =>
             {
                 SinghSabhaGurudwara(mb, s.depth);
-                Words(s, "GURUDWARA SRI GURU SINGH SABHA, NAINITAL", new Vector3(0f, 4.25f, 1.11f), 0.34f, Color.white);
+                // gold letters on the white band either side of the gate portal (the owner's short); the viewer's left is +x
+                var goldLetters = new Color(0.95f, 0.72f, 0.25f);
+                Words(s, "GURUDWARA SHRI", new Vector3(3.95f, 4.25f, 1.11f), 0.36f, goldLetters);
+                Words(s, "GURU SINGH SABHA", new Vector3(-3.95f, 4.25f, 1.11f), 0.36f, goldLetters);
                 Shot("WorshipShot Gurudwara", s, new Vector3(2.5f, 2.2f, 24f), new Vector3(0f, 6.5f, 0f));
             }, 30f, gurFace);
             Make("Church", "St. Francis Church", 15f, (mb, s) =>

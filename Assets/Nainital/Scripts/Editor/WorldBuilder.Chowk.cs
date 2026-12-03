@@ -123,6 +123,7 @@ namespace Nainital.EditorTools
                 Vector2 m = (a + b) * 0.5f, t = (b - a).normalized, outN = new Vector2(t.y, -t.x);
                 if (Geo.PointInPolygon(Chowk, m + outN * 0.5f)) outN = -outN;
                 if (Clearance(ctx).Blocked(m + outN * 1.0f, 0.2f)) continue;   // a road leaves here: open
+                if (LandmarkBuilder.NearNainaStairs(m + outN * 0.5f, 1.2f)) continue;   // the temple's steps down into its court
                 bool nearStairs = false;
                 foreach (var s in stairsAt) if ((s - m).sqrMagnitude < 2.5f * 2.5f) { nearStairs = true; break; }
                 if (nearStairs) continue;

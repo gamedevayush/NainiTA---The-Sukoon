@@ -95,6 +95,60 @@ namespace Nainital.EditorTools
             shutDepths.Clear();
         }
 
+        // ================================================================== before the house loop
+        static readonly HashSet<int> dupSkip = new HashSet<int>();
+        internal static bool IsDuplicateSkip(int id) => dupSkip.Contains(id);
+
+        /// <summary>
+        /// One house where the data has two on one spot (3 Dec 2026 audit: 18 of the 26 shut fronts had another house of the
+        /// data standing over the front itself - the satellite footprints of Overture and Google's Open Buildings both there,
+        /// the room behind found no depth). Near Upper Mall, of two houses whose rectangles share 45 % or more of the
+        /// smaller one, the smaller is left out (in the house loop, after its random picks are drawn, so the rest of the town
+        /// stays as it was). An eatery's house and the houses its plan already left out are not touched.
+        /// </summary>
+        internal static void PlanDuplicates(WorldCtx ctx)
+        {
+            dupSkip.Clear();
+            var h = ctx.world.houses;
+            var near = new List<(int id, Vector2 c, float w, float d, Vector2 r, Vector2 f)>();
+            for (int i = 0; i + 8 < h.Length; i += 9)
+            {
+                var c = new Vector2(h[i], h[i + 1]);
+                int id = i / 9;
+                if (!WorldBuilder.OnUpperMall(ctx, c, 30f) || LandmarkBuilder.IsEateryHouse(id) || LandmarkBuilder.IsEaterySkip(id)) continue;
+                Quaternion q = Quaternion.Euler(0f, h[i + 4], 0f);
+                Vector3 r = q * Vector3.right, f = q * Vector3.forward;
+                near.Add((id, c, h[i + 2], h[i + 3], new Vector2(r.x, r.z), new Vector2(f.x, f.z)));
+            }
+            bool Inside((int id, Vector2 c, float w, float d, Vector2 r, Vector2 f) b, Vector2 p)
+            {
+                Vector2 l = p - b.c;
+                return Mathf.Abs(Vector2.Dot(l, b.r)) < b.w * 0.5f && Mathf.Abs(Vector2.Dot(l, b.f)) < b.d * 0.5f;
+            }
+            var pairs = new List<string>();
+            for (int a = 0; a < near.Count; a++)
+                for (int b = a + 1; b < near.Count; b++)
+                {
+                    var A = near[a]; var B = near[b];
+                    float ra = Mathf.Sqrt(A.w * A.w + A.d * A.d) * 0.5f, rb = Mathf.Sqrt(B.w * B.w + B.d * B.d) * 0.5f;
+                    if ((A.c - B.c).sqrMagnitude > (ra + rb) * (ra + rb)) continue;
+                    var small = A.w * A.d <= B.w * B.d ? A : B;
+                    var big = small.id == A.id ? B : A;
+                    if (dupSkip.Contains(small.id) || dupSkip.Contains(big.id)) continue;
+                    int inside = 0, all = 0;
+                    for (float u = -0.45f; u <= 0.451f; u += 0.1f)
+                        for (float v = -0.45f; v <= 0.451f; v += 0.1f)
+                        {
+                            all++;
+                            if (Inside(big, small.c + small.r * (u * small.w) + small.f * (v * small.d))) inside++;
+                        }
+                    if (inside < all * 0.45f) continue;
+                    dupSkip.Add(small.id);
+                    pairs.Add($"#{small.id} ({small.w:F1} x {small.d:F1}) in #{big.id} {100 * inside / all}%");
+                }
+            Debug.Log($"[Nainital] Mall shops plan: {dupSkip.Count} houses of the data left out on the same spot as a bigger one near Upper Mall ({near.Count} there): {string.Join("; ", pairs)}");
+        }
+
         // ================================================================== the house loop
         /// <summary>Every house of the data that stands near Upper Mall (rooms stop where another one begins).</summary>
         internal static void NoteHouse(WorldCtx ctx, int id, Vector2 c, float w, float d, float yaw)

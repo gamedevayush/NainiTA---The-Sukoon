@@ -141,355 +141,7 @@ namespace Nainital.EditorTools
             }
         }
 
-        // ------------------------------------------------------------------ Naina Devi
-        static void NainaDeviTemple(MeshBuilder mb, float depth)
-        {
-            Plinth(mb, new Vector3(28, 0, 22), depth, M(Atlas.MatMarble));
-            Vector2 white = S(Pal.TempleWhite), red = S(Pal.TempleRed), orange = M(Atlas.MatTempleOrange), gold = M(Atlas.MatGold),
-                    yellow = S(Pal.BoatYellow), marble = M(Atlas.MatMarble), dark = S(Pal.IronBlack), glass = M(Atlas.MatGlass), wood = S(Pal.WoodDark);
-
-            // the sanctum: eight-sided, a wide red tin roof on golden posts, a white drum, a steep red spire
-            Vector3 c = new Vector3(-1f, 0f, -1f);
-            Oct(mb, c, 5.2f, 5.2f, 0.5f, marble);
-            for (int k = 0; k < 3; k++) mb.Box(c + new Vector3(0f, 0.08f + k * 0.16f, 5.9f - k * 0.32f), new Vector3(3.2f, 0.16f, 0.34f), marble);   // steps
-            Oct(mb, c + Vector3.up * 0.5f, 3.0f, 3.0f, 3.4f, white);
-            float face = 3.0f * Mathf.Cos(Mathf.PI / 8f);
-            mb.Box(c + new Vector3(0f, 2.1f, face + 0.02f), new Vector3(1.7f, 3.0f, 0.06f), gold);     // door frame
-            mb.Box(c + new Vector3(0f, 1.95f, face + 0.05f), new Vector3(1.2f, 2.6f, 0.06f), dark);
-            for (int k = 0; k < 8; k++)
-            {
-                float a = Mathf.PI / 8f + k * Mathf.PI / 4f;
-                mb.Cylinder(c + new Vector3(Mathf.Cos(a) * 5.0f, 0.5f, Mathf.Sin(a) * 5.0f), 0.09f, 0.09f, 3.3f, 6, gold, false);
-            }
-            Oct(mb, c + Vector3.up * 3.72f, 5.85f, 5.85f, 0.14f, yellow, true, true);                     // fascia under the eave
-            Oct(mb, c + Vector3.up * 3.86f, 5.8f, 2.7f, 1.5f, red, false);
-            Oct(mb, c + Vector3.up * 5.3f, 2.68f, 2.68f, 0.16f, yellow);
-            Oct(mb, c + Vector3.up * 5.36f, 2.6f, 2.6f, 1.7f, white);
-            foreach (var n in new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right })      // a small niche on four faces
-                ArchPane(mb, c + Vector3.up * 6.2f + n * (2.6f * Mathf.Cos(Mathf.PI / 8f) + 0.02f), 0.4f, 0.5f, 0.25f, S(Pal.Concrete), n);
-            // the spire in the photos is tall and steep: about one and a half times the drum's width
-            Oct(mb, c + Vector3.up * 7.0f, 3.2f, 3.2f, 0.12f, yellow, true, true);
-            Oct(mb, c + Vector3.up * 7.1f, 3.15f, 0f, 6.2f, red, false);
-            for (int k = 0; k < 4; k++) mb.Sphere(c + Vector3.up * (13.3f + k * 0.34f), Vector3.one * (0.24f - k * 0.045f), 8, 4, gold);
-            mb.Cylinder(c + Vector3.up * 14.5f, 0.05f, 0f, 0.5f, 5, gold, false);
-            Oct(mb, c + Vector3.up * 0.5f, 3.06f, 3.06f, 0.7f, S(Pal.SareePink));   // the pink band at the foot of the walls
-
-            // the bell gate before the sanctum (photos): two square pillars striped white and red, a golden arch curling at
-            // both ends with a wheel at each end and in the middle, rows of bells hanging under it
-            Vector3 bg = c + new Vector3(0f, 0f, 8.4f);
-            Vector2 stripeR = S(Pal.TempleRed), stripeW = white;
-            foreach (float x in new[] { -2.1f, 2.1f })
-            {
-                for (int k = 0; k < 7; k++)
-                    mb.Box(bg + new Vector3(x, 0.25f + k * 0.5f, 0f), new Vector3(0.62f, 0.5f, 0.62f), (k % 2 == 0) ? stripeW : stripeR);
-                mb.Box(bg + new Vector3(x, 3.65f, 0f), new Vector3(0.8f, 0.2f, 0.8f), white);
-            }
-            Vector3 lastA = default;
-            for (int k = 0; k <= 16; k++)
-            {
-                float a = k / 16f;
-                float lift = Mathf.Sin(a * Mathf.PI) * 0.7f + Mathf.Pow(Mathf.Abs(a - 0.5f) * 2f, 6f) * 0.55f;
-                Vector3 q = bg + new Vector3((a - 0.5f) * 5.6f, 3.95f + lift, 0f);
-                if (k > 0) mb.Limb(lastA, q, 0.26f, 0.26f, 8, gold);
-                lastA = q;
-            }
-            foreach (float x in new[] { -2.8f, 0f, 2.8f })
-                mb.Sphere(bg + new Vector3(x, x == 0f ? 4.7f : 4.55f, 0.2f), new Vector3(0.42f, 0.42f, 0.08f), 12, 4, gold);
-            for (int row = 0; row < 2; row++)
-                for (float x = -1.6f; x <= 1.61f; x += 0.4f)
-                {
-                    float top = 3.85f + Mathf.Sin((x / 5.6f + 0.5f) * Mathf.PI) * 0.7f - row * 0.15f;
-                    mb.Limb(bg + new Vector3(x, top, row * 0.25f - 0.12f), bg + new Vector3(x, top - 0.6f - row * 0.3f, row * 0.25f - 0.12f), 0.012f, 0.012f, 3, dark, false);
-                    mb.Cylinder(bg + new Vector3(x, top - 0.95f - row * 0.3f, row * 0.25f - 0.12f), 0.16f, 0.08f, 0.32f, 8, gold, true, true);
-                }
-
-            // the row of small shrines along the lake front, each a little pagoda: white walls, a red flared roof, a white
-            // drum with a yellow band, a steep red spire, a gold finial (the lake-side photos show four spires in a row)
-            void SmallShrine(Vector3 at, float sc)
-            {
-                Oct(mb, at, 1.5f * sc, 1.5f * sc, 0.35f, marble);
-                Oct(mb, at + Vector3.up * 0.35f, 1.1f * sc, 1.1f * sc, 2.2f * sc, white);
-                mb.Box(at + new Vector3(0f, 0.35f + 0.85f * sc, 1.04f * sc), new Vector3(0.7f * sc, 1.5f * sc, 0.05f), dark);
-                float y0 = 0.35f + 2.2f * sc;
-                Oct(mb, at + Vector3.up * y0, 2.05f * sc, 0.95f * sc, 0.8f * sc, red, false);
-                Oct(mb, at + Vector3.up * (y0 + 0.8f * sc), 0.95f * sc, 0.95f * sc, 0.75f * sc, white);
-                Oct(mb, at + Vector3.up * (y0 + 1.5f * sc), 1.02f * sc, 1.02f * sc, 0.1f, yellow, true, true);
-                Oct(mb, at + Vector3.up * (y0 + 1.58f * sc), 1.0f * sc, 0f, 2.3f * sc, red, false);
-                Kalash(mb, at + Vector3.up * (y0 + 3.75f * sc), 0.45f * sc, gold);
-            }
-            foreach (float x in new[] { -11.5f, -7.5f, 10.5f }) SmallShrine(new Vector3(x, 0f, 8.6f), x == -7.5f ? 1.15f : 0.95f);
-
-            // the smaller shrine to one side: orange walls, two red roofs with yellow edges
-            Vector3 h = new Vector3(-9.5f, 0f, -4f);
-            mb.Box(h + Vector3.up * 0.2f, new Vector3(6f, 0.4f, 6f), marble);
-            mb.Box(h + Vector3.up * 1.9f, new Vector3(4.4f, 3.0f, 4.4f), orange);
-            mb.Box(h + new Vector3(0f, 1.6f, 2.22f), new Vector3(2.0f, 2.2f, 0.06f), dark);
-            mb.Box(h + Vector3.up * 3.47f, new Vector3(6.5f, 0.14f, 6.5f), yellow);
-            mb.Pyramid(h + Vector3.up * 3.54f, 6.4f, 6.4f, 1.3f, red);
-            mb.Box(h + Vector3.up * 4.9f, new Vector3(2.2f, 1.0f, 2.2f), orange);
-            mb.Box(h + Vector3.up * 5.45f, new Vector3(3.5f, 0.12f, 3.5f), yellow);
-            mb.Pyramid(h + Vector3.up * 5.5f, 3.4f, 3.4f, 1.9f, red);
-            Kalash(mb, h + Vector3.up * 7.3f, 0.6f, gold);
-
-            // the long two-storey dharamshala behind, wood above stone, a red roof with a spire at its middle
-            Vector3 d = new Vector3(8.2f, 0f, -6.8f);
-            mb.Box(d + Vector3.up * 1.7f, new Vector3(10.5f, 3.4f, 6f), white);
-            mb.Box(d + Vector3.up * 4.9f, new Vector3(10.5f, 3.0f, 6f), wood);
-            mb.Box(d + new Vector3(0f, 3.45f, 3.6f), new Vector3(10.9f, 0.14f, 1.3f), white);                  // gallery
-            mb.Box(d + new Vector3(0f, 4.3f, 4.2f), new Vector3(10.9f, 0.08f, 0.08f), red);
-            for (float x = -5.2f; x <= 5.21f; x += 1.3f) mb.Box(d + new Vector3(x, 3.9f, 4.2f), new Vector3(0.07f, 0.8f, 0.07f), red);
-            for (int k = 0; k < 5; k++)
-            {
-                float x = -4.2f + k * 2.1f;
-                mb.Quad(d + new Vector3(x - 0.65f, 4.1f, 3.02f), d + new Vector3(x + 0.65f, 4.1f, 3.02f), d + new Vector3(x + 0.65f, 5.9f, 3.02f), d + new Vector3(x - 0.65f, 5.9f, 3.02f), glass, Vector3.forward);
-                if (k != 2) mb.Quad(d + new Vector3(x - 0.5f, 1.0f, 3.02f), d + new Vector3(x + 0.5f, 1.0f, 3.02f), d + new Vector3(x + 0.5f, 2.6f, 3.02f), d + new Vector3(x - 0.5f, 2.6f, 3.02f), glass, Vector3.forward);
-            }
-            mb.Box(d + Vector3.up * 6.46f, new Vector3(12f, 0.12f, 7.6f), yellow);
-            mb.Pyramid(d + Vector3.up * 6.5f, 11.8f, 7.4f, 1.9f, red);
-            foreach (float x in new[] { -4.2f, 0f, 4.2f })   // small spires along its ridge, the middle one tallest (photos)
-            {
-                float big = x == 0f ? 1f : 0.7f;
-                mb.Box(d + new Vector3(x, 8.2f, 0f), new Vector3(1.6f * big, 0.9f * big, 1.6f * big), white);
-                mb.Pyramid(d + new Vector3(x, 8.2f + 0.45f * big, 0f), 2.2f * big, 2.2f * big, 2.8f * big, red);
-                Kalash(mb, d + new Vector3(x, 8.2f + 3.2f * big, 0f), 0.4f * big, gold);
-            }
-            for (float x = -5.2f; x <= 5.21f; x += 0.9f)   // the warm lit windows of the upper floor show from the lake at dusk
-                mb.Box(d + new Vector3(x, 4.95f, 3.03f), new Vector3(0.6f, 1.2f, 0.03f), S(Pal.WindowGlow));
-
-            // a white chhatri at the water's side, the peepal on its chabutra, flag poles with red flags
-            Vector3 ch = new Vector3(6f, 0f, 8.3f);
-            mb.Box(ch + Vector3.up * 0.15f, new Vector3(2.6f, 0.3f, 2.6f), marble);
-            foreach (float x in new[] { -1f, 1f }) foreach (float z in new[] { -1f, 1f }) mb.Cylinder(ch + new Vector3(x, 0.3f, z), 0.1f, 0.09f, 2.1f, 6, white, false);
-            mb.Box(ch + Vector3.up * 2.45f, new Vector3(2.7f, 0.14f, 2.7f), white);
-            mb.Sphere(ch + Vector3.up * 2.5f, new Vector3(1.15f, 1.0f, 1.15f), 10, 4, white, 0f, 90f);
-            Kalash(mb, ch + Vector3.up * 3.4f, 0.4f, gold);
-            Vector3 t = new Vector3(-8f, 0f, 6f);
-            mb.Cylinder(t, 1.9f, 1.9f, 0.6f, 10, white, true);
-            mb.Cylinder(t, 0.9f, 0.55f, 5.5f, 8, S(Pal.Trunk), false);
-            mb.Sphere(t + new Vector3(0f, 8.5f, 0f), new Vector3(5f, 3.6f, 4.8f), 9, 5, S(Pal.Oak));
-            mb.Sphere(t + new Vector3(2.3f, 7.4f, 1.5f), new Vector3(3.2f, 2.4f, 3f), 8, 4, S(Pal.OakLight));
-            mb.Sphere(t + new Vector3(-2.1f, 7.8f, -1.4f), new Vector3(3.1f, 2.5f, 3.2f), 8, 4, S(Pal.OakLight));
-            foreach (var fp in new[] { new Vector3(3.6f, 0f, 3.5f), new Vector3(-12.5f, 0f, 9.5f), new Vector3(12.5f, 0f, 9.5f) })
-            {
-                mb.Cylinder(fp, 0.07f, 0.05f, 10f, 6, red, true);
-                Flag(mb, fp + new Vector3(0.1f, 9.4f, 0f), 2.8f, Pal.TempleRed);
-            }
-            // the courtyard's edge: a low marble wall with a golden rail (open at the front corner where the gate lane comes in)
-            void Edge(Vector3 ea, Vector3 eb)
-            {
-                Vector3 em = (ea + eb) * 0.5f, ed = eb - ea;
-                var eq = Quaternion.LookRotation(ed.normalized);
-                mb.Box(em + Vector3.up * 0.25f, new Vector3(0.3f, 0.5f, ed.magnitude), eq, marble);
-                mb.Box(em + Vector3.up * 0.95f, new Vector3(0.06f, 0.06f, ed.magnitude), eq, gold);
-                for (float es = 0.6f; es < ed.magnitude; es += 1.2f) mb.Box(ea + ed.normalized * es + Vector3.up * 0.72f, new Vector3(0.06f, 0.46f, 0.06f), eq, gold);
-            }
-            Edge(new Vector3(13.8f, 0f, 10.8f), new Vector3(13.8f, 0f, -10.8f));
-            Edge(new Vector3(13.8f, 0f, -10.8f), new Vector3(-13.8f, 0f, -10.8f));
-            Edge(new Vector3(-13.8f, 0f, -10.8f), new Vector3(-13.8f, 0f, 1f));
-            NainaDeviCourt(mb, depth, c, h, d, ch, bg, t, Edge);
-        }
-
-        /// <summary>
-        /// The court in front of Naina Devi, full of shrines (owner, 23 Nov 2026: "naina devi mandir ke saamne mandir poore me
-        /// hain...ref dekhke create kro poora"; the 2025 night visit D:\Unity\ref\yt_nov23\naina): the paved court runs on
-        /// 12 m past the old edge; on its left a pavilion of lavender pillars hung with rows of brass bells, on its right the
-        /// hall of the ten avatars (dark idols on a ledge before a wall of coloured tiles), two small white marble shrines with
-        /// gold doors by the steps; red chunri tied round the peepal, a diya stand, potted plants; strings of bulbs across the
-        /// court; and at night gold and white LED lines along every roof edge, as the temple is lit.
-        /// </summary>
-        static void NainaDeviCourt(MeshBuilder mb, float depth, Vector3 c, Vector3 h, Vector3 d, Vector3 ch, Vector3 bg, Vector3 t, System.Action<Vector3, Vector3> edge)
-        {
-            Vector2 white = S(Pal.TempleWhite), red = S(Pal.TempleRed), gold = M(Atlas.MatGold), marble = M(Atlas.MatMarble), dark = S(Pal.IronBlack),
-                    lavender = S(Pal.SareePink), stone = S(Pal.StoneGrey), orange = M(Atlas.MatTempleOrange), yellow = S(Pal.BoatYellow), green = S(Pal.Oak);
-            Vector3 W(Vector3 local) => mb.M.MultiplyPoint3x4(local);
-            void LedL(Vector3 a, Vector3 b, Color col, float sp = 0.1f, float sz = 0.05f, float br = 2.6f) => WorldBuilder.Led(W(a), W(b), col, sp, sz, br);
-            void OctLed(Vector3 at, float r, Color col)
-            {
-                for (int k = 0; k < 8; k++)
-                {
-                    float a0 = Mathf.PI / 8f + k * Mathf.PI / 4f, a1 = a0 + Mathf.PI / 4f;
-                    LedL(at + new Vector3(Mathf.Cos(a0) * r, 0f, Mathf.Sin(a0) * r), at + new Vector3(Mathf.Cos(a1) * r, 0f, Mathf.Sin(a1) * r), col);
-                }
-            }
-            void SpireLed(Vector3 at, float r, float apex, Color col)
-            {
-                for (int k = 0; k < 8; k += 2)
-                {
-                    float a0 = Mathf.PI / 8f + k * Mathf.PI / 4f;
-                    LedL(at + new Vector3(Mathf.Cos(a0) * r, 0f, Mathf.Sin(a0) * r), at + Vector3.up * apex, col, 0.12f);
-                }
-            }
-            Color goldL = WorldBuilder.LedGold, whiteL = WorldBuilder.LedWhite, warm = WorldBuilder.LedWarm;
-
-            // the court: marble on a plinth from the old edge to the steps
-            const float z0 = 10.8f, z1 = 23f, hw = 13.8f;
-            mb.Box(new Vector3(0f, -(depth + 1.5f) * 0.5f + 0.0f, (z0 + z1) * 0.5f), new Vector3(hw * 2f + 0.4f, depth + 1.5f, z1 - z0), marble);
-            for (int s = 0; s < 3; s++)   // steps down at the front, the full width
-                mb.Box(new Vector3(0f, -0.15f - s * 0.17f, z1 + 0.2f + s * 0.35f), new Vector3(hw * 2f, 0.3f + s * 0.34f, 0.36f), marble);
-            edge(new Vector3(-hw, 0f, z0), new Vector3(-hw, 0f, z1));
-            edge(new Vector3(hw, 0f, z0), new Vector3(hw, 0f, z1));
-            // depth (3 Dec, the 360 photo in the court): large grey-white slabs, 1.2 m, their joints dark grey
-            for (float x = -hw + 1.2f; x < hw - 0.1f; x += 1.2f) mb.Box(new Vector3(x, 0.006f, (z0 + z1) * 0.5f), new Vector3(0.035f, 0.012f, z1 - z0), stone);
-            for (float z = z0 + 1.2f; z < z1 - 0.1f; z += 1.2f) mb.Box(new Vector3(0f, 0.006f, z), new Vector3(hw * 2f, 0.012f, 0.035f), stone);
-
-            // 1. the bell pavilion: two rows of lavender pillars on red bases with gold capitals, an orange tin roof, bells
-            float bx0 = -13f, bx1 = -6.6f;
-            for (int k = 0; k < 4; k++)
-                foreach (float x in new[] { bx0, bx1 })
-                {
-                    float z = 12.6f + k * 3.1f;
-                    mb.Box(new Vector3(x, 0.3f, z), new Vector3(0.6f, 0.6f, 0.6f), red);
-                    mb.Box(new Vector3(x, 1.9f, z), new Vector3(0.38f, 2.6f, 0.38f), lavender);
-                    mb.Box(new Vector3(x, 3.3f, z), new Vector3(0.55f, 0.22f, 0.55f), gold);
-                    foreach (float by in new[] { 0.95f, 2.0f, 2.95f }) mb.Box(new Vector3(x, by, z), new Vector3(0.42f, 0.07f, 0.42f), gold);   // gold bands
-                    LedL(new Vector3(x + 0.2f, 0.7f, z + 0.2f), new Vector3(x + 0.2f, 3.2f, z + 0.2f), warm, 0.12f, 0.04f, 2.2f);
-                }
-            mb.Box(new Vector3((bx0 + bx1) * 0.5f, 3.5f, 17.25f), new Vector3(bx1 - bx0 + 1.2f, 0.18f, 10.6f), orange);
-            mb.Box(new Vector3((bx0 + bx1) * 0.5f, 3.75f, 17.25f), new Vector3(bx1 - bx0 + 1.6f, 0.08f, 11f), red);
-            mb.Pyramid(new Vector3((bx0 + bx1) * 0.5f, 3.79f, 17.25f), bx1 - bx0 + 1.6f, 11f, 1.1f, red);
-            for (int row = 0; row < 3; row++)
-                for (float z = 12.4f; z <= 22.2f; z += 0.45f)
-                {
-                    float x = Mathf.Lerp(bx0 + 1.3f, bx1 - 1.3f, row / 2f);
-                    float len = 0.4f + ((int)(z * 7f + row) % 3) * 0.12f;
-                    mb.Limb(new Vector3(x, 3.4f, z), new Vector3(x, 3.4f - len, z), 0.01f, 0.01f, 3, dark, false);
-                    float bs = 0.12f + ((int)(z * 5f + row) % 4) * 0.035f;
-                    mb.Cylinder(new Vector3(x, 3.4f - len - bs * 2.2f, z), bs, bs * 0.45f, bs * 2.2f, 8, gold, true, true);
-                }
-            OctLedRect(new Vector3((bx0 + bx1) * 0.5f, 3.82f, 17.25f), (bx1 - bx0 + 1.6f) * 0.5f, 5.5f, goldL);
-            WorldBuilder.Accent(W(new Vector3((bx0 + bx1) * 0.5f, 3.1f, 15f)), new Color(1f, 0.82f, 0.55f), 7f, 9f);
-            WorldBuilder.Accent(W(new Vector3((bx0 + bx1) * 0.5f, 3.1f, 20f)), new Color(1f, 0.82f, 0.55f), 7f, 9f);
-
-            // 2. the hall of the avatars: a back wall of coloured tiles, a long ledge with ten dark idols, grey pillars in front
-            float hx0 = 6.4f, hx1 = 13.4f;
-            mb.Box(new Vector3(hx1, 2f, 17.25f), new Vector3(0.3f, 4f, 10f), white);
-            int[] tiles = { Pal.TempleRed, Pal.BoatYellow, Pal.BoatBlue, Pal.JacketGreen, Pal.ShirtWhite, Pal.SareePink };
-            for (int k = 0; k < 9; k++)
-                for (int j = 0; j < 6; j++)
-                    mb.Box(new Vector3(hx1 - 0.17f, 1.3f + j * 0.42f, 12.9f + k * 1.07f), new Vector3(0.02f, 0.38f, 1.0f), S(tiles[(k * 2 + j) % tiles.Length]));
-            mb.Box(new Vector3(hx1 - 0.7f, 0.5f, 17.25f), new Vector3(1.0f, 1.0f, 9.6f), marble);              // the ledge
-            mb.Box(new Vector3(hx1 - 0.7f, 1.02f, 17.25f), new Vector3(1.05f, 0.05f, 9.7f), S(Pal.WoodDark));
-            for (int k = 0; k < 10; k++)
-            {
-                Vector3 p = new Vector3(hx1 - 0.75f, 1.05f, 12.95f + k * 0.95f);
-                mb.Cylinder(p, 0.2f, 0.14f, 0.55f, 8, S(Pal.IronBlack), true);                     // the body
-                mb.Sphere(p + Vector3.up * 0.68f, Vector3.one * 0.13f, 8, 4, S(Pal.IronBlack));      // the head
-                mb.Cylinder(p + Vector3.up * 0.78f, 0.1f, 0.03f, 0.22f, 6, gold, true);              // the crown
-                mb.Box(new Vector3(hx1 - 0.2f, 0.85f, p.z), new Vector3(0.04f, 0.18f, 0.6f), red);   // the name plate
-            }
-            for (int k = 0; k < 4; k++)
-            {
-                float z = 12.7f + k * 3.05f;
-                mb.Box(new Vector3(hx0, 0.25f, z), new Vector3(0.5f, 0.5f, 0.5f), orange);
-                mb.Cylinder(new Vector3(hx0, 0.5f, z), 0.2f, 0.2f, 3f, 10, stone, true);
-            }
-            mb.Box(new Vector3((hx0 + hx1) * 0.5f, 3.6f, 17.25f), new Vector3(hx1 - hx0 + 0.8f, 0.25f, 10.6f), white);
-            mb.Box(new Vector3(hx0 - 0.42f, 3.5f, 17.25f), new Vector3(0.06f, 0.5f, 10.6f), orange);
-            OctLedRect(new Vector3((hx0 + hx1) * 0.5f, 3.75f, 17.25f), (hx1 - hx0 + 0.8f) * 0.5f, 5.3f, whiteL);
-            WorldBuilder.Accent(W(new Vector3(hx1 - 2f, 3f, 17.25f)), new Color(1f, 0.92f, 0.8f), 7f, 10f);
-
-            // 3. two white marble shrines by the steps, gold doors, red roofs with a gold finial, edged in light
-            foreach (float x in new[] { -3.9f, 3.9f })
-            {
-                Vector3 b = new Vector3(x, 0f, 20.6f);
-                mb.Box(b + Vector3.up * 0.2f, new Vector3(2.6f, 0.4f, 2.6f), marble);
-                mb.Box(b + Vector3.up * 1.7f, new Vector3(2.1f, 2.6f, 2.1f), white);
-                mb.Box(b + new Vector3(0f, 1.5f, 1.07f), new Vector3(0.95f, 1.9f, 0.05f), gold);
-                mb.Box(b + new Vector3(0f, 1.45f, 1.1f), new Vector3(0.7f, 1.6f, 0.03f), S(Pal.TempleRed));
-                mb.Box(b + Vector3.up * 3.08f, new Vector3(2.5f, 0.16f, 2.5f), yellow);
-                mb.Pyramid(b + Vector3.up * 3.16f, 2.5f, 2.5f, 1.6f, red);
-                Kalash(mb, b + Vector3.up * 4.7f, 0.4f, gold);
-                OctLedRect(b + Vector3.up * 3.2f, 1.25f, 1.25f, goldL);
-                foreach (var cx in new[] { new Vector3(1.25f, 0, 1.25f), new Vector3(-1.25f, 0, 1.25f), new Vector3(1.25f, 0, -1.25f), new Vector3(-1.25f, 0, -1.25f) })
-                    LedL(b + Vector3.up * 3.2f + cx, b + Vector3.up * 4.75f, whiteL, 0.1f);
-                LedL(b + new Vector3(-0.5f, 2.5f, 1.12f), b + new Vector3(0.5f, 2.5f, 1.12f), warm);
-                WorldBuilder.Accent(W(b + new Vector3(0f, 2.6f, 2.2f)), new Color(1f, 0.8f, 0.5f), 5f, 6f);
-            }
-
-            // 4. the peepal: red chunri tied round the trunk, threads; a diya stand before it
-            for (int k = 0; k < 14; k++)
-            {
-                float a = k / 14f * Mathf.PI * 2f, y = 1.2f + (k % 4) * 0.45f;
-                Vector3 p = t + new Vector3(Mathf.Cos(a) * 0.78f, y, Mathf.Sin(a) * 0.78f);
-                mb.Box(p, new Vector3(0.18f, 0.5f + (k % 3) * 0.2f, 0.04f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 8f), red);
-            }
-            for (int k = 0; k < 5; k++) mb.Cylinder(t + Vector3.up * (1.1f + k * 0.35f), 0.86f, 0.86f, 0.05f, 10, k % 2 == 0 ? red : yellow, false);
-            Vector3 ds = t + new Vector3(2.4f, 0f, 2.4f);
-            mb.Cylinder(ds, 0.35f, 0.25f, 0.2f, 8, dark, true);
-            mb.Cylinder(ds, 0.04f, 0.04f, 1.2f, 5, dark, false);
-            for (int k = 0; k < 3; k++)
-            {
-                float rr = 0.45f - k * 0.12f, yy = 0.55f + k * 0.28f;
-                mb.Cylinder(ds + Vector3.up * yy, rr, rr, 0.03f, 10, gold, true, true);
-                for (int j = 0; j < 8 - k * 2; j++)
-                {
-                    float a = j / (float)(8 - k * 2) * Mathf.PI * 2f;
-                    WorldBuilder.Bulb(W(ds + new Vector3(Mathf.Cos(a) * rr, yy + 0.06f, Mathf.Sin(a) * rr)), new Color(1f, 0.6f, 0.15f), 0.05f, 3.2f);
-                }
-            }
-            WorldBuilder.Accent(W(ds + Vector3.up * 1.2f), new Color(1f, 0.6f, 0.2f), 4f, 4f);
-
-            // 5. potted plants along the sides and the front
-            for (float z = 12f; z <= 22.5f; z += 1.6f)
-                foreach (float x in new[] { -hw + 0.6f, hw - 0.6f })
-                {
-                    if (x < 0f && z > 11.8f && z < 22.6f && x > bx0 - 1f) continue;
-                    mb.Cylinder(new Vector3(x, 0f, z), 0.25f, 0.32f, 0.5f, 8, red, true);
-                    mb.Sphere(new Vector3(x, 0.8f, z), new Vector3(0.38f, 0.36f, 0.38f), 6, 4, green);
-                }
-            for (float x = -1.6f; x <= 1.61f; x += 3.2f)
-            {
-                mb.Cylinder(new Vector3(x, 0f, 22.4f), 0.3f, 0.38f, 0.6f, 8, red, true);
-                mb.Sphere(new Vector3(x, 0.95f, 22.4f), new Vector3(0.45f, 0.42f, 0.45f), 6, 4, green);
-            }
-
-            // 6. strings of bulbs across the court, from poles at its corners to the old flag poles
-            var poles = new[] { new Vector3(-hw + 0.3f, 0f, z1 - 0.3f), new Vector3(hw - 0.3f, 0f, z1 - 0.3f), new Vector3(-12.5f, 0f, 9.5f), new Vector3(12.5f, 0f, 9.5f), new Vector3(3.6f, 0f, 3.5f) };
-            for (int k = 0; k < 2; k++) mb.Cylinder(poles[k], 0.07f, 0.05f, 7f, 6, red, true);
-            void String(Vector3 a, Vector3 b) => WorldBuilder.SagString(W(a), W(b), 0.9f, warm, 0.35f, 0.06f, 2.8f);
-            String(poles[0] + Vector3.up * 6.8f, poles[3] + Vector3.up * 6.5f);
-            String(poles[1] + Vector3.up * 6.8f, poles[2] + Vector3.up * 6.5f);
-            String(poles[0] + Vector3.up * 6.8f, poles[1] + Vector3.up * 6.8f);
-            String(poles[2] + Vector3.up * 6.5f, poles[4] + Vector3.up * 6.5f);
-            String(poles[3] + Vector3.up * 6.5f, poles[4] + Vector3.up * 6.5f);
-
-            // 7. LED lines on the old buildings: the sanctum's eave, drum band and spire, the side shrine, the dharamshala's
-            //    roof edge, the bell gate's arch, the chhatri; the sanctum's door lit
-            OctLed(c + Vector3.up * 3.86f, 5.82f, goldL);
-            OctLed(c + Vector3.up * 5.36f, 2.66f, whiteL);
-            OctLed(c + Vector3.up * 7.1f, 3.18f, goldL);
-            SpireLed(c + Vector3.up * 7.12f, 3.15f, 6.15f, whiteL);
-            for (int k = 0; k < 8; k += 2)
-            {
-                float a0 = Mathf.PI / 8f + k * Mathf.PI / 4f;
-                LedL(c + Vector3.up * 3.88f + new Vector3(Mathf.Cos(a0) * 5.8f, 0f, Mathf.Sin(a0) * 5.8f), c + Vector3.up * 5.34f + new Vector3(Mathf.Cos(a0) * 2.7f, 0f, Mathf.Sin(a0) * 2.7f), goldL, 0.12f);
-            }
-            float face = 3.0f * Mathf.Cos(Mathf.PI / 8f);
-            WorldBuilder.Accent(W(c + new Vector3(0f, 2.4f, face + 2.2f)), new Color(1f, 0.75f, 0.45f), 8f, 12f);
-            WorldBuilder.Accent(W(c + new Vector3(0f, 1.6f, face - 0.8f)), new Color(1f, 0.55f, 0.25f), 4f, 6f);   // the lamp inside
-            OctLedRect(h + Vector3.up * 3.56f, 3.2f, 3.2f, goldL);
-            OctLedRect(h + Vector3.up * 5.52f, 1.7f, 1.7f, whiteL);
-            OctLedRect(d + Vector3.up * 6.52f, 5.9f, 3.7f, warm);
-            for (int k = 0; k < 16; k++)
-            {
-                float a = k / 16f, a1 = (k + 1) / 16f;
-                float l0 = Mathf.Sin(a * Mathf.PI) * 0.7f + Mathf.Pow(Mathf.Abs(a - 0.5f) * 2f, 6f) * 0.55f;
-                float l1 = Mathf.Sin(a1 * Mathf.PI) * 0.7f + Mathf.Pow(Mathf.Abs(a1 - 0.5f) * 2f, 6f) * 0.55f;
-                LedL(bg + new Vector3((a - 0.5f) * 5.6f, 4.25f + l0, 0.27f), bg + new Vector3((a1 - 0.5f) * 5.6f, 4.25f + l1, 0.27f), goldL, 0.09f);
-            }
-            for (int k = 0; k < 16; k++)
-            {
-                float a0 = k / 16f * Mathf.PI * 2f, a1 = (k + 1) / 16f * Mathf.PI * 2f;
-                LedL(ch + new Vector3(Mathf.Cos(a0) * 1.36f, 2.53f, Mathf.Sin(a0) * 1.36f), ch + new Vector3(Mathf.Cos(a1) * 1.36f, 2.53f, Mathf.Sin(a1) * 1.36f), whiteL);
-            }
-
-            // a rectangle of LED along a roof's edge (half sizes along x and z)
-            void OctLedRect(Vector3 at, float hx, float hz, Color col)
-            {
-                var q = new[] { new Vector3(-hx, 0, -hz), new Vector3(hx, 0, -hz), new Vector3(hx, 0, hz), new Vector3(-hx, 0, hz) };
-                for (int k = 0; k < 4; k++) LedL(at + q[k], at + q[(k + 1) % 4], col);
-            }
-        }
+        // Naina Devi: LandmarkBuilder.NainaDevi.cs (3 Dec 2026, the court below the gate)
 
         // ------------------------------------------------------------------ Gurudwara Sri Guru Singh Sabha
         static void SinghSabhaGurudwara(MeshBuilder mb, float depth)
@@ -503,12 +155,8 @@ namespace Nainital.EditorTools
             mb.Box(new Vector3(0f, 1.3f, 1.05f), new Vector3(1.1f, 1.4f, 0.04f), S(Pal.Saffron));
             foreach (float x in new[] { -4.2f, -2.4f, 2.4f, 4.2f })
                 mb.Quad(new Vector3(x - 0.6f, 0.9f, 1.02f), new Vector3(x + 0.6f, 0.9f, 1.02f), new Vector3(x + 0.6f, 2.8f, 1.02f), new Vector3(x - 0.6f, 2.8f, 1.02f), glass, Vector3.forward);
-            // the steel shed over the forecourt
-            foreach (float x in new[] { -4.3f, 4.3f }) foreach (float z in new[] { 1.5f, 6.2f }) mb.Cylinder(new Vector3(x, 0f, z), 0.08f, 0.08f, 3.2f, 6, dark, false);
-            var shed = new Rect(grey.x, grey.y, 0f, 0f);
-            mb.QuadDouble(new Vector3(-4.8f, 3.2f, 6.6f), new Vector3(-4.8f, 3.2f, 1.1f), new Vector3(0f, 3.9f, 1.1f), new Vector3(0f, 3.9f, 6.6f), shed, new Vector3(-0.2f, 1f, 0f));
-            mb.QuadDouble(new Vector3(4.8f, 3.2f, 1.1f), new Vector3(4.8f, 3.2f, 6.6f), new Vector3(0f, 3.9f, 6.6f), new Vector3(0f, 3.9f, 1.1f), shed, new Vector3(0.2f, 1f, 0f));
-            mb.Box(new Vector3(0f, 4.25f, 1.06f), new Vector3(9.6f, 0.9f, 0.08f), blue);                           // the blue name board
+            // the white band for the gold letters either side of the gate (owner's short, 3 Dec 2026: youtube u_ONU5Bp1qY)
+            mb.Box(new Vector3(0f, 4.25f, 1.06f), new Vector3(11.6f, 0.9f, 0.08f), white);
             mb.Box(new Vector3(0f, 4.78f, 1.7f), new Vector3(12.8f, 0.18f, 1.7f), white);                          // balcony
             mb.Box(new Vector3(0f, 5.72f, 2.45f), new Vector3(12.8f, 0.1f, 0.16f), white);
             for (float x = -6.2f; x <= 6.21f; x += 0.4f) mb.Cylinder(new Vector3(x, 4.87f, 2.45f), 0.06f, 0.045f, 0.82f, 5, white, false);
@@ -569,31 +217,62 @@ namespace Nainital.EditorTools
                 Lathe(mb, new Vector3(x, 11.24f, z), OnionProfile(0.42f, 0.95f), 12, grey);
                 mb.Cylinder(new Vector3(x, 12.15f, z), 0.04f, 0f, 0.45f, 5, gold, false);
             }
-            // the yellow arch over the gate, the Nishan Sahib either side, the iron fence on its marble plinth
-            const float gz = 10.4f;
-            foreach (float x in new[] { -4.9f, 4.9f })
+            // the gate (owner's short, 3 Dec 2026): not a yellow arch out in the forecourt but a white portal built onto the front
+            // - two square white pillars, a deep white lintel with the gold khanda on top, and under it a steel arch of rings
+            //   (the "wheels" of the grille) - before the door, over its marble steps; terracotta-red pavers before it, potted
+            //   plants along the front, the Nishan Sahib either side
+            Vector2 steel = Atlas.ExtraUV(Px.Chrome), terracotta = S(Pal.BoatRed), grout = S(Pal.Concrete), leaf = S(Pal.Oak), pot = S(Pal.BoatRed);
+            const float pz = 2.7f;
+            foreach (float sx in new[] { -1f, 1f })
             {
-                mb.Box(new Vector3(x, 1.5f, gz), new Vector3(1.0f, 3.0f, 0.3f), yellow);
-                mb.Sphere(new Vector3(x, 2.1f, gz + 0.17f), new Vector3(0.36f, 0.36f, 0.04f), 10, 4, blue);       // the khanda roundel
-                Flag(mb, new Vector3(x * 1.22f, 0f, gz), 11f, Pal.Saffron);
-                // the Nishan Sahib: the pole wrapped in saffron cloth (the chola), the khanda on top
-                mb.Cylinder(new Vector3(x * 1.22f, 0.3f, gz), 0.12f, 0.1f, 8.6f, 8, S(Pal.Saffron), true);
-                Khanda(mb, new Vector3(x * 1.22f, 11.45f, gz), 0.7f, gold);
-                mb.Box(new Vector3(x * 1.62f, 0.4f, gz), new Vector3(4.0f, 0.8f, 0.5f), marble);
-                mb.Box(new Vector3(x * 1.62f, 2.1f, gz), new Vector3(4.0f, 0.06f, 0.06f), dark);
-                for (float s = -1.9f; s <= 1.91f; s += 0.24f) mb.Box(new Vector3(x * 1.62f + s, 1.5f, gz), new Vector3(0.04f, 1.4f, 0.04f), dark);
+                mb.Box(new Vector3(sx * 2.15f, 2.3f, pz), new Vector3(0.62f, 4.6f, 0.62f), white);
+                mb.Box(new Vector3(sx * 2.15f, 2.3f, (pz + 1.0f) * 0.5f), new Vector3(0.3f, 4.6f, pz - 1.0f), white);   // its side to the wall
             }
-            Vector3 prev = default;
-            for (int k = 0; k <= 18; k++)
+            mb.Box(new Vector3(0f, 4.95f, (pz + 1.0f) * 0.5f + 0.15f), new Vector3(4.92f, 0.7f, pz - 0.7f), white);    // the lintel and porch roof
+            mb.Box(new Vector3(0f, 5.36f, pz + 0.05f), new Vector3(5.1f, 0.12f, 0.75f), marble);
+            Khanda(mb, new Vector3(0f, 5.45f, pz), 0.75f, gold);
+            // the steel arch: a half ring of tube on the pillars' inner faces, a ring motif at every 30 deg, spokes to a hub
+            Vector3 ac = new Vector3(0f, 3.0f, pz + 0.18f);
+            const float ar = 1.82f;
+            Vector3 prevA = default;
+            for (int k = 0; k <= 24; k++)
             {
-                float a = k / 18f * Mathf.PI;
-                Vector3 p = new Vector3(Mathf.Cos(a) * 4.9f, 3.0f + Mathf.Sin(a) * 3.3f, gz);
-                if (k > 0)
+                float a = k / 24f * Mathf.PI;
+                Vector3 q = ac + new Vector3(Mathf.Cos(a) * ar, Mathf.Sin(a) * ar, 0f);
+                if (k > 0) { mb.Limb(prevA, q, 0.06f, 0.06f, 6, steel, false); mb.Limb(prevA - Vector3.forward * 0.08f + (ac - prevA).normalized * 0.32f, q - Vector3.forward * 0.08f + (ac - q).normalized * 0.32f, 0.03f, 0.03f, 4, steel, false); }
+                prevA = q;
+            }
+            for (int k = 1; k < 6; k++)
+            {
+                float a = k / 6f * Mathf.PI;
+                Vector3 rc = ac + new Vector3(Mathf.Cos(a) * (ar - 0.16f), Mathf.Sin(a) * (ar - 0.16f), 0f);
+                Vector3 last = default;
+                for (int j = 0; j <= 12; j++)
                 {
-                    Vector3 m = (prev + p) * 0.5f, dd = p - prev;
-                    mb.Box(m, new Vector3(dd.magnitude + 0.06f, 0.95f, 0.28f), Quaternion.Euler(0f, 0f, Mathf.Atan2(dd.y, dd.x) * Mathf.Rad2Deg), yellow);
+                    float b = j / 12f * Mathf.PI * 2f;
+                    Vector3 q = rc + new Vector3(Mathf.Cos(b) * 0.13f, Mathf.Sin(b) * 0.13f, 0f);
+                    if (j > 0) mb.Limb(last, q, 0.018f, 0.018f, 4, steel, false);
+                    last = q;
                 }
-                prev = p;
+                mb.Limb(ac + (rc - ac).normalized * 0.35f, rc + (ac - rc).normalized * 0.13f, 0.02f, 0.02f, 4, steel, false);
+            }
+            mb.Sphere(ac, new Vector3(0.2f, 0.2f, 0.05f), 10, 4, gold);
+            // terracotta pavers over the forecourt, grout lines every 0.6 m
+            mb.Box(new Vector3(0f, 0.012f, 7.2f), new Vector3(19.6f, 0.024f, 9.2f), terracotta);
+            for (float x = -9.6f; x <= 9.61f; x += 0.6f) mb.Box(new Vector3(x, 0.026f, 7.2f), new Vector3(0.03f, 0.006f, 9.2f), grout);
+            for (float z = 2.6f; z <= 11.81f; z += 0.6f) mb.Box(new Vector3(0f, 0.026f, z), new Vector3(19.6f, 0.006f, 0.03f), grout);
+            foreach (float x in new[] { -5.6f, -4.3f, -3.1f, 3.1f, 4.3f, 5.6f })   // potted plants along the front
+            {
+                mb.Cylinder(new Vector3(x, 0f, 1.7f), 0.24f, 0.3f, 0.48f, 8, pot, true);
+                mb.Sphere(new Vector3(x, 0.78f, 1.7f), new Vector3(0.36f, 0.34f, 0.36f), 6, 4, leaf);
+            }
+            foreach (float x in new[] { -7.4f, 7.4f })
+            {
+                // the Nishan Sahib: the pole wrapped in saffron cloth (the chola), the flag, the khanda on top
+                Flag(mb, new Vector3(x, 0f, 3.6f), 11f, Pal.Saffron);
+                mb.Cylinder(new Vector3(x, 0.3f, 3.6f), 0.12f, 0.1f, 8.6f, 8, S(Pal.Saffron), true);
+                mb.Box(new Vector3(x, 0.3f, 3.6f), new Vector3(0.9f, 0.6f, 0.9f), marble);
+                Khanda(mb, new Vector3(x, 11.45f, 3.6f), 0.7f, gold);
             }
         }
 

@@ -5,7 +5,9 @@ New-Item -ItemType Directory -Force (Join-Path $root 'Logs') | Out-Null
 $log = Join-Path $root 'Logs\photobatch.log'
 Remove-Item $log -ErrorAction SilentlyContinue
 Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
-$cmd = '"C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe" -batchmode -quit -projectPath "' + $root + '" -executeMethod Nainital.EditorTools.PhotoBatch.Run -logFile "' + $log + '"'
+$exe = 'C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe'
+if (-not (Test-Path $exe)) { $exe = 'D:\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe' }   # the second PC has 6000.3.28 only (3 Dec 2026)
+$cmd = '"' + $exe + '" -batchmode -quit -projectPath "' + $root + '" -executeMethod Nainital.EditorTools.PhotoBatch.Run -logFile "' + $log + '"'
 $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine = $cmd; CurrentDirectory = $root}
 $id = $r.ProcessId
 Start-Sleep 3

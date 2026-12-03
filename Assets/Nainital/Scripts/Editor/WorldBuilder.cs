@@ -225,6 +225,7 @@ namespace Nainital.EditorTools
             Step("DSA road: its two levels (the lake side low)", () => ShapeDsaGround(ctx));   // WorldBuilder.DsaRoad.cs (23 Nov)
             Step("Naina Devi chowk: flat", () => ShapeChowkGround(ctx));   // WorldBuilder.Chowk.cs (23 Nov)
             Step("Roads", () => { roadStrips.Clear(); deckEnds.Clear(); deckEndLines.Clear(); bankKeep.Clear(); trafficIslands.Clear(); footways.Clear(); upperDeck = null; BeginRoadMask(ctx); BuildRoads(ctx); SetGroundToPaintedRoads(ctx); });   // the ground is the road from here on
+            Step("Hill lanes and stairs to the houses (Data/extra_roads.json)", () => BuildHillLanes(ctx));   // WorldBuilder.HillLanes.cs (3 Dec): after the roads' ground, before the houses
             Step("G.O.A.N. plan (civic sites)", () => PlanGoan(ctx));
             Step("Tallital plan", () => PlanTallital(ctx));
             Step("Mallital plan", () => PlanMallital(ctx));
@@ -232,7 +233,9 @@ namespace Nainital.EditorTools
             Step("Fire station plan", () => LandmarkBuilder.PlanFireStation(ctx));   // keeps its footprint clear (LandmarkBuilder.FireStation.cs, 22 Nov)
             Step("House plan (Zoo Road)", () => LandmarkBuilder.PlanHouse(ctx));   // the player's house replaces the one house on its spot (LandmarkBuilder.House.cs)
             Step("Pump and sit-out plans", () => { LandmarkBuilder.PlanPetrolPumps(ctx); LandmarkBuilder.PlanRestaurants(ctx); });   // the houses skip their ground (PetrolPumps.cs, Shops.cs)
-            Step("Mall Road eateries plan (restaurants you walk into)", () => LandmarkBuilder.PlanEateries(ctx));   // LandmarkBuilder.Eateries.cs (3 Dec): picks the houses, digs their rooms
+            Step("Mall Road eateries plan (restaurants you walk into)", () => LandmarkBuilder.PlanEateries(ctx));
+            Step("Naina Devi plan (the court below its gate)", () => LandmarkBuilder.PlanNainaDevi(ctx));   // LandmarkBuilder.NainaDevi.cs (3 Dec): before the houses
+            Step("Mall Road shops plan (one house where the data has two on one spot)", () => MallShops.PlanDuplicates(ctx));   // MallShops.cs (3 Dec)   // LandmarkBuilder.Eateries.cs (3 Dec): picks the houses, digs their rooms
             BuildingKit.ShopFront = (p, n, w) => ctx.shopFronts.Add((p, n, w));
             BuildingKit.Ground = p => ctx.H(p);   // plinths and aprons follow the real ground
             Step("Buildings", () => BuildBuildings(ctx));
@@ -262,6 +265,7 @@ namespace Nainital.EditorTools
             Step("Ground under the roads", () => CarveUnderRoads(ctx));   // last: everything above reads the ground (ctx.H)
             Step("Mall Road shops: the hill out from under their rooms", () => MallShops.DigLate(ctx));   // MallShops.cs (3 Dec): after the roads' banks
             Step("Roads into the terrain", () => FinishRoadMask(ctx));
+            Step("Hill stairs (treads on the final ground)", () => BuildHillStairs(ctx));   // WorldBuilder.HillLanes.cs (3 Dec)
             Step("Kaladhungi road as on Street View (bushes, trees, barriers, roadside houses)", () => BuildStreetViewRoad(ctx));   // WorldBuilder.StreetViewRoad.cs (23 Nov): on the final ground
             Step("City Joggers Park (open gym)", () => LandmarkBuilder.BuildJoggersPark(ctx));
             // Step("Empty ground round the lake: bushes and litter", () => FillEmptyGround(ctx));   // WorldBuilder.FillEmpty.cs (3 Dec) - off: the owner took them out of the scene the same day ("bahut lag dera hai"); the menu still runs it by hand
@@ -652,6 +656,7 @@ namespace Nainital.EditorTools
                 Vector2 prevNrm = default;
                 float v = 0f;
                 var kerbL = new List<Vector3>(path.Count); var kerbR = new List<Vector3>(path.Count); var vs = new List<float>(path.Count);
+                bool[] dirtKeep = dirtTrack ? DirtKeep(ctx, path) : null;   // no earth painted over / along a carriageway (HillLanes.cs)
                 // the roads are painted into the ground (WorldBuilder.RoadMask.cs) and the ground under them set to their
                 // surface: the line's height smoothed over +-8 m, so a step in the ground (a cut, a pad) is a ramp, not a kerb
                 // in the road (user, 2026-11-16: "jama masjid road abhi bhi khraab hai, smooth kro")
@@ -702,7 +707,7 @@ namespace Nainital.EditorTools
                     if (i > 0)
                     {
                         float v1 = v + Vector2.Distance(path[i - 1], p) / Mathf.Max(1f, r.width);
-                        mb.Quad(prevL, prevR, R, L, new Rect(0f, v, 1f, v1 - v), Vector3.up);
+                        if (dirtKeep == null || (dirtKeep[i - 1] && dirtKeep[i])) mb.Quad(prevL, prevR, R, L, new Rect(0f, v, 1f, v1 - v), Vector3.up);
                         if (!mallDeck && !dirtTrack && !painted)
                         {
                             // the edge of the slab: a short face down into the ground either side (deeper where the ground falls away)
@@ -864,7 +869,8 @@ namespace Nainital.EditorTools
                 // (Tools/roof_colours_from_satellite.py, 15 Nov): a sloped tin roof in that colour, never a flat terrace or a
                 // G.O.A.N. box, whatever the street
                 bool photoTin = h[i + 8] > 1.5f;
-                if (!lowOnly && !high && !colonial && !photoTin && !LandmarkBuilder.IsEateryHouse(i / 9) && !LandmarkBuilder.IsEaterySkip(i / 9) && TryGoanHouse(ctx, i / 9, c, w, d, yaw, gMin, gMax, shop, Chunk(c)[0])) { count++; continue; }
+                bool leftOut = LandmarkBuilder.IsEaterySkip(i / 9) || LandmarkBuilder.IsNainaSkip(i / 9) || MallShops.IsDuplicateSkip(i / 9);
+                if (!lowOnly && !high && !colonial && !photoTin && !LandmarkBuilder.IsEateryHouse(i / 9) && !leftOut && TryGoanHouse(ctx, i / 9, c, w, d, yaw, gMin, gMax, shop, Chunk(c)[0])) { count++; continue; }
                 // a rooftop cafe on some of the front row along Mall Road's busy stretches (user, 2026-11-17: "kuch rooftop
                 // cafe"; WorldBuilder.MallFronts.cs): a flat roof for it
                 bool rooftop = colonial && w > 5f && d > 5f && MallBusy(MallVideoSeconds(ctx, c)) && ((uint)(i / 9) * 2246822519u >> 20) % 100u < 28u;
@@ -876,10 +882,11 @@ namespace Nainital.EditorTools
                     colonial = colonial, rooftopCafe = rooftop,
                 };
                 var ch = Chunk(c);
-                if (LandmarkBuilder.IsEaterySkip(i / 9))
+                if (leftOut)
                 {
-                    // a house of the data standing inside an eatery's room (the generated rows overlap): left out, its
-                    // random picks still drawn so the rest of the town stays as it was
+                    // a house of the data standing inside an eatery's room (the generated rows overlap), in Naina Devi's court
+                    // (LandmarkBuilder.NainaDevi.cs) or on the same spot as another Upper Mall house (MallShops.PlanDuplicates):
+                    // left out, its random picks still drawn so the rest of the town stays as it was
                     var keepFront = BuildingKit.ShopFront;
                     BuildingKit.ShopFront = null;
                     BuildingKit.House(new MeshBuilder(), new MeshBuilder(), c, w, d, yaw, levels, gMin, gMax, st, ctx.rng);
@@ -1214,6 +1221,7 @@ namespace Nainital.EditorTools
                     rocks++;
                 }
             Debug.Log($"[Nainital] rocks: {rocks}");
+            Debug.Log($"[Nainital] trees and rocks off the hill lanes: {DropOffHillWays(data)} taken away");   // WorldBuilder.HillLanes.cs
 
             field.data = data.ToArray();
             field.lod0 = new Mesh[8];

@@ -30,6 +30,12 @@ namespace Nainital.EditorTools
                 foreach (var p in ctx.promenadePath) pts.Add(new Vector2(p.x, p.z));
                 half.Add(3.5f);
             }
+            foreach (var (line, hw, _) in HillWays)   // the lanes and stairs up to the houses (WorldBuilder.HillLanes.cs)
+            {
+                starts.Add(pts.Count);
+                pts.AddRange(line);
+                half.Add(hw + 0.3f);
+            }
             AddFlatsToGrassMask(ctx, pts, starts, half);
             grass.noGrassPts = pts.ToArray();
             grass.noGrassStarts = starts.ToArray();
