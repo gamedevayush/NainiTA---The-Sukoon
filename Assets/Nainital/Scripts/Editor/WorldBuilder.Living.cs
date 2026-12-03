@@ -720,6 +720,25 @@ namespace Nainital.EditorTools
             var parent = new GameObject("Bandar (monkeys)").transform;
             parent.SetParent(root, false);
             var rnd = new System.Random(99);
+            var tripo = Resources.Load<GameObject>("Animals/monkey");
+            Material tripoMat = null;
+            if (tripo)
+            {
+                // the body's material as an asset (the scene keeps it): URP Lit with the model's colour map, matte
+                string mp = Gen + "/Materials/M_MonkeyTemple.mat";
+                tripoMat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(mp);
+                if (!tripoMat)
+                {
+                    tripoMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                    UnityEditor.AssetDatabase.CreateAsset(tripoMat, mp);
+                }
+                var tex = Resources.Load<Texture2D>("Animals/monkey_color");
+                if (tex) tripoMat.SetTexture("_BaseMap", tex);
+                tripoMat.SetColor("_BaseColor", Color.white);
+                tripoMat.SetFloat("_Smoothness", 0.12f);
+                tripoMat.SetFloat("_Metallic", 0f);
+                UnityEditor.EditorUtility.SetDirty(tripoMat);
+            }
             void Make(Vector2 p)
             {
                 if (ctx.InLake(p)) return;
@@ -733,16 +752,31 @@ namespace Nainital.EditorTools
                 cc.stepOffset = 0.3f;
                 cc.slopeLimit = 60f;
                 go.AddComponent<CharacterMotor>();
-                var rigGo = new GameObject("Rig") { layer = ProjectSetup.CharacterLayer };
-                rigGo.transform.SetParent(go.transform, false);
-                rigGo.SetActive(false);
-                var rig = rigGo.AddComponent<HumanoidRig>();
-                rig.scale = 0.48f;
-                rig.skin = Pal.SkinLight;
-                rig.hair = rig.top = rig.legs = rig.shoes = Pal.HairBrown;
-                rig.tail = true;
-                rig.material = ctx.mats.atlas;
-                rigGo.SetActive(true);
+                if (tripo)
+                {
+                    // the Tripo monkey, as AnimalManager's troops (owner, 3 Dec 2026: "mandir ke bandar ko apna asli tripo
+                    // bandar se replace kro"); Monkey sizes its controller and plays the model's clips
+                    var model = (GameObject)Object.Instantiate(tripo, go.transform, false);
+                    model.name = "Model";
+                    model.transform.localPosition = Vector3.zero;
+                    model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f) * model.transform.localRotation;
+                    model.transform.localScale *= 0.92f + (float)rnd.NextDouble() * 0.16f;
+                    foreach (var t in model.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = ProjectSetup.CharacterLayer;
+                    foreach (var r in model.GetComponentsInChildren<Renderer>(true)) { r.sharedMaterial = tripoMat; if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = false; }
+                }
+                else
+                {
+                    var rigGo = new GameObject("Rig") { layer = ProjectSetup.CharacterLayer };
+                    rigGo.transform.SetParent(go.transform, false);
+                    rigGo.SetActive(false);
+                    var rig = rigGo.AddComponent<HumanoidRig>();
+                    rig.scale = 0.48f;
+                    rig.skin = Pal.SkinLight;
+                    rig.hair = rig.top = rig.legs = rig.shoes = Pal.HairBrown;
+                    rig.tail = true;
+                    rig.material = ctx.mats.atlas;
+                    rigGo.SetActive(true);
+                }
                 go.AddComponent<Monkey>();
             }
             void Spot(string key, int n)
