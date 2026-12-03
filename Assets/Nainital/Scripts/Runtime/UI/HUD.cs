@@ -222,6 +222,9 @@ namespace Nainital
             areaInfo = info.gameObject;
             Accent(info.transform, HudStyle.Teal);
             placeText = TxtB("Place", info.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -8), new Vector2(350, 44), 34, TextAnchor.MiddleLeft, HudStyle.Ink);
+            // a long name ("Adventure Park (Snow View)") shrinks onto its one line instead of wrapping over the clock (4 Dec)
+            placeText.horizontalOverflow = HorizontalWrapMode.Wrap; placeText.verticalOverflow = VerticalWrapMode.Truncate;
+            placeText.resizeTextForBestFit = true; placeText.resizeTextMinSize = 20; placeText.resizeTextMaxSize = 34;
             clockText = Txt("Clock", info.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(22, 8), new Vector2(350, 34), 25, TextAnchor.MiddleLeft, HudStyle.InkDim);
 
             BuildSpeedometer(root);

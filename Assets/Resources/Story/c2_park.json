@@ -1,0 +1,91 @@
+{
+  "id": "c2_park",
+  "title": "2.2 Fun at Tower 360 (lines; put together in Chapter2.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "pappu",
+      "nameKey": "Pappu",
+      "nameEn": "Pappu",
+      "look": "m_young_puffer",
+      "color": "#9be38a",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "k_1",
+      "who": "pappu",
+      "key": "Aao aao! Bunty ka dost? Pehli race free - chaar chakkar, chaar kart. Jo pehle line paar kare, wahi jeeta.",
+      "en": "Come, come! Bunty's friend? The first race is free - four laps, four karts. First across the line wins.",
+      "voice": "Voices/Story/c2_park/01"
+    },
+    {
+      "op": "say",
+      "name": "nik_k",
+      "who": "player",
+      "key": "Chaar chakkar? Chalo, dekhte hain kaun jeetta hai.",
+      "en": "Four laps? Let's see who wins.",
+      "voice": "Voices/Story/c2_park/02"
+    },
+    {
+      "op": "say",
+      "name": "k_2",
+      "who": "pappu",
+      "key": "Mod se pehle brake lagana, warna tyre mein ghus jaoge. Aur haan - tum sabse peeche se shuru karoge!",
+      "en": "Brake before the turns, or you'll end up in the tyres. And yes - you start from the very back!",
+      "voice": "Voices/Story/c2_park/03"
+    },
+    {
+      "op": "say",
+      "name": "k_win",
+      "who": "pappu",
+      "key": "Arre wah! Peeche se pehle number pe! Champion nikle tum toh.",
+      "en": "Wow! From the back to first place! You turned out a champion.",
+      "voice": "Voices/Story/c2_park/04"
+    },
+    {
+      "op": "say",
+      "name": "k_second",
+      "who": "pappu",
+      "key": "Doosra number! Bas thoda sa reh gaya. Agli baar pakka.",
+      "en": "Second place! Just a little short. Next time for sure.",
+      "voice": "Voices/Story/c2_park/05"
+    },
+    {
+      "op": "say",
+      "name": "k_lose",
+      "who": "pappu",
+      "key": "Koi baat nahi, pehli baar mein sab tyre se milte hain. Mod pe brake thoda pehle.",
+      "en": "No worries, everyone meets the tyres the first time. Brake a bit earlier at the turns.",
+      "voice": "Voices/Story/c2_park/06"
+    },
+    {
+      "op": "say",
+      "name": "b_1",
+      "who": "pappu",
+      "key": "Ab bumping car! Ek minute. Yahan takkar maarna mana nahi - jitni zyada, utna mazaa!",
+      "en": "Now the bumping cars! One minute. Bumping isn't banned here - the more, the better!",
+      "voice": "Voices/Story/c2_park/07"
+    },
+    {
+      "op": "say",
+      "name": "b_end",
+      "who": "pappu",
+      "key": "Haha, kya takkar maari! Bunty ko bolunga, uska dost toh poora tank hai.",
+      "en": "Haha, what bumps! I'll tell Bunty his friend is a proper tank.",
+      "voice": "Voices/Story/c2_park/08"
+    },
+    {
+      "op": "say",
+      "name": "b_soft",
+      "who": "pappu",
+      "key": "Itne shareef? Bumping car mein toh thoda badmaash banna padta hai! Phir aana.",
+      "en": "So polite? In the bumping cars you have to be a bit of a rascal! Come again.",
+      "voice": "Voices/Story/c2_park/09"
+    }
+  ]
+}

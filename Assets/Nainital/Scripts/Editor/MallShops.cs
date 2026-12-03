@@ -975,6 +975,22 @@ namespace Nainital.EditorTools
                 Lights();
                 Bake();
                 People();
+                Shutter();
+            }
+
+            /// <summary>A rolling shutter over the whole front, down at night (owner, 3 Dec 2026 night: "11 pm se 11:30 pm tk
+            /// dukaain bnd sab"; ShopShutter, TownClock): outside the glass, its collider only while it is down.</summary>
+            void Shutter()
+            {
+                var sgo = new GameObject("Shutter " + u.name);
+                sgo.transform.SetParent(root, true);
+                sgo.transform.SetPositionAndRotation(P(0f, 0f, -0.2f), Quaternion.LookRotation(N));
+                var sh = sgo.AddComponent<ShopShutter>();
+                sh.width = u.uw - 0.02f;
+                sh.height = u.H;
+                sh.depthInside = D;
+                sh.material = WorldBuilder.ShutterMaterial();
+                sh.hoursFrom = root;
             }
 
             static readonly Color White = new Color(0.95f, 0.94f, 0.91f), Cream = Hx("EFE6D2"), WoodTint = new Color(0.85f, 0.74f, 0.62f),
@@ -2028,7 +2044,7 @@ namespace Nainital.EditorTools
                 var kp = new GameObject("Shopkeeper spot");
                 kp.transform.SetParent(root, true);
                 kp.transform.SetPositionAndRotation(keeper, Quaternion.LookRotation(-Z));
-                kp.AddComponent<MallShopKeeper>();
+                kp.AddComponent<MallShopKeeper>().hoursFrom = root;
                 var goods = GoodsFor(u.kind);
                 if (goods != null)
                 {
@@ -2040,6 +2056,7 @@ namespace Nainital.EditorTools
                     shop.place = "Mall Road";
                     shop.items = goods;
                     shop.radius = 1.5f;
+                    shop.hoursFrom = root;
                 }
             }
         }

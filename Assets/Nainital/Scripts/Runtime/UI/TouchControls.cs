@@ -378,7 +378,7 @@ namespace Nainital
             UpdateExtras();
             if (lastMode == 2 || lastMode == 4) GameInput.TouchMove = new Vector2(steerR - steerL, gas - brake);
             bool fly = Jetpack.Flying;
-            bool drive = CarController.Driving != null;
+            bool drive = CarController.Driving != null || KartTrack.Driving != null || BumperArena.Driving != null;   // a kart / bumping car: the pedals
             var pc = PlayerController.Instance;
             // 3: a passenger (a bus, the ropeway, the pony): only Utro + Camera; 4: on a bike: the stick, Brake, Utro, Camera
             bool ride = pc && pc.CurrentMode == PlayerController.Mode.Mount;

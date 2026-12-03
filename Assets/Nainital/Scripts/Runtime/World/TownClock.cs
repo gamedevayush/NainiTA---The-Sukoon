@@ -37,8 +37,34 @@ namespace Nainital
             return 0.35f;
         }
 
-        /// <summary>Shops and stalls: open from half past eight to ten at night.</summary>
-        public static bool ShopsOpen(float h) => h >= 8.5f && h < 22f;
+        // Shop hours (owner, 3 Dec 2026 night: "11 pm se 11:30 pm tk dukaain bnd sab"): every shop, stall and restaurant
+        // shuts at its own minute between 23:00 and 23:30 and opens again at its own minute between 8:30 and 9:30. The
+        // facade shutters (Shaders/AtlasForwardPass.hlsl, ShopGlass.shader) use the same window.
+        public const float ShutFrom = 23f, ShutSpread = 0.5f, OpenFrom = 8.5f, OpenSpread = 1f;
+
+        /// <summary>A shop's own 0..1 from where it stands: when in the windows it shuts and opens.</summary>
+        public static float ShopSeed(Vector3 p)
+        {
+            uint h = (uint)Mathf.RoundToInt(p.x * 4f) * 73856093u ^ (uint)Mathf.RoundToInt(p.z * 4f) * 19349663u;
+            h ^= h >> 13; h *= 1274126177u; h ^= h >> 16;
+            return (h & 0xffff) / 65535f;
+        }
+
+        public static float ShutsAt(float seed) => ShutFrom + seed * ShutSpread;
+        public static float OpensAt(float seed) => OpenFrom + seed * OpenSpread;
+
+        /// <summary>Is the shop with this seed open at hour h?</summary>
+        public static bool ShopOpenAt(float h, float seed) => h >= OpensAt(seed) && h < ShutsAt(seed);
+
+        /// <summary>Is the shop standing at p open now? (Always in the editor, where the clock does not run.)</summary>
+        public static bool ShopOpen(Vector3 p) => !DayNightCycle.Instance || ShopOpenAt(Hour, ShopSeed(p));
+
+        /// <summary>"Band hai - subah 9:05 AM khulegi", for a shop at p that is shut now.</summary>
+        public static string ShutNote(string name, Vector3 p) =>
+            Loc.F("{0} band hai - subah {1} khulegi", name, MissionHours.Clock(OpensAt(ShopSeed(p))));
+
+        /// <summary>Shops and stalls in general (the browsers in front of them): open between the two windows' middles.</summary>
+        public static bool ShopsOpen(float h) => h >= OpenFrom + OpenSpread * 0.5f && h < ShutFrom + ShutSpread * 0.5f;
 
         /// <summary>Locals at their posts (shopkeepers, boatmen, vendors, temple-goers) go home after midnight.</summary>
         public static bool LocalsOut(float h) => h >= 6f;

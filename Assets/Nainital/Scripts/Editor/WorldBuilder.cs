@@ -1196,6 +1196,14 @@ namespace Nainital.EditorTools
                 data.Add(p.x); data.Add(float.IsNaN(by) ? ctx.H(p) - 0.15f : by); data.Add(p.y);
                 data.Add(b.z); data.Add(b.w); data.Add((float)rnd.NextDouble() * 360f);
             }
+            // Naina Devi's peepals in their marble planters (LandmarkBuilder.NainaDevi.cs); a fixed yaw, so the random draws
+            // of the rocks below stay as they were
+            for (int k = 0; k < LandmarkBuilder.NainaCourtTrees.Count; k++)
+            {
+                var ct = LandmarkBuilder.NainaCourtTrees[k];
+                data.Add(ct.p.x); data.Add(ct.p.y); data.Add(ct.p.z);
+                data.Add(ct.type); data.Add(ct.scale); data.Add(40f + 110f * k);
+            }
             string path = Gen + "/TreeField.asset";
             if (File.Exists(path)) AssetDatabase.DeleteAsset(path);
             var field = ScriptableObject.CreateInstance<TreeField>();

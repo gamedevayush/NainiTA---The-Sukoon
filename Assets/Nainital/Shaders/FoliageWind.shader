@@ -8,6 +8,7 @@ Shader "Nainital/FoliageWind"
         _WindHeight("Wind height (1/m)", Float) = 0.07
         _WindFlutter("Wind flutter (m)", Float) = 0.04
         _WindBob("Boat bob (m)", Float) = 0
+        _ClothFlags("Cloth flags (uv tags: pennants, hanging flags)", Float) = 0
 
         // Specular vs Metallic workflow
         _WorkflowMode("WorkflowMode", Float) = 1.0

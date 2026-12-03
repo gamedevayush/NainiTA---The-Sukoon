@@ -69,7 +69,7 @@ namespace Nainital.EditorTools
                 float t = (i + 0.5f) / n;
                 Vector3 p = Vector3.Lerp(a, b, t) + Vector3.down * (len * 0.04f * 4f * t * (1f - t));
                 Vector3 r = (b - a).normalized * 0.16f;
-                Cloth(mb).QuadDouble(p - r + Vector3.down * 0.34f, p + r + Vector3.down * 0.34f, p + r, p - r, new Rect(S(cols[i % cols.Length]), Vector2.zero), side);
+                HangFlag(mb, p - r, p + r, 0.34f, S(cols[i % cols.Length]), side, i * 7);
             }
         }
 

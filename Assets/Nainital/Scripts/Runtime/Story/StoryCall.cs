@@ -22,6 +22,7 @@ namespace Nainital
             ["s1_3"] = new Call { lines = new[] { "s1_3_a", "s1_3_b" }, nextKey = "Agla: car ka test - Tallital bus stand", nextEn = "Next: the car test - Tallital bus stand" },
             ["s1_4"] = new Call { lines = new[] { "s1_4_a" }, nextKey = "Agla: scooty ka test - Tallital bus stand", nextEn = "Next: the scooty test - Tallital bus stand" },
             ["s1_5"] = new Call { lines = new[] { "s1_5_a", "s1_5_b" }, nextKey = "Sharma ji ne hotel bulaya hai", nextEn = "Sharma ji wants you at the hotel" },
+            ["s2_1"] = new Call { lines = new[] { "s2_1_a", "s2_1_b" }, nextKey = "Agla: Tower 360, Snow View - Adventure Park", nextEn = "Next: Tower 360, Snow View - the Adventure Park" },
         };
 
         const string Scene = "c1_calls";
@@ -35,6 +36,9 @@ namespace Nainital
             if (running != null) StoryMissions.Stop(running);
             running = StoryMissions.Run(Run(c));
         }
+
+        /// <summary>No call pending (StoryJump: a call about the old next mission would point the wrong way).</summary>
+        public static void Cancel() { if (running != null) StoryMissions.Stop(running); running = null; }
 
         static IEnumerator Run(Call c)
         {

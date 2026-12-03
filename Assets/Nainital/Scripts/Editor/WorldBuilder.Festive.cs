@@ -126,6 +126,21 @@ namespace Nainital.EditorTools
             return m;
         }
 
+        /// <summary>The steel of the walk-in shops' rolling shutters (ShopShutter; each shop tints it by a property block).</summary>
+        internal static Material ShutterMaterial()
+        {
+            string path = Gen + "/M_ShopShutter.mat";
+            var m = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Metallic", 0.55f);
+            m.SetFloat("_Smoothness", 0.42f);
+            m.enableInstancing = true;
+            UnityEditor.AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
         /// <summary>A strip of LED dots from a to b.</summary>
         internal static void Led(Vector3 a, Vector3 b, Color c, float spacing = 0.11f, float size = 0.05f, float bright = 2.4f)
         {
@@ -134,6 +149,10 @@ namespace Nainital.EditorTools
             var col = new Color(c.r * bright, c.g * bright, c.b * bright, 1f);
             for (int i = 0; i <= n; i++) ledDots.Add((Vector3.Lerp(a, b, i / (float)n), col, size));
         }
+
+        /// <summary>One LED dot (a spiral round a post is laid dot by dot: Led's segments would double the joints).</summary>
+        internal static void LedDot(Vector3 p, Color c, float size = 0.05f, float bright = 2.4f) =>
+            ledDots.Add((p, new Color(c.r * bright, c.g * bright, c.b * bright, 1f), size));
 
         internal static void LedPath(IList<Vector3> pts, Color c, float spacing = 0.11f, float size = 0.05f, float bright = 2.4f)
         {
@@ -312,7 +331,10 @@ namespace Nainital.EditorTools
             Debug.Log($"[Nainital] LED glow: {ledDots.Count} dots, {accentLights.Count} accent lights, {ctx.lampHeads.Count - lampsBefore} new lamps, {idx} meshes");
             if (cloth.VertexCount > 0)
             {
-                ctx.MeshObject("Cloth in the wind (flags, tarps, awnings, clothes)", ctx.worldRoot, cloth, WindAtlasMaterial(ctx, "M_ClothWind", 0.02f, 0f, 0.05f), null, true);
+                var clothMat = WindAtlasMaterial(ctx, "M_ClothWind", 0.02f, 0f, 0.05f);
+                clothMat.SetFloat("_ClothFlags", 1f);   // its flags carry uv tags (LandmarkBuilder.FlagUV): NtWind.hlsl waves them
+                clothMat.SetFloat("_Cull", 2f);         // everything on it is two-sided already: culling keeps the two faces from fighting
+                ctx.MeshObject("Cloth in the wind (flags, tarps, awnings, clothes)", ctx.worldRoot, cloth, clothMat, null, true);
                 Debug.Log($"[Nainital] cloth in the wind: {cloth.VertexCount} vertices");
             }
             if (bob.VertexCount > 0)

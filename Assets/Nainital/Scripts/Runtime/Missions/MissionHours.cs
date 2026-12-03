@@ -25,6 +25,7 @@ namespace Nainital
             ["s1_4"] = new Window { from = 10f, to = 16f, who = "Driving test" },
             ["s1_5"] = new Window { from = 10f, to = 16f, who = "Driving test" },
             ["s2_1"] = new Window { from = 7f, to = 16f, who = "Sharma ji ki tour" },
+            ["s2_2"] = new Window { from = 10f, to = 19f, who = "Adventure Park" },
         };
 
         static float Now => DayNightCycle.Instance ? DayNightCycle.Instance.timeOfDay : 12f;
@@ -34,6 +35,14 @@ namespace Nainital
             if (string.IsNullOrEmpty(id) || !Table.TryGetValue(id, out var w)) return true;
             float h = Now;
             return w.from <= w.to ? h >= w.from && h < w.to : h >= w.from || h < w.to;
+        }
+
+        /// <summary>The mission's window (StoryJump: a start inside its hours); false if it has none.</summary>
+        public static bool TryWindow(string id, out float from, out float to)
+        {
+            from = to = 0f;
+            if (string.IsNullOrEmpty(id) || !Table.TryGetValue(id, out var w)) return false;
+            from = w.from; to = w.to; return true;
         }
 
         public static bool IsOpen(Mission m) => m == null || IsOpen(m.id);

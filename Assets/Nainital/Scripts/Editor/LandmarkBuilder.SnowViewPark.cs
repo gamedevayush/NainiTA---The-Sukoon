@@ -52,6 +52,16 @@ namespace Nainital.EditorTools
             Board(karts, "GO KARTING", new Vector3(0f, 3.4f, 9.6f), 0.6f, new Color(1f, 0.85f, 0.1f));
             var bump = Part("Bumping cars (Snow View)", SvBumper, SvArch, 8f, (mb, s) => BumperCars(mb, s, rng));
             Board(bump, "BUMPING CAR", new Vector3(0f, 4.3f, 5.6f), 0.45f, Color.white);
+            // the rides you play (the bible's 2.2, Chapter2.cs): the karts and the cars are made and driven at run time
+            // (KartTrack, BumperArena) on the yard's and the floor's frames
+            var kt = new GameObject("Go-kart race (Snow View)");
+            kt.transform.SetParent(parent, false);
+            kt.transform.SetPositionAndRotation(karts.origin, karts.rot);
+            kt.AddComponent<KartTrack>();
+            var ba = new GameObject("Bumping car ride (Snow View)");
+            ba.transform.SetParent(parent, false);
+            ba.transform.SetPositionAndRotation(bump.origin, bump.rot);
+            ba.AddComponent<BumperArena>();
             var climb = Part("Climbing wall (Snow View)", SvClimb, SvArch, 5f, (mb, s) => ClimbingWall(mb, s, rng));
             var arch = Part("Adventure Park gate (Snow View)", SvArch, SvLaneA, 4f, (mb, s) => MosaicArch(mb, s));
             Board(arch, "ADVENTURE PARK", new Vector3(0f, 4.9f, 0.5f), 0.5f, Color.white);
@@ -81,19 +91,7 @@ namespace Nainital.EditorTools
             foreach (float x in new[] { -L * 0.5f + 7f, L * 0.5f - 7f }) for (int k = 0; k < 4; k++) Stack(new Vector3(x, 0f, (k - 1.5f) * 0.8f), 3);
             // the start line, chequered
             for (int k = 0; k < 10; k++) mb.Box(new Vector3(-2f + (k % 2) * 0.5f, 0.025f, Wd * 0.5f - 1.3f - k * 0.65f), new Vector3(0.5f, 0.01f, 0.65f), (k % 2 == 0) ? white : tyre);
-            // the karts at the start: low frames, a seat, four fat wheels, a colour each
-            int[] cols = { Pal.BoatGreen, Pal.BoatBlue, Pal.JacketRed, Pal.BoatYellow, Pal.BoatGreen };
-            for (int k = 0; k < 5; k++)
-            {
-                Vector3 p = new Vector3(-5f - (k % 2) * 2.2f, 0f, Wd * 0.5f - 2.2f - (k / 2) * 1.8f);
-                var r = Quaternion.Euler(0f, 90f, 0f);
-                mb.Box(p + Vector3.up * 0.18f, new Vector3(0.95f, 0.12f, 1.7f), r, S(cols[k]));
-                mb.Box(p + r * new Vector3(0f, 0.4f, -0.3f), new Vector3(0.5f, 0.45f, 0.12f), r, tyre);           // the seat back
-                mb.Box(p + r * new Vector3(0f, 0.3f, 0.6f), new Vector3(0.7f, 0.22f, 0.4f), r, S(cols[k]));      // the nose
-                foreach (float wx in new[] { -0.52f, 0.52f }) foreach (float wz in new[] { -0.6f, 0.6f })
-                        mb.Cylinder(p + r * new Vector3(wx, 0.14f, wz), 0.15f, 0.15f, 0.16f, 8, tyre, true, true);
-                mb.Limb(p + r * new Vector3(0f, 0.3f, 0.25f), p + r * new Vector3(0f, 0.55f, 0.05f), 0.02f, 0.02f, 4, steel, false);   // the wheel
-            }
+            // the karts: KartTrack makes and drives them (the race, 2.2)
             // the sheds along the far side: blue and white tin, open fronts
             for (int k = 0; k < 3; k++)
             {
@@ -136,23 +134,17 @@ namespace Nainital.EditorTools
             Fence(new Vector3(-L * 0.5f, 0f, Wd * 0.5f), new Vector3(-1.2f, 0f, Wd * 0.5f));
             Fence(new Vector3(1.2f, 0f, Wd * 0.5f), new Vector3(L * 0.5f, 0f, Wd * 0.5f));
             // the green steel frame, the tin roof, the electric net under it
-            foreach (float x in new[] { -L * 0.5f, 0f, L * 0.5f })
-                foreach (float z in new[] { -Wd * 0.5f, Wd * 0.5f }) mb.Box(new Vector3(x, H * 0.5f, z), new Vector3(0.2f, H, 0.2f), green);
+            // corners, the back's middle, and a pair either side of the way in (a middle one stood in the gap)
+            foreach (var xz in new[] { new Vector2(-L * 0.5f, -Wd * 0.5f), new Vector2(0f, -Wd * 0.5f), new Vector2(L * 0.5f, -Wd * 0.5f),
+                                       new Vector2(-L * 0.5f, Wd * 0.5f), new Vector2(-1.3f, Wd * 0.5f), new Vector2(1.3f, Wd * 0.5f), new Vector2(L * 0.5f, Wd * 0.5f) })
+                mb.Box(new Vector3(xz.x, H * 0.5f, xz.y), new Vector3(0.2f, H, 0.2f), green);
             mb.Box(new Vector3(0f, H + 0.1f, 0f), new Vector3(L + 0.8f, 0.12f, Wd + 0.8f), tin);
             mb.Box(new Vector3(0f, H - 0.05f, Wd * 0.5f + 0.1f), new Vector3(L + 0.8f, 0.3f, 0.08f), green);
             for (float x = -L * 0.5f; x <= L * 0.5f; x += 1f) mb.Box(new Vector3(x, H - 0.4f, 0f), new Vector3(0.02f, 0.02f, Wd), dark);
             for (float z = -Wd * 0.5f; z <= Wd * 0.5f; z += 1f) mb.Box(new Vector3(0f, H - 0.4f, z), new Vector3(L, 0.02f, 0.02f), dark);
-            // the cars, each with a rubber ring and a pole up to the net
-            int[] cols = { Pal.JacketRed, Pal.BoatBlue, Pal.BoatYellow, Pal.BoatGreen, Pal.SareePink, Pal.JacketBlue };
-            for (int k = 0; k < 6; k++)
-            {
-                Vector3 p = new Vector3(-4.5f + (k % 3) * 4.2f + (float)rng.NextDouble(), 0.16f, -2f + (k / 3) * 3.6f);
-                var r = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f);
-                mb.Cylinder(p, 0.95f, 0.95f, 0.3f, 14, dark, true);                          // the rubber ring
-                mb.Box(p + Vector3.up * 0.45f, new Vector3(1.2f, 0.45f, 1.5f), r, S(cols[k]));
-                mb.Box(p + r * new Vector3(0f, 0.75f, -0.45f), new Vector3(1.1f, 0.5f, 0.2f), r, S(cols[k]));
-                mb.Limb(p + r * new Vector3(0f, 0.9f, -0.55f), p + r * new Vector3(0f, H - 0.45f - 0.16f, -0.55f), 0.025f, 0.025f, 4, dark, false);
-            }
+            // the cars: BumperArena makes and drives them (2.2); the two draws each made are kept, so every later landmark
+            // built from this rng keeps its looks
+            for (int k = 0; k < 6; k++) { rng.NextDouble(); rng.NextDouble(); }
             // bulbs round the roof's edge
             for (float x = -L * 0.5f; x <= L * 0.5f; x += 0.5f)
                 foreach (float z in new[] { -Wd * 0.5f - 0.35f, Wd * 0.5f + 0.35f })
@@ -345,7 +337,8 @@ namespace Nainital.EditorTools
                 for (int k = 0; k < 9; k++)
                 {
                     Vector3 p = Vector3.Lerp(f0, f1, (k + 0.5f) / 9f) + Vector3.down * 0.35f * Mathf.Sin((k + 0.5f) / 9f * Mathf.PI);
-                    Cloth(mb).Box(p + Vector3.down * 0.18f, new Vector3(0.3f, 0.36f, 0.01f), Quaternion.LookRotation(new Vector3(dir.x, 0f, dir.y)), S(new[] { Pal.BoatBlue, Pal.ShirtWhite, Pal.JacketRed, Pal.JacketGreen, Pal.BoatYellow }[k % 5]));
+                    Vector3 fr = (f1 - f0).normalized * 0.15f;
+                    HangFlag(mb, p - fr, p + fr, 0.36f, S(new[] { Pal.BoatBlue, Pal.ShirtWhite, Pal.JacketRed, Pal.JacketGreen, Pal.BoatYellow }[k % 5]), new Vector3(dir.x, 0f, dir.y), k * 7);
                 }
                 WorldBuilder.SagString(f0 + Vector3.down * 0.2f, f1 + Vector3.down * 0.2f, 0.5f, WorldBuilder.LedWarm, 0.3f, 0.055f, 2.6f);
                 if ((int)(t / 6f) % 2 == 0) WorldBuilder.Accent(new Vector3(q.x, y + 2.6f, q.y), new Color(1f, 0.82f, 0.55f), 7f, 8f);

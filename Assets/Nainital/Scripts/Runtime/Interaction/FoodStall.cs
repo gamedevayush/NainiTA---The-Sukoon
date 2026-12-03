@@ -13,9 +13,12 @@ namespace Nainital
 
         public int price = 40;
 
-        public override string Prompt => stallName + " se khao (Rs " + price + ")";
+        bool Shut => !TownClock.ShopOpen(transform.position);
+
+        public override string Prompt => Shut ? Loc.F("{0} - band hai", Loc.T(stallName)) : stallName + " se khao (Rs " + price + ")";
         public override void Interact(PlayerController p)
         {
+            if (Shut) { GameEvents.ShowToast(TownClock.ShutNote(Loc.T(stallName), transform.position), 3f); return; }
             if (Time.time < nextUse) { GameEvents.ShowToast("Abhi pet bhara hai, thodi der baad aana!", 2f); return; }
             if (!GameState.TrySpend(price)) { GameEvents.ShowToast("Jeb khaali hai! Mission karke paise kamao.", 2.5f); return; }
             nextUse = Time.time + 15f;

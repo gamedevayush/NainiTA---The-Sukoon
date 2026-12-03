@@ -119,6 +119,22 @@
       "key": "Fursat mein hotel aa jaana. Baaki wahin baat karenge.",
       "en": "Come by the hotel when you're free. We'll talk the rest there.",
       "voice": "Voices/Story/c1_calls/11"
+    },
+    {
+      "op": "say",
+      "name": "s2_1_a",
+      "who": "bunty",
+      "key": "Oye Nikhil! Suna tune tourists ghumaye. Ab thoda khud bhi ghoom le yaar.",
+      "en": "Oye Nikhil! Heard you showed tourists around. Now go have some fun yourself, man.",
+      "voice": "Voices/Story/c1_calls/12"
+    },
+    {
+      "op": "say",
+      "name": "s2_1_b",
+      "who": "bunty",
+      "key": "Snow View pe Tower 360 ke paas go-kart aur bumping car hain. Pappu mera dost hai - bol dena Bunty ne bheja.",
+      "en": "There are go-karts and bumping cars by Tower 360 at Snow View. Pappu's my friend - tell him Bunty sent you.",
+      "voice": "Voices/Story/c1_calls/13"
     }
   ]
 }

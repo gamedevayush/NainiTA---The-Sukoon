@@ -89,8 +89,9 @@ void NainitalInterior(float2 rawUV, float3 positionWS, float3 normalWS, float sg
         float hr = _NtHourP1 - 1.0;
         if (shop)
         {
-            // the shutter: down from 21:30-23:30 (each shop its own time) till 7:30-9:30
-            bool shut = hr > 21.5 + h * 2.0 || hr < 7.5 + h * 2.0;
+            // the shutter: down from 23:00-23:30 (each shop its own time; owner, 3 Dec night: "11 pm se 11:30 pm tk dukaain
+            // bnd sab") till 8:30-9:30 - TownClock.ShutFrom / OpenFrom
+            bool shut = hr >= 23.0 + h * 0.5 || hr < 8.5 + h * 1.0;
             if (shut)
             {
                 half rib = 0.82h + 0.18h * (half)step(0.5, frac(glassM.y * 9.0));

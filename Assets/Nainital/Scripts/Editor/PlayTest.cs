@@ -99,6 +99,7 @@ namespace Nainital.EditorTools
 
         public static void End()
         {
+            KartTrack.TestAuto = false; BumperArena.TestAuto = false;
             EditorApplication.isPlaying = false;
             PlayerPrefs.DeleteKey(TouchPref);
             PlayerPrefs.DeleteKey(SkipMenuPref);
@@ -256,6 +257,83 @@ namespace Nainital.EditorTools
         public static void Noon() { Need(); var d = DayNightCycle.Instance; if (d) { d.timeOfDay = 11f; d.paused = true; } }
         /// <summary>Evening on the Mall: 7 pm, held.</summary>
         public static void Evening() { Need(); var d = DayNightCycle.Instance; if (d) { d.timeOfDay = 19f; d.paused = true; } }
+
+        /// <summary>The clock to the hour in Bridge/arg.txt (e.g. 23.6), held (shop hours: TownClock).</summary>
+        public static void Hour()
+        {
+            Need();
+            var d = DayNightCycle.Instance;
+            if (!d || !float.TryParse(Arg(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var h))
+                throw new System.Exception("no clock or no hour in arg.txt");
+            d.timeOfDay = h; d.paused = true;
+            Debug.Log($"[Nainital] hour {h:F2}");
+        }
+
+        /// <summary>The player 1.7 m from the big temple bell (TempleBell), on its gate's floor, facing it.</summary>
+        public static void ToBell()
+        {
+            Need();
+            TempleBell bell = null;
+            foreach (var b in Object.FindObjectsByType<TempleBell>(FindObjectsSortMode.None)) if (!bell || b.big) bell = b;
+            if (!bell) throw new System.Exception("no temple bell");
+            Vector3 at = bell.Point - bell.transform.forward * 1.7f;
+            // from just over the reach point, under the bell's bar (from 3 m up it landed him on the gate's beam)
+            if (Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out var g, 6f, ~((1 << 8) | (1 << 9) | (1 << 2)), QueryTriggerInteraction.Ignore)) at = g.point + Vector3.up * 0.2f;
+            var p = PlayerController.Instance;
+            p.GetComponent<CharacterMotor>().Teleport(at);
+            Vector3 d = bell.Point - at; d.y = 0f;
+            if (d.sqrMagnitude > 0.01f) p.transform.rotation = Quaternion.LookRotation(d.normalized);
+            if (ThirdPersonCamera.Instance) ThirdPersonCamera.Instance.SnapBehind();
+            Debug.Log($"[Nainital] at the bell {at:F1}, bell {bell.transform.position:F1}");
+        }
+
+        /// <summary>The go-kart and bumping-car rides drive the player's kart / car by themselves (arg "0" turns it off).</summary>
+        public static void AutoRides()
+        {
+            bool on = Arg() != "0";
+            KartTrack.TestAuto = on; BumperArena.TestAuto = on;
+            Debug.Log("[Nainital] rides on autopilot: " + on);
+        }
+
+        /// <summary>The rides now: the race (state, lap, place) and the bumping cars (running, bumps).</summary>
+        public static void RideReport()
+        {
+            Need();
+            var kt = KartTrack.Instance; var ba = BumperArena.Instance;
+            Debug.Log($"[Nainital] karts: {(kt ? kt.Now + " | " + kt.Status + " | place " + kt.Place + " | " + kt.RaceTime.ToString("F1") + " s" : "none")}"
+                    + $" | bumping: {(ba ? (ba.Running ? "running " : "idle ") + ba.Status + " hits " + ba.Hits : "none")}"
+                    + $" | mode {PlayerController.Instance.CurrentMode} | money {GameState.Money}");
+        }
+
+        /// <summary>The temple bells' swing and what the hand button would use now.</summary>
+        public static void BellReport()
+        {
+            Need();
+            var sb = new System.Text.StringBuilder("[Nainital] bells:");
+            foreach (var b in Object.FindObjectsByType<TempleBell>(FindObjectsSortMode.None)) sb.Append($" {(b.big ? "big" : "small")} {b.SwingDegrees:F1}deg");
+            sb.Append(" | use: ").Append(PlayerInteractor.Current ? PlayerInteractor.Current.Prompt : "nothing");
+            Debug.Log(sb.ToString());
+        }
+
+        /// <summary>The walk-in shutters (ShopShutter) down / rolling / up, the facade hour global, and the nearest shops'
+        /// and restaurants' state (TownClock).</summary>
+        public static void ShutReport()
+        {
+            Need();
+            int down = 0, rolling = 0, up = 0;
+            foreach (var s in Object.FindObjectsByType<ShopShutter>(FindObjectsSortMode.None))
+            {
+                if (s.Down > 0.99f) down++; else if (s.Down < 0.01f) up++; else rolling++;
+            }
+            var p = PlayerController.Instance.transform.position;
+            var sb = new System.Text.StringBuilder($"[Nainital] hour {TownClock.Hour:F2} hourP1 {Shader.GetGlobalFloat("_NtHourP1"):F2} | shutters down {down} rolling {rolling} up {up}");
+            int n = 0;
+            foreach (var s in Object.FindObjectsByType<Shop>(FindObjectsSortMode.None))
+                if ((s.transform.position - p).sqrMagnitude < 60f * 60f && n++ < 6) sb.Append($" | {s.shopName}: {(s.IsShut ? "shut" : "open")}");
+            foreach (var r in Restaurant.All)
+                if (r && (r.transform.position - p).sqrMagnitude < 80f * 80f) sb.Append($" | {r.title}: {(r.IsShut ? "shut" : "open")}");
+            Debug.Log(sb.ToString());
+        }
 
         /// <summary>Turn the player (and the camera behind them) to face the point or object named in Bridge/arg.txt.</summary>
         public static void Face()

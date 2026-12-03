@@ -11,6 +11,8 @@ namespace Nainital
     public class MallShopKeeper : MonoBehaviour
     {
         public float showRange = 14f;
+        /// <summary>Where the shop's hours are read (its room: the same as its till and shutter).</summary>
+        public Transform hoursFrom;
 
         GameObject person;
         float checkT;
@@ -23,8 +25,9 @@ namespace Nainital
             var p = PlayerController.Instance;
             if (!p) return;
             float d = (p.transform.position - transform.position).sqrMagnitude;
-            if (!person && d < showRange * showRange) Show();
-            else if (person && d > (showRange + 12f) * (showRange + 12f)) Hide();
+            bool shut = !TownClock.ShopOpen(hoursFrom ? hoursFrom.position : transform.position);   // the shop is shut for the night (11-11:30 PM): he goes home
+            if (!person && d < showRange * showRange && !shut) Show();
+            else if (person && (d > (showRange + 12f) * (showRange + 12f) || (shut && d > 36f))) Hide();
         }
 
         void Show()

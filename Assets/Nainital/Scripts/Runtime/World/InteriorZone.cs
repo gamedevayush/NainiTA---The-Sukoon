@@ -25,6 +25,20 @@ namespace Nainital
         public static bool CameraInside => Time.frameCount - insideFrame <= 1;
 
         bool lit = true;
+        // the shop's shutter, if it has one (ShopShutter in this box): its lamps go out while it is down (4 Dec play test:
+        // they burned all night behind it and threw a bright spot onto the closed shutter)
+        ShopShutter shutter;
+        bool lookedForShutter;
+
+        ShopShutter FindShutter()
+        {
+            foreach (var s in FindObjectsByType<ShopShutter>(FindObjectsSortMode.None))
+            {
+                Vector3 l = transform.InverseTransformPoint(s.transform.position);
+                if (Mathf.Abs(l.x) < size.x * 0.5f + 1f && Mathf.Abs(l.z) < size.z * 0.5f + 1f && l.y > -1f && l.y < size.y) return s;
+            }
+            return null;
+        }
 
         void Start()
         {
@@ -46,10 +60,12 @@ namespace Nainital
             Vector3 l = transform.InverseTransformPoint(cam.transform.position);
             if (Mathf.Abs(l.x) < size.x * 0.5f && Mathf.Abs(l.z) < size.z * 0.5f && l.y > -0.5f && l.y < size.y) insideFrame = Time.frameCount;
             bool near = (cam.transform.position - transform.position).sqrMagnitude < wakeDistance * wakeDistance;
-            if (near != lit && lights != null)
+            if (near && !lookedForShutter) { lookedForShutter = true; shutter = FindShutter(); }
+            bool on = near && !(shutter && shutter.Down > 0.98f);
+            if (on != lit && lights != null)
             {
-                lit = near;
-                foreach (var lt in lights) if (lt) lt.enabled = near;
+                lit = on;
+                foreach (var lt in lights) if (lt) lt.enabled = on;
             }
         }
     }

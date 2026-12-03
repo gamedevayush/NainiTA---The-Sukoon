@@ -298,8 +298,20 @@ namespace Nainital.EditorTools
                 return any;
             }
             var mb = new MeshBuilder();
-            int made = 0, tried = 0, noWall = 0;
+            int made = 0, tried = 0, noWall = 0, inShop = 0;
             var h = ctx.world.houses;
+            // no house bulb on a room you walk into (eateries, the Mall's walk-in shops: built before this step): one by
+            // Gyani's door glared inside it, and lit a hot spot on its shutter all night (4 Dec 2026 play test)
+            var rooms = Object.FindObjectsByType<InteriorZone>(FindObjectsSortMode.None);
+            bool InRoom(Vector3 p)
+            {
+                foreach (var z in rooms)
+                {
+                    Vector3 l = z.transform.InverseTransformPoint(p);
+                    if (Mathf.Abs(l.x) < z.size.x * 0.5f + 1.5f && Mathf.Abs(l.z) < z.size.z * 0.5f + 1.5f && l.y > -3f && l.y < z.size.y + 1f) return true;
+                }
+                return false;
+            }
             for (int i = 0; i + 8 < h.Length; i += 9)
             {
                 Vector2 c = new Vector2(h[i], h[i + 1]);
@@ -329,6 +341,7 @@ namespace Nainital.EditorTools
                     hit.collider is TerrainCollider || Mathf.Abs(hit.normal.y) > 0.35f) { noWall++; continue; }
                 Vector3 nrm = new Vector3(hit.normal.x, 0f, hit.normal.z).normalized;
                 Vector3 at = hit.point + nrm * 0.01f;
+                if (InRoom(at)) { inShop++; continue; }
                 Quaternion rot = Quaternion.LookRotation(nrm, Vector3.up);
                 using (PropKit.At(mb, at, rot))
                 {
@@ -343,7 +356,7 @@ namespace Nainital.EditorTools
                 }
             }
             ctx.MeshObject("Porch Lights last", parent, mb, ctx.mats.atlas, null);
-            Debug.Log($"[Nainital] porch lights: {made} (of {tried} houses facing a road and picked; {noWall} without a wall there)");
+            Debug.Log($"[Nainital] porch lights: {made} (of {tried} houses facing a road and picked; {noWall} without a wall there; {inShop} on a walk-in shop or eatery, left off)");
         }
     }
 }

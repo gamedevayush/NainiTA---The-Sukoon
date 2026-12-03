@@ -112,6 +112,23 @@ Shader "Nainital/ShopGlass"
                     half3 refl = DecodeHDREnvironment(enc, _GlossyEnvironmentCubeMap_HDR);
                     col = lerp(col * half3(0.92h, 0.96h, 0.95h), refl, fres * 0.85h);
                 }
+                // the rolling shutter at night (owner, 3 Dec night: "11 pm se 11:30 pm tk dukaain bnd sab"): down from this
+                // shop's own minute between 23:00 and 23:30 till its own between 8:30 and 9:30 (TownClock, as the facade
+                // shutters in AtlasForwardPass.hlsl); _NtHourP1 is 0 in the editor, where every shop stays open
+                if (_NtHourP1 > 0.5)
+                {
+                    float3 origin = i.positionWS - T * i.uv.x - float3(0.0, i.uv.y, 0.0);   // the opening's bottom middle
+                    float hs = NtHash3(floor(origin * 2.0) + 0.5);
+                    float hr = _NtHourP1 - 1.0;
+                    if (hr >= 23.0 + hs * 0.5 || hr < 8.5 + hs * 1.0)
+                    {
+                        half rib = 0.82h + 0.18h * (half)step(0.5, frac(i.uv.y * 9.0));
+                        half3 metal = hs < 0.45 ? half3(0.42h, 0.43h, 0.44h) : (hs < 0.7 ? half3(0.22h, 0.33h, 0.45h) : half3(0.28h, 0.38h, 0.3h));
+                        half sunS = dot(_MainLightColor.rgb, half3(0.2126h, 0.7152h, 0.0722h));
+                        half3 lightS = (half3)SampleSH((half3)N) + sunS * saturate(dot((half3)N, (half3)_MainLightPosition.xyz));
+                        col = metal * rib * lightS;
+                    }
+                }
                 if (panel)
                 {
                     half sunP = dot(_MainLightColor.rgb, half3(0.2126h, 0.7152h, 0.0722h));

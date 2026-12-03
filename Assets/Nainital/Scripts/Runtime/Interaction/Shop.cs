@@ -18,8 +18,18 @@ namespace Nainital
         /// <summary>What it sells: ShopCatalog ids.</summary>
         public string[] items = new string[0];
 
-        public override string Prompt => shopName + " - dukaan dekho";
+        /// <summary>Shut from its own minute between 23:00 and 23:30 till its own between 8:30 and 9:30 (TownClock).</summary>
+        public bool IsShut => !TownClock.ShopOpen(HoursAt);
+        /// <summary>Where its hours are read (a walk-in shop's room, so its till, keeper and shutter agree; else here).</summary>
+        public Transform hoursFrom;
+        Vector3 HoursAt => hoursFrom ? hoursFrom.position : transform.position;
+
+        public override string Prompt => IsShut ? Loc.F("{0} - band hai", Loc.T(shopName)) : shopName + " - dukaan dekho";
         public override bool CanInteract(PlayerController p) => !ShopUI.IsOpen;
-        public override void Interact(PlayerController p) => ShopUI.Open(this);
+        public override void Interact(PlayerController p)
+        {
+            if (IsShut) { GameEvents.ShowToast(TownClock.ShutNote(Loc.T(shopName), HoursAt), 3f); return; }
+            ShopUI.Open(this);
+        }
     }
 }

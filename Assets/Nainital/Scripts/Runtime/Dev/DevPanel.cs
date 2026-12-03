@@ -20,6 +20,7 @@ namespace Nainital
         Vector2 scroll;
         GUIStyle head, small, btn, btnOn, tog;
         bool hudOff, busy;
+        string jumpAsk;   // the mission picked under MISSION SE SHURU, waiting for Yes
         int pedsWas = -1, carsWas, bikesWas;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -250,6 +251,42 @@ namespace Nainital
             for (int q = 0; q < 3; q++)
                 if (GUILayout.Button(GameSettings.QualityName(q), GameSettings.Quality == q ? btnOn : btn, GUILayout.Height(36 * s))) GameSettings.Quality = q;
             GUILayout.EndHorizontal();
+
+            // owner, 4 Dec 2026: "custom mission set krne ka option aaye..mtlb uske aage se shuru hoga" (StoryJump)
+            GUILayout.Space(8 * s);
+            GUILayout.Label("MISSION SE SHURU (story)", head);
+            var chain = StoryMissions.Chain;
+            if (chain.Count == 0) GUILayout.Label("Missions abhi bane nahi - thodi der mein", small);
+            else if (jumpAsk != null)
+            {
+                Mission m = null;
+                foreach (var c in chain) if (c.id == jumpAsk) m = c;
+                GUILayout.Label($"{StoryJump.Label(jumpAsk)} {(m != null ? m.title : "")} se shuru? Pehle ke missions done ho jaayenge, ye aur aage ke reset (is save mein).", small);
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Haan, shuru karo", btnOn, GUILayout.Height(44 * s)))
+                {
+                    string why = StoryJump.To(jumpAsk);
+                    jumpAsk = null;
+                    if (why != null) GameEvents.ShowToast(why, 4f); else Toggle();
+                }
+                if (GUILayout.Button("Nahi", btn, GUILayout.Height(44 * s))) jumpAsk = null;
+                GUILayout.EndHorizontal();
+            }
+            else
+            {
+                var next = StoryMissions.Next;
+                for (int k = 0; k < chain.Count; k += 2)
+                {
+                    GUILayout.BeginHorizontal();
+                    for (int j = k; j < k + 2 && j < chain.Count; j++)
+                    {
+                        var m = chain[j];
+                        string mark = GameState.IsDone(m.id) ? "  (done)" : m == next ? "  (abhi)" : "";
+                        if (GUILayout.Button(StoryJump.Label(m.id) + " " + m.title + mark, m == next ? btnOn : btn, GUILayout.Height(40 * s))) jumpAsk = m.id;
+                    }
+                    GUILayout.EndHorizontal();
+                }
+            }
 
             GUILayout.EndScrollView();
             GUILayout.EndArea();

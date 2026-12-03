@@ -604,6 +604,18 @@ namespace Nainital.EditorTools
             // ---- the seats: a booth along the left wall, a ledge with stools along the glass, tables of two in the room;
             // the aisle from the door to the counter stays clear
             var rest = root.gameObject.AddComponent<Restaurant>();
+            {   // a rolling shutter over the glass front, down at night (owner, 3 Dec 2026 night: "11 pm se 11:30 pm tk dukaain
+                // bnd sab"; ShopShutter reads the restaurant's hours at its root, as Restaurant.IsShut does)
+                var sgo = new GameObject("Shutter " + e.name);
+                sgo.transform.SetParent(root, true);
+                sgo.transform.SetPositionAndRotation(P(0f, 0f, fz + 0.06f), q);
+                var sh = sgo.AddComponent<ShopShutter>();
+                sh.width = W - 2f * pier + 0.04f;
+                sh.height = 2.55f;
+                sh.depthInside = D;
+                sh.material = WorldBuilder.ShutterMaterial();
+                sh.hoursFrom = root;
+            }
             rest.title = e.name;
             rest.menu = e.menu;
             rest.kitchen = kitchen;

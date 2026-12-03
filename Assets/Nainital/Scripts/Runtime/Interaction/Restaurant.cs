@@ -32,6 +32,9 @@ namespace Nainital
         bool populated;
         float checkT;
 
+        /// <summary>Shut for the night (TownClock: from its own minute between 23:00 and 23:30 to the morning).</summary>
+        public bool IsShut => !TownClock.ShopOpen(transform.position);
+
         void OnEnable() => All.Add(this);
         void OnDisable() { All.Remove(this); Clear(); }
 
@@ -42,8 +45,9 @@ namespace Nainital
             checkT = 1f;
             var p = PlayerController.Instance;
             float d = p ? Vector3.Distance(p.transform.position, transform.position) : 999f;
-            if (!populated && d < populateRange) Populate();
-            else if (populated && d > populateRange + 40f) Clear();
+            bool shut = IsShut;
+            if (!populated && d < populateRange && !shut) Populate();
+            else if (populated && (d > populateRange + 40f || (shut && d > 6f))) Clear();   // closing: the diners leave (not under his nose)
         }
 
         /// <summary>Townsfolk at two thirds of the seats, never the one the player is on.</summary>

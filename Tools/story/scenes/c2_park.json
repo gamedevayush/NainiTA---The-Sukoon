@@ -1,0 +1,101 @@
+{
+  "id": "c2_park",
+  "title": "2.2 Fun at Tower 360 (lines; put together in Chapter2.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "pappu",
+      "nameKey": "Pappu",
+      "nameEn": "Pappu",
+      "nameHi": "पप्पू",
+      "look": "m_young_puffer",
+      "color": "#9be38a",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "k_1",
+      "who": "pappu",
+      "key": "Aao aao! Bunty ka dost? Pehli race free - chaar chakkar, chaar kart. Jo pehle line paar kare, wahi jeeta.",
+      "en": "Come, come! Bunty's friend? The first race is free - four laps, four karts. First across the line wins.",
+      "hi": "आओ आओ! बंटी का दोस्त? पहली रेस फ़्री - चार चक्कर, चार कार्ट। जो पहले लाइन पार करे, वही जीता।",
+      "act": "[energetic, welcoming] आओ आओ! बंटी का दोस्त? पहली रेस फ़्री - चार चक्कर, चार कार्ट। जो पहले लाइन पार करे, वही जीता।"
+    },
+    {
+      "op": "say",
+      "name": "nik_k",
+      "who": "player",
+      "key": "Chaar chakkar? Chalo, dekhte hain kaun jeetta hai.",
+      "en": "Four laps? Let's see who wins.",
+      "hi": "चार चक्कर? चलो, देखते हैं कौन जीतता है।",
+      "act": "[smiling, confident] चार चक्कर? चलो, देखते हैं कौन जीतता है।"
+    },
+    {
+      "op": "say",
+      "name": "k_2",
+      "who": "pappu",
+      "key": "Mod se pehle brake lagana, warna tyre mein ghus jaoge. Aur haan - tum sabse peeche se shuru karoge!",
+      "en": "Brake before the turns, or you'll end up in the tyres. And yes - you start from the very back!",
+      "hi": "मोड़ से पहले ब्रेक लगाना, वरना टायर में घुस जाओगे। और हाँ - तुम सबसे पीछे से शुरू करोगे!",
+      "act": "[laughing] मोड़ से पहले ब्रेक लगाना, वरना टायर में घुस जाओगे। और हाँ - तुम सबसे पीछे से शुरू करोगे!"
+    },
+    {
+      "op": "say",
+      "name": "k_win",
+      "who": "pappu",
+      "key": "Arre wah! Peeche se pehle number pe! Champion nikle tum toh.",
+      "en": "Wow! From the back to first place! You turned out a champion.",
+      "hi": "अरे वाह! पीछे से पहले नंबर पे! चैंपियन निकले तुम तो।",
+      "act": "[amazed, cheering] अरे वाह! पीछे से पहले नंबर पे! चैंपियन निकले तुम तो।"
+    },
+    {
+      "op": "say",
+      "name": "k_second",
+      "who": "pappu",
+      "key": "Doosra number! Bas thoda sa reh gaya. Agli baar pakka.",
+      "en": "Second place! Just a little short. Next time for sure.",
+      "hi": "दूसरा नंबर! बस थोड़ा सा रह गया। अगली बार पक्का।",
+      "act": "[encouraging] दूसरा नंबर! बस थोड़ा सा रह गया। अगली बार पक्का।"
+    },
+    {
+      "op": "say",
+      "name": "k_lose",
+      "who": "pappu",
+      "key": "Koi baat nahi, pehli baar mein sab tyre se milte hain. Mod pe brake thoda pehle.",
+      "en": "No worries, everyone meets the tyres the first time. Brake a bit earlier at the turns.",
+      "hi": "कोई बात नहीं, पहली बार में सब टायर से मिलते हैं। मोड़ पे ब्रेक थोड़ा पहले।",
+      "act": "[laughing kindly] कोई बात नहीं, पहली बार में सब टायर से मिलते हैं। मोड़ पे ब्रेक थोड़ा पहले।"
+    },
+    {
+      "op": "say",
+      "name": "b_1",
+      "who": "pappu",
+      "key": "Ab bumping car! Ek minute. Yahan takkar maarna mana nahi - jitni zyada, utna mazaa!",
+      "en": "Now the bumping cars! One minute. Bumping isn't banned here - the more, the better!",
+      "hi": "अब बम्पिंग कार! एक मिनट। यहाँ टक्कर मारना मना नहीं - जितनी ज़्यादा, उतना मज़ा!",
+      "act": "[excited] अब बम्पिंग कार! एक मिनट। यहाँ टक्कर मारना मना नहीं - जितनी ज़्यादा, उतना मज़ा!"
+    },
+    {
+      "op": "say",
+      "name": "b_end",
+      "who": "pappu",
+      "key": "Haha, kya takkar maari! Bunty ko bolunga, uska dost toh poora tank hai.",
+      "en": "Haha, what bumps! I'll tell Bunty his friend is a proper tank.",
+      "hi": "हाहा, क्या टक्कर मारी! बंटी को बोलूँगा, उसका दोस्त तो पूरा टैंक है।",
+      "act": "[laughing heartily] हाहा, क्या टक्कर मारी! बंटी को बोलूँगा, उसका दोस्त तो पूरा टैंक है।"
+    },
+    {
+      "op": "say",
+      "name": "b_soft",
+      "who": "pappu",
+      "key": "Itne shareef? Bumping car mein toh thoda badmaash banna padta hai! Phir aana.",
+      "en": "So polite? In the bumping cars you have to be a bit of a rascal! Come again.",
+      "hi": "इतने शरीफ़? बम्पिंग कार में तो थोड़ा बदमाश बनना पड़ता है! फिर आना।",
+      "act": "[teasing, laughing] इतने शरीफ़? बम्पिंग कार में तो थोड़ा बदमाश बनना पड़ता है! फिर आना।"
+    }
+  ]
+}

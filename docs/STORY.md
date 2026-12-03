@@ -60,7 +60,8 @@ personality / age / background, when and how the Boss reveal comes, Tower 360 re
 | 0 Prologue | 0.0, 0.0b, 0.0c, 0.1, 0.2 | **built and played through (26 Nov 2026)**, English and Hindi |
 | 1 Naya Kaam | 1.1 Rooms for Tourists, 1.2 Wheels for Hire, 1.3 Paperwork, 1.4 Car Test, 1.5 Scooty Test + repeat jobs (tourist, rental) | **built (29 Nov 2026)**, played in the editor except driving the tests through |
 | 2 Learn the City | 2.1 Sightseeing Rounds | **built (29 Nov 2026)**; played up to the car at the hotel (pump, pick-up, stops, pay not driven yet) |
-| 2 (rest) - 10 | 2.2 Tower 360 ... 10.4 | not started |
+| 2 Learn the City | 2.2 Fun at Tower 360 (go-kart race + bumping cars) | **built and played in the editor (4 Dec 2026)** with the rides on the test autopilot; a race by hand not yet |
+| 2 (rest) - 10 | 2.3 ... 10.4 | not started |
 
 **Mission hours (2 Dec 2026, owner: "aadhi raat me bhi mission allow hore hain")**: `Missions/MissionHours.cs` - 1.1 8 AM-8 PM,
 tourist job 7 AM-9 PM, 1.2 / rental job 9 AM-7 PM, 1.3 ARTO 10 AM-5 PM, 1.4 / 1.5 tests 10 AM-4 PM, 2.1 tour 7 AM-4 PM.
@@ -248,3 +249,26 @@ Decided here (amounts were pending in section D - change freely):
 - Pay: package - Rs 100 a knock (the touch meter of the tests, no fail) - Rs 300 if over the time (6-point 12 min,
   12-point 25 min); the car wrecked = fail, retry from the pick-up. Repeatable later as a job (new tourists).
 - Lines: Tools/story/scenes/c2_tour.json (Sharma ji, the tourist family's father "Mr. Bansal", a child), voiced.
+
+## Chapter 2 - 2.2 Fun at Tower 360: design (4 Dec 2026 after midnight; owner: "phir aage mission ke kaam pe lgjaao")
+
+From the bible: Tower 360 / the Snow View Adventure Park - go-karting and bumping cars, a fun break after the taxi work.
+The bible's drone recording is left out for now (it has its own risky note).
+
+Decided here (change freely):
+- Lead-in: ~10 s after 2.1, Bunty calls (c1_calls s2_1_a / s2_1_b): go and have fun yourself, Pappu at Tower 360 is his
+  friend. Hours 10 AM - 7 PM (MissionHours). Giver: the go-kart counter by the GO KARTING board.
+- **Pappu** (new, `m_young_puffer`, ElevenLabs Abhii - young, energetic): Bunty's friend who runs the karts. Three lines
+  at the counter, then the race.
+- **Race** (`KartTrack`): the track built by LandmarkBuilder.SnowViewPark (30 x 17 m yard, tyre walls, an island in the
+  middle), 4 laps, 4 karts, the player starts last on the grid. AI karts on a stadium racing line with their own lanes,
+  top speeds and corner speeds, and a light rubber band so the race stays close. Grip limits the turn rate; walls and
+  the island push back; karts push each other. Countdown 3-2-1-CHALO, lap / place / time on the HUD. About 40-50 s.
+  Leaving it (E) fails the step: retry from the race (no walk back).
+- **Bumping cars** (`BumperArena`): 13 x 9 m floor under a roof, 6 cars, one minute, slide physics and elastic bumps;
+  every real hit by the player counts (closing speed and facing, a 0.6 s gap).
+- **Pay**: race 1st Rs 300 / 2nd Rs 150 / 3rd Rs 50 + Rs 10 a bump (at most Rs 150). Pappu's line after each part
+  depends on the result (win / second / lose; 6+ bumps or fewer).
+- After 2.2 both are rides for anyone: race Rs 150 (prize 1st Rs 200, 2nd Rs 100), bumping Rs 100.
+- Boredom check: talk ~15 s (skippable), race ~45 s, bumping 60 s; no waiting, no walking more than ~20 m between parts.
+- Lines: Tools/story/scenes/c2_park.json (9, voiced, checked with speech-to-text).

@@ -158,14 +158,63 @@ namespace Nainital.EditorTools
         /// <summary>The cloth mesh (WorldBuilder.cloth) with mb's transform: what is drawn on it moves in the wind.</summary>
         internal static MeshBuilder Cloth(MeshBuilder mb) { WorldBuilder.cloth.M = mb.M; return WorldBuilder.cloth; }
 
+        /// <summary>A pole with a pennant flying downwind (owner, 3 Dec 2026 night: "flags jitne hai vo thoda havaa jaisa
+        /// animation dein"): a 10 x 3 grid on the cloth mesh, tagged (FlagUV) so NtWind.hlsl runs waves along it from the pole
+        /// to the tip. It flies along the valley's wind (NtWind.hlsl), whatever way the landmark is turned.</summary>
         static void Flag(MeshBuilder mb, Vector3 poleBase, float height, int color)
         {
             mb.Limb(poleBase, poleBase + Vector3.up * height, 0.07f, 0.04f, 5, S(Pal.Gold));
-            Vector3 t = poleBase + Vector3.up * (height - 0.1f);
-            Vector3 b = poleBase + Vector3.up * (height - 1.3f);
-            Vector3 tip = poleBase + Vector3.up * (height - 0.7f) + Vector3.right * 2.2f;
-            Cloth(mb).Tri(t, b, tip, S(color), Vector3.forward);
-            Cloth(mb).Tri(t, b, tip, S(color), Vector3.back);
+            Vector3 fly = mb.M.inverse.MultiplyVector(new Vector3(0.83f, 0f, 0.55f));
+            fly.y = 0f;
+            fly = fly.sqrMagnitude > 1e-6f ? fly.normalized : Vector3.right;
+            Vector3 face = Vector3.Cross(Vector3.up, fly);
+            Vector3 hoist = poleBase + Vector3.up * (height - 0.7f) + fly * 0.05f;
+            int seed = FlagSeed(mb.M.MultiplyPoint3x4(poleBase));
+            Vector2 uv = S(color);
+            const int NA = 10, NU = 3;
+            const float L = 2.2f, HH = 0.6f;   // the fly and the half-height at the pole (it tapers to a point)
+            Vector3 At(int i, int j) { float u = i / (float)NA; return hoist + fly * (u * L) + Vector3.up * (HH * (1f - u) * (j * 2f / NU - 1f)); }
+            Vector2 Uv(int i) => FlagUV(uv, 1, i / (float)NA, seed);
+            var cl = Cloth(mb);
+            for (int i = 0; i < NA; i++)
+                for (int j = 0; j < NU; j++)
+                {
+                    Vector3 a = At(i, j), b = At(i + 1, j), c = At(i + 1, j + 1), d = At(i, j + 1);
+                    Vector2 ua = Uv(i), ub = Uv(i + 1);
+                    cl.Tri(a, b, c, ua, ub, ub, face); cl.Tri(a, c, d, ua, ub, ua, face);       // at the tip b = c: skipped
+                    cl.Tri(a, b, c, ua, ub, ub, -face); cl.Tri(a, c, d, ua, ub, ua, -face);
+                }
+        }
+
+        /// <summary>A flag hanging from a line (prayer flags): tl to tr along the line, drop metres down, two-sided, a 2 x 2
+        /// grid tagged (FlagUV) so NtWind.hlsl swings it out under the line.</summary>
+        internal static void HangFlag(MeshBuilder mb, Vector3 tl, Vector3 tr, float drop, Vector2 uv, Vector3 face, int seed)
+        {
+            var cl = Cloth(mb);
+            Vector3 P(float x, float y) => Vector3.Lerp(tl, tr, x) + Vector3.down * (drop * y);
+            Vector2 U(float y) => FlagUV(uv, 2, y, seed);
+            for (int i = 0; i < 2; i++)
+                for (int j = 0; j < 2; j++)
+                {
+                    float x0 = i * 0.5f, x1 = x0 + 0.5f, y0 = j * 0.5f, y1 = y0 + 0.5f;   // y: down from the line
+                    Vector3 a = P(x0, y1), b = P(x1, y1), c = P(x1, y0), d = P(x0, y0);
+                    cl.Tri(a, b, c, U(y1), U(y1), U(y0), face); cl.Tri(a, c, d, U(y1), U(y0), U(y0), face);
+                    cl.Tri(a, b, c, U(y1), U(y1), U(y0), -face); cl.Tri(a, c, d, U(y1), U(y0), U(y0), -face);
+                }
+        }
+
+        /// <summary>A flag vertex's atlas uv with the tags NtWind.hlsl reads (NtFlagDecode): mode 1 a pennant, 2 a hanging
+        /// flag; w 0 at the pole / line .. 1 at the tip / bottom; seed 0..15 its phase. Whole numbers on top of the uv, so
+        /// the atlas colour is untouched once the shader takes them off.</summary>
+        internal static Vector2 FlagUV(Vector2 uv, int mode, float w, int seed) =>
+            new Vector2(uv.x + 2f * Mathf.Round(Mathf.Clamp01(w) * 1000f), uv.y - 16f * (mode + 4 * (seed & 15)));
+
+        /// <summary>A flag's phase from where it stands (0..15).</summary>
+        internal static int FlagSeed(Vector3 p)
+        {
+            uint h = (uint)Mathf.RoundToInt(p.x * 3f) * 73856093u ^ (uint)Mathf.RoundToInt(p.z * 3f) * 19349663u;
+            h ^= h >> 13; h *= 1274126177u; h ^= h >> 16;
+            return (int)(h & 15u);
         }
 
         // ------------------------------------------------------------------ landmarks
@@ -746,6 +795,7 @@ namespace Nainital.EditorTools
                 {
                     KeepNainaCourtClear(ctx, s);
                     NainaDeviTemple(mb, s.depth);
+                    NainaBellObjects(ctx, parent);
                     Shot("WorshipShot Naina Devi", s, new Vector3(1.2f, nainaDrop + 1.7f, -19.4f), new Vector3(-3f, 3.5f, 0f));
                     Shot("WorshipShot Naina Devi court", s, new Vector3(9f, 1.7f, 9f), new Vector3(-5f, 4f, -3f));
                 }, 45f, new Vector3(11.5f, 0f, -4f));
@@ -758,6 +808,7 @@ namespace Nainital.EditorTools
                 CutGround(ctx, new Vector2(cc.x, cc.z), new Vector2(fw.x, fw.z).normalized, 14.5f, 7f, s.origin.y - 0.08f);
                 foreach (float x in new[] { -8f, 0f, 8f }) { Vector3 k = s.origin + s.rot * new Vector3(x, 0f, 17f); ctx.keepClear.Add((new Vector2(k.x, k.z), 7.5f)); }
                 NainaDeviTemple(mb, s.depth);
+                NainaBellObjects(ctx, parent);
                 Shot("WorshipShot Naina Devi", s, new Vector3(9f, 3.2f, 19f), new Vector3(-1f, 4.5f, -2f));
             }, 45f, null, new Vector3(5f, 0, 10f));
             // the Gurudwara's front is away from the lake, to its road (user, 2026-11-14: "gurudwara opposite rotation karo")
@@ -846,8 +897,7 @@ namespace Nainital.EditorTools
                 float t = i / (float)count;
                 Vector3 p = Vector3.Lerp(a, b, t) + Vector3.down * (Mathf.Sin(t * Mathf.PI) * dir.magnitude * 0.06f);
                 Vector3 along = dir.normalized * 0.16f;
-                var uv = new Rect(Atlas.ExtraUV(cols[i % cols.Length]), Vector2.zero);
-                Cloth(mb).QuadDouble(p - along - side + Vector3.down * 0.3f, p + along - side + Vector3.down * 0.3f, p + along - side, p - along - side, uv, side);
+                HangFlag(mb, p - along - side, p + along - side, 0.3f, Atlas.ExtraUV(cols[i % cols.Length]), side, i * 7);
             }
         }
 

@@ -22,7 +22,19 @@ namespace Nainital.EditorTools
         /// the "ViewShot &lt;title&gt;" marker (origin + 1.7 m, the site's rotation), the plinth depth from the old
         /// object's bounds, the meshes into the world's mesh bank. For looking at changes; Build World still makes the real one.</summary>
         [MenuItem("Nainital/Worship places: rebuild in place (quick look)", priority = 41)]
-        public static void RebuildWorshipInPlace()
+        public static void RebuildWorshipInPlace() => RebuildWorship(null);
+
+        /// <summary>Batch (PhotoBatch "call LandmarkBuilder.RebuildNainaDeviBatch"): opens the town scene, rebuilds only
+        /// Naina Devi's temple and court in place and saves the scene - a quick look at its builder without Build World
+        /// (the court's two trees come from the TreeField, so only Build World plants them).</summary>
+        public static void RebuildNainaDeviBatch()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(WorldBuilder.ScenePath);
+            RebuildWorship("Naina Devi Mandir");
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+        }
+
+        static void RebuildWorship(string only)
         {
             var bank = AssetDatabase.LoadAssetAtPath<AssetBank>(WorldBuilder.Gen + "/WorldMeshes.asset");
             var atlasMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Nainital/Generated/Materials/M_Atlas.mat");
@@ -35,6 +47,7 @@ namespace Nainital.EditorTools
             };
             foreach (var (title, build) in builders)
             {
+                if (only != null && title != only) continue;
                 var old = GameObject.Find(title);
                 var marker = GameObject.Find("ViewShot " + title);
                 Vector3 origin; Quaternion rot;
@@ -72,7 +85,34 @@ namespace Nainital.EditorTools
             return b;
         }
 
-        enum Skin { Atlas, Plaster, Paint, Marble, Gold, Tin, Wood, Stone, DarkStone, Concrete, Iron }
+        enum Skin { Atlas, Plaster, Paint, Marble, Gold, Tin, Wood, Stone, DarkStone, Concrete, Iron, MarbleFine, Granite, Silver }
+
+        // ---- tagged skins (Naina Devi, 3 Dec 2026 night; owner: "naina devi me depth bnaado..bahut basic texture hain..tgda
+        // krdo"). A builder whose mesh always goes through EmitPhotoReal can name a piece's skin and colour directly instead
+        // of an atlas cell: uv = (TagX0 + skin, tint slot), plus DetailY for pieces too small to be worth colliding with
+        // (pendants, ribs, balusters, dentils): they are drawn but left out of the collider. Never use these UVs on a mesh
+        // drawn with the atlas.
+        // ColliderY marks the reverse: a plain stand-in that only collides (a rounded box is drawn round, collides as a box).
+        const float TagX0 = 4f, DetailY = 4096f, ColliderY = 8192f;
+        static readonly List<Color> realTints = new List<Color>();
+
+        static Vector2 Real(Skin s, Color tint, bool detail = false)
+        {
+            int i = realTints.IndexOf(tint);
+            if (i < 0) { i = realTints.Count; realTints.Add(tint); }
+            return new Vector2(TagX0 + (int)s + 0.5f, i + 0.5f + (detail ? DetailY : 0f));
+        }
+
+        static bool IsTag(Vector2 uv) => uv.x >= TagX0;
+
+        /// <summary>The same skin and colour as <paramref name="uv"/>, drawn but kept out of the collider.</summary>
+        static Vector2 Detail(Vector2 uv) => IsTag(uv) && uv.y < DetailY ? new Vector2(uv.x, uv.y + DetailY) : uv;
+
+        /// <summary>A collider-only stand-in for a tagged piece (never drawn).</summary>
+        static Vector2 ColliderOnly(Vector2 uv) => new Vector2(uv.x, uv.y % DetailY + ColliderY);
+
+        static bool IsDetail(Vector2 uv) => IsTag(uv) && uv.y >= DetailY && uv.y < ColliderY;
+        static bool IsColliderOnly(Vector2 uv) => IsTag(uv) && uv.y >= ColliderY;
 
         static GameObject EmitPhotoReal(WorldCtx ctx, string name, MeshBuilder mb, Transform parent, bool collider)
         {
@@ -81,7 +121,27 @@ namespace Nainital.EditorTools
             if (collider)
             {
                 var col = new MeshBuilder();
-                col.V.AddRange(mb.V); col.N.AddRange(mb.N); col.UV.AddRange(mb.UV); col.T.AddRange(mb.T);
+                bool anyDetail = false;
+                for (int t = 0; t < mb.T.Count && !anyDetail; t += 3) anyDetail = IsDetail(mb.UV[mb.T[t]]) || IsColliderOnly(mb.UV[mb.T[t]]);
+                if (!anyDetail) { col.V.AddRange(mb.V); col.N.AddRange(mb.N); col.UV.AddRange(mb.UV); col.T.AddRange(mb.T); }
+                else
+                {
+                    var map = new Dictionary<int, int>();
+                    for (int t = 0; t + 2 < mb.T.Count; t += 3)
+                    {
+                        if (IsDetail(mb.UV[mb.T[t]])) continue;
+                        for (int k = 0; k < 3; k++)
+                        {
+                            int i = mb.T[t + k];
+                            if (!map.TryGetValue(i, out int j))
+                            {
+                                j = map[i] = col.V.Count;
+                                col.V.Add(mb.V[i]); col.N.Add(mb.N[i]); col.UV.Add(mb.UV[i]);
+                            }
+                            col.T.Add(j);
+                        }
+                    }
+                }
                 var cgo = ctx.MeshObject(name + " collider", root.transform, null, null, col);
                 cgo.isStatic = true;
             }
@@ -91,6 +151,7 @@ namespace Nainital.EditorTools
             for (int t = 0; t + 2 < mb.T.Count; t += 3)
             {
                 int i0 = mb.T[t], i1 = mb.T[t + 1], i2 = mb.T[t + 2];
+                if (IsColliderOnly(mb.UV[i0])) continue;
                 Vector2 uc = (mb.UV[i0] + mb.UV[i1] + mb.UV[i2]) / 3f;
                 Vector3 a = mb.V[i0], b = mb.V[i1], c = mb.V[i2];
                 Vector3 fn = Vector3.Cross(b - a, c - a).normalized;
@@ -132,6 +193,13 @@ namespace Nainital.EditorTools
         static void Classify(Vector2 uv, Vector3 n, out Skin skin, out Color tint)
         {
             skin = Skin.Atlas; tint = Color.white;
+            if (uv.x >= TagX0)   // a tagged skin (Real)
+            {
+                skin = (Skin)Mathf.FloorToInt(uv.x - TagX0);
+                int ti = Mathf.FloorToInt(uv.y % DetailY);
+                tint = ti >= 0 && ti < realTints.Count ? realTints[ti] : Color.magenta;
+                return;
+            }
             if (uv.x < 0f || uv.x >= 1f || uv.y < 0f || uv.y >= 1f) return;
             int col = Mathf.FloorToInt(uv.x * Atlas.Cells), row = Mathf.FloorToInt(uv.y * Atlas.Cells);
             bool roofish = n.y > 0.25f && n.y < 0.97f;
@@ -174,7 +242,7 @@ namespace Nainital.EditorTools
         static float SkinTile(Skin s) => s switch
         {
             Skin.Marble => 1.6f, Skin.Tin => 1.8f, Skin.Wood => 1.2f, Skin.Stone => 2.2f, Skin.DarkStone => 2f,
-            Skin.Concrete => 2.5f, _ => 2.5f,
+            Skin.Concrete => 2.5f, Skin.MarbleFine => 1.5f, Skin.Granite => 0.9f, _ => 2.5f,
         };
 
         /// <summary>World-space box mapping on the face's main axis; tin's ridges run down the slope.</summary>
@@ -215,9 +283,85 @@ namespace Nainital.EditorTools
                 case Skin.Gold: m = EatSolid(new Color(0.95f, 0.72f, 0.28f), 0.78f, 1f, 0f); break;
                 case Skin.Iron: m = EatSolid(tint * 0.9f, 0.45f, 0.7f, 0f); break;
                 case Skin.Marble: m = MarbleMaterial(); break;
+                case Skin.MarbleFine: m = MadeTexMaterial("T_MarbleFine", key, tint, 0.82f, 1024, FineMarblePixel); break;
+                case Skin.Granite: m = MadeTexMaterial("T_Granite", key, tint, 0.62f, 512, GranitePixel); break;
+                case Skin.Silver: m = EatSolid(tint, 0.72f, 0.95f, 0f); break;
                 default: m = null; break;
             }
             return realMats[key] = m;
+        }
+
+        /// <summary>A URP Lit material on a texture made here once (Generated/&lt;tex&gt;.png, smoothness in alpha).</summary>
+        static Material MadeTexMaterial(string tex, string matName, Color tint, float smooth, int size, System.Func<float, float, Color> pixel)
+        {
+            string texPath = "Assets/Nainital/Generated/" + tex + ".png", matPath = "Assets/Nainital/Generated/" + matName + ".mat";
+            var t2 = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            if (!t2)
+            {
+                var t = new Texture2D(size, size, TextureFormat.RGBA32, true);
+                var px = new Color[size * size];
+                for (int y = 0; y < size; y++)
+                    for (int x = 0; x < size; x++) px[y * size + x] = pixel(x / (float)size, y / (float)size);
+                t.SetPixels(px);
+                t.Apply();
+                System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(texPath), t.EncodeToPNG());
+                Object.DestroyImmediate(t);
+                AssetDatabase.ImportAsset(texPath);
+                t2 = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            }
+            var m = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, matPath); }
+            m.SetTexture("_BaseMap", t2);
+            tint.a = 1f;
+            m.SetColor("_BaseColor", tint);
+            m.SetFloat("_Smoothness", smooth);
+            m.SetFloat("_SmoothnessTextureChannel", 1f);
+            m.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static float Fbm(float u, float v, int per0, int oct)
+        {
+            float s = 0f, amp = 0.5f, norm = 0f;
+            for (int o = 0; o < oct; o++)
+            {
+                int per = per0 << o;
+                s += amp * TileNoise(u * per, v * per, per);
+                norm += amp;
+                amp *= 0.5f;
+            }
+            return s / norm;
+        }
+
+        /// <summary>Polished white marble as at Naina Devi: a soft cloud, a few thin grey veins that wander, finer hair
+        /// veins across them - low contrast (the first marble's broad dark waves read as a cartoon from the steps).</summary>
+        static Color FineMarblePixel(float u, float v)
+        {
+            float w1 = Fbm(u, v, 3, 5), w2 = Fbm(u + 0.37f, v + 0.61f, 4, 5);
+            float main = Mathf.Abs(Mathf.Sin((2f * u + 1f * v) * Mathf.PI * 2f + w1 * 7.5f));
+            float hair = Mathf.Abs(Mathf.Sin((1f * u - 3f * v) * Mathf.PI * 2f + w2 * 9f));
+            float vMain = Mathf.Pow(1f - main, 60f), vHair = Mathf.Pow(1f - hair, 140f) * 0.6f;
+            float cloud = Fbm(u, v, 2, 4);
+            Color c = Color.Lerp(new Color(0.965f, 0.958f, 0.945f), new Color(0.885f, 0.888f, 0.895f), Mathf.SmoothStep(0.45f, 0.8f, cloud));
+            c *= 0.985f + 0.03f * TileNoise(u * 64f, v * 64f, 64);
+            float vein = Mathf.Clamp01(vMain * 0.42f + vHair * 0.22f);
+            c = Color.Lerp(c, new Color(0.60f, 0.61f, 0.64f), vein);
+            c.a = 0.88f - vein * 0.25f;
+            return c;
+        }
+
+        /// <summary>Polished grey granite: salt-and-pepper grains of black, white and a little pink feldspar on mid grey.</summary>
+        static Color GranitePixel(float u, float v)
+        {
+            float g1 = TileNoise(u * 128f, v * 128f, 128), g2 = TileNoise(u * 256f, v * 256f, 256), g3 = TileNoise(u * 64f, v * 64f, 64);
+            float tone = 0.46f + 0.12f * Fbm(u, v, 4, 3);
+            Color c = new Color(tone, tone, tone * 1.02f);
+            if (g3 > 0.74f) c = Color.Lerp(c, new Color(0.62f, 0.55f, 0.53f), 0.7f);
+            if (g2 > 0.70f) c = Color.Lerp(c, new Color(0.10f, 0.10f, 0.11f), Mathf.SmoothStep(0.70f, 0.80f, g2));
+            if (g1 < 0.26f) c = Color.Lerp(c, new Color(0.86f, 0.86f, 0.85f), Mathf.SmoothStep(0.26f, 0.16f, g1));
+            c.a = 0.72f;
+            return c;
         }
 
         /// <summary>White marble with grey veins and a polish, the texture made here once (Generated/T_Marble.png).</summary>

@@ -700,6 +700,8 @@ namespace Nainital
             if (CurrentMode == Mode.Vehicle && car) car.ForceExit();
             if (CurrentMode == Mode.Mount && Pony.Ridden) Pony.Ridden.Interact(this);
             if (CurrentMode == Mode.Mount && BusPassenger.Riding) BusPassenger.Riding.ForceExit();   // a bus passenger: off at once
+            if (CurrentMode == Mode.Mount && KartTrack.Driving) KartTrack.Driving.ForceExit();
+            if (CurrentMode == Mode.Mount && BumperArena.Driving) BumperArena.Driving.ForceExit();
             if (CurrentMode == Mode.Bike && PlayerBike.Riding) PlayerBike.Riding.ForceExit();
             CurrentMode = Mode.Dead;
             rig.dead = true;
@@ -717,6 +719,8 @@ namespace Nainital
             if (CurrentMode == Mode.Vehicle && car) car.ForceExit();
             if (CurrentMode == Mode.Mount && Pony.Ridden) Pony.Ridden.Interact(this);
             if (CurrentMode == Mode.Mount && BusPassenger.Riding) BusPassenger.Riding.ForceExit();   // a bus passenger: off at once
+            if (CurrentMode == Mode.Mount && KartTrack.Driving) KartTrack.Driving.ForceExit();
+            if (CurrentMode == Mode.Mount && BumperArena.Driving) BumperArena.Driving.ForceExit();
             if (CurrentMode == Mode.Bike && PlayerBike.Riding) PlayerBike.Riding.ForceExit();
             if (CurrentMode == Mode.Seated) { rig.seated = false; motor.Controller.enabled = true; }
             if (Jetpack.Flying) Jetpack.Toggle(this);

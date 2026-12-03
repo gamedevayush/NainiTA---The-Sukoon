@@ -35,6 +35,15 @@ namespace Nainital
             Debug.Log($"[Nainital] story: {chain.Count} missions, next = {(Next != null ? Next.id : "none")}");
         }
 
+        /// <summary>Every story mission in order (StoryJump, the DEV panel, the editor's mission window).</summary>
+        public static IReadOnlyList<Mission> Chain => chain;
+
+        /// <summary>Begin this one a moment from now (StoryJump: a mission that has no marker of its own).</summary>
+        public static void BeginSoon(Mission m, float delay) { pending = m; pendingAt = Time.time + delay; }
+
+        /// <summary>Forget a mission waiting to begin by itself.</summary>
+        public static void ClearPending() { pending = null; newGame = false; checkedContinue = true; }
+
         /// <summary>The first story mission not passed yet (null: all done).</summary>
         public static Mission Next
         {
@@ -67,6 +76,7 @@ namespace Nainital
             if (!mm || chain.Count == 0) return;
             bool playing = !FrontEnd.Instance || FrontEnd.Instance.Current == FrontEnd.State.Playing;
             if (!playing) return;
+            if (StoryJump.Tick()) return;   // a start from a chosen mission (DEV panel / the editor's window)
             if (newGame)
             {
                 newGame = false;

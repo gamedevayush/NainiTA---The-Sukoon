@@ -11,6 +11,9 @@ namespace Nainital
     ///       waits at the Mallital boat point and picks the 6-point (Rs 1,200) or the 12-point (Rs 2,200) package; at every
     ///       point the car stops, she gets out, says her line, gets back in; then back to the boat point and paid: less
     ///       Rs 100 a knock, Rs 300 over the time; the car wrecked = fail. Lines: Tools/story/scenes/c2_tour.json.
+    ///   2.2 Fun at Tower 360 - Pappu at the Adventure Park's go-kart track: a 4-lap race against three karts (KartTrack),
+    ///       then a minute in the bumping cars (BumperArena); small prizes (place, bumps). The bible's drone recording is
+    ///       left for later (its own risky note). After it both are rides at the park. Lines: Tools/story/scenes/c2_park.json.
     /// </summary>
     public static class Chapter2
     {
@@ -99,6 +102,7 @@ namespace Nainital
         public static void Build(List<Mission> list)
         {
             list.Add(Sightseeing());
+            list.Add(Park());
         }
 
         // ------------------------------------------------------------------ 2.1 Sightseeing Rounds
@@ -302,6 +306,99 @@ namespace Nainital
             yield return StoryVoice.Say(File, pt.line, tourist ? tourist.gameObject : null);
             for (float w = 0f; w < 2.5f; w += Time.deltaTime) yield return null;
             if (tourist && vp && tourSeat > 0) { tourist.enabled = false; vp.Sit(tourist.transform, tourist.rig, tourSeat); }
+        }
+
+        // ------------------------------------------------------------------ 2.2 Fun at Tower 360
+        const string ParkFile = "c2_park";
+        // the go-kart track's site (LandmarkBuilder.SnowViewPark.cs: SvKarts, facing SvArch); its counter by the board
+        static readonly Vector2 KartsAt = new Vector2(600f, 585f), ArchAt = new Vector2(610f, 560f);
+        static StoryNpc pappu;
+        static int racePlace, bumps;
+
+        /// <summary>The counter outside the track's tyres, worked out like the builder's site (the marker; the track itself
+        /// gives the exact spot once it is loaded).</summary>
+        static Vector3 ParkCounter()
+        {
+            if (KartTrack.Instance) return KartTrack.Instance.Counter;
+            Vector2 f = (ArchAt - KartsAt).normalized, r = new Vector2(f.y, -f.x);
+            Vector2 c = KartsAt + r * -4f + f * 9.7f;
+            return new Vector3(c.x, 0f, c.y);
+        }
+
+        static Mission Park()
+        {
+            var m = new Mission
+            {
+                id = "s2_2", title = "Fun at Tower 360", story = true, reward = 0, giver = G(ParkCounter()),
+                intro = "Adventure Park: go-kart race aur bumping car",
+                passNote = "Mazaa aa gaya!",
+            };
+            m.canBegin = step => KartTrack.Instance && BumperArena.Instance ? null : Loc.L("Adventure Park abhi band hai", "The Adventure Park is closed now");
+            m.onBegin = step =>
+            {
+                StoryRules.NoCombat = true; StoryRules.Apply();
+                if (!pappu) pappu = Chapter1.Spawn(ParkFile, "pappu", "m_young_puffer", false, false, ParkCounter(), KartTrack.Instance ? KartTrack.Instance.transform.position - ParkCounter() : Vector3.forward);
+            };
+            m.onEnd = ok =>
+            {
+                StoryRules.NoCombat = false; StoryRules.Apply();
+                if (KartTrack.Instance) KartTrack.Instance.Abort();
+                if (BumperArena.Instance) BumperArena.Instance.Abort();
+                StoryNpc.Remove("pappu");
+                pappu = null;
+            };
+            m.steps.Add(new HookStep("", () => Chapter1.Talk(PappuScene(), pappu, 1.8f)) { checkpoint = true });
+            var race = new CoStep("Go-kart race: 4 chakkar", Race, () => KartTrack.Instance ? KartTrack.Instance.Counter : (Vector3?)null) { checkpoint = true };
+            race.progress = () => KartTrack.Instance ? KartTrack.Instance.Status : "";
+            race.progress01 = () => KartTrack.Instance ? KartTrack.Instance.Progress01 : 0f;
+            m.steps.Add(race);
+            var bump = new CoStep("Bumping car: ek minute", st => Bumping(st, m), () => BumperArena.Instance ? BumperArena.Instance.Gate : (Vector3?)null) { checkpoint = true };
+            bump.progress = () => BumperArena.Instance ? BumperArena.Instance.Status : "";
+            bump.progress01 = () => BumperArena.Instance ? BumperArena.Instance.Progress01 : 0f;
+            m.steps.Add(bump);
+            return m;
+        }
+
+        static Chapter1.Scene PappuScene()
+        {
+            var t = new Chapter1.Scene(ParkFile, "c2_2_pappu", 1.8f);
+            t.Open("pappu", "Adventure Park, Snow View", "Adventure Park, Snow View");
+            t.Say("k_1").Say("nik_k").Say("k_2");
+            return t.Close();
+        }
+
+        /// <summary>The race: from the counter straight into the kart; the place decides the prize (1st Rs 300, 2nd Rs 150,
+        /// 3rd Rs 50). Leaving it (E) fails the step: retry from the race.</summary>
+        static IEnumerator Race(CoStep st)
+        {
+            var kt = KartTrack.Instance;
+            if (!kt) { st.fail = Loc.L("Track band hai", "The track is closed"); yield break; }
+            while (P && Flat(P.transform.position - kt.Counter) > 5f) yield return null;
+            while (P && P.CurrentMode != PlayerController.Mode.Normal) yield return null;
+            int place = 0; bool ok = false;
+            yield return kt.Run((pl, t, fin) => { place = pl; ok = fin; });
+            if (!ok) { st.fail = Loc.L("Race beech mein chhod di", "You left the race"); yield break; }
+            racePlace = place;
+            yield return StoryVoice.Say(ParkFile, place == 1 ? "k_win" : place == 2 ? "k_second" : "k_lose", pappu ? pappu.gameObject : null);
+        }
+
+        /// <summary>The bumping cars: walk to the gap in the rail, Pappu's line, a minute; then the pay - the race's prize
+        /// and Rs 10 a bump (at most Rs 150).</summary>
+        static IEnumerator Bumping(CoStep st, Mission m)
+        {
+            var ba = BumperArena.Instance;
+            if (!ba) { st.fail = Loc.L("Bumping car band hai", "The bumping cars are closed"); yield break; }
+            while (P && Flat(P.transform.position - ba.Gate) > 4f) yield return null;
+            if (pappu) pappu.Place(ba.Gate + (ba.Gate - ba.transform.position).normalized * 1.5f, ba.transform.position - ba.Gate);
+            yield return StoryVoice.Say(ParkFile, "b_1", pappu ? pappu.gameObject : null);
+            while (P && P.CurrentMode != PlayerController.Mode.Normal) yield return null;
+            int hits = 0; bool ok = false;
+            yield return ba.Run((h, fin) => { hits = h; ok = fin; });
+            if (!ok) { st.fail = Loc.L("Bumping car beech mein chhod di", "You got out early"); yield break; }
+            bumps = hits;
+            yield return StoryVoice.Say(ParkFile, hits >= 6 ? "b_end" : "b_soft", pappu ? pappu.gameObject : null);
+            int prize = (racePlace == 1 ? 300 : racePlace == 2 ? 150 : racePlace == 3 ? 50 : 0) + Mathf.Min(150, hits * 10);
+            m.reward = prize;
         }
 
         static IEnumerator Back(CoStep st, Mission m)
