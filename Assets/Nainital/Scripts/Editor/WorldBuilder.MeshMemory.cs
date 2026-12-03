@@ -31,7 +31,7 @@ namespace Nainital.EditorTools
         public static void MarkRenderOnly(Object bank)
         {
             var colliderMeshes = new HashSet<Mesh>();
-            foreach (var mc in Object.FindObjectsByType<MeshCollider>(FindObjectsInactive.Include))
+            foreach (var mc in Object.FindObjectsByType<MeshCollider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (mc.sharedMesh) colliderMeshes.Add(mc.sharedMesh);
 
             string bankPath = AssetDatabase.GetAssetPath(bank);

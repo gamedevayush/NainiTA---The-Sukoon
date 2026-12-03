@@ -138,6 +138,7 @@ namespace Nainital.EditorTools
 
         static GameObject Emit(WorldCtx ctx, string name, Site s, MeshBuilder mb, Transform parent, bool collider = true)
         {
+            if (PhotoRealTitles.Contains(name)) return EmitPhotoReal(ctx, name, mb, parent, collider);   // LandmarkBuilder.PhotoReal.cs
             var go = ctx.MeshObject(name, parent, mb, ctx.mats.atlas, null, true, collider);
             return go;
         }
