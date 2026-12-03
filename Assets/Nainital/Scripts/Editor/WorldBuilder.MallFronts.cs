@@ -160,14 +160,18 @@ namespace Nainital.EditorTools
         }
 
         /// <summary>One building's ground-floor front on Mall Road: wall = the facade plane at the shop floor's foot,
-        /// floor = top of the step in front, w = frontage.</summary>
+        /// floor = top of the step in front, w = frontage. `house`: its ground floor is MallShops' (shops you walk into,
+        /// 3 Dec 2026), null for an ordinary house (the photo rooms behind glass).</summary>
         static void MallFront(WorldCtx ctx, MallFrontSet set, MeshBuilder mb, MeshBuilder glass, MeshBuilder letters, Vector3 wall, Vector3 nrm, float floorY,
-                              float houseFloor, float w, float sec, System.Random rnd)
+                              float houseFloor, float w, float sec, System.Random rnd, MallShops.House house = null)
         {
             // the opening stops under the first floor (its verandah slab is at houseFloor + 3): the step lifts the shop floor
             // to the road, often half a metre over the house's own floor, and a 2.75 m front ran into the slab and hid the
             // name boards (18 Nov)
             float H = Mathf.Clamp(houseFloor + 2.9f - floorY, 2.0f, 2.75f);
+            // a door you walk through is at least 2.4 m (the board over it hangs ~0.5 m below its top); the board may then
+            // cover the foot of the first floor, as shop boards on the Mall do
+            if (house != null && house.levels >= 2) H = Mathf.Max(H, 2.4f);
             Vector3 along = Vector3.Cross(Vector3.up, nrm).normalized;
             int units = Mathf.Max(1, Mathf.RoundToInt(w / 4.3f));
             float uw = w / units;
@@ -181,16 +185,29 @@ namespace Nainital.EditorTools
                     dl.y = 0f;
                     if (Vector3.Dot(nrm, b.n) > 0.7f && Mathf.Abs(Vector3.Dot(dl, b.n)) < 1.2f && Mathf.Abs(Vector3.Dot(dl, b.a)) < uw * 0.5f + b.hw - 0.3f) { clash = true; break; }
                 }
-                if (clash) { set.overlapped++; continue; }
+                if (clash)
+                {
+                    set.overlapped++;
+                    if (house != null) MallShops.AddClosed(house, c, nrm, uw, H, true);   // no front here: a plain wall
+                    continue;
+                }
                 set.placed.Add((c, nrm, along, uw * 0.5f));
                 int room = NextMallRoom(set, sec);
-                MallUnit(ctx, set, mb, glass, letters, c, nrm, along, uw, H, room, rnd);
+                float depth = 0f;
+                if (house != null && room != Shut)
+                {
+                    // as deep as the house allows before another one of the data begins; too shallow: a shutter
+                    depth = MallShops.FreeDepth(house, c, nrm, along, uw);
+                    if (depth < MallShops.MinDepth) { room = Shut; MallShops.NoteShutByOverlap(depth); }
+                }
+                MallUnit(ctx, set, mb, glass, letters, c, nrm, along, uw, H, room, rnd, house, houseFloor, depth);
             }
         }
 
         static void MallUnit(WorldCtx ctx, MallFrontSet set, MeshBuilder mb, MeshBuilder glass, MeshBuilder letters, Vector3 c, Vector3 nrm, Vector3 along,
-                             float uw, float H, int room, System.Random rnd)
+                             float uw, float H, int room, System.Random rnd, MallShops.House house = null, float houseFloor = 0f, float depth = 0f)
         {
+            bool walkIn = house != null;
             const float F = 0.12f;   // frame member; H: the opening's height above the floor
             var rot = Quaternion.LookRotation(nrm);
             Vector3 up = Vector3.up;
@@ -211,22 +228,26 @@ namespace Nainital.EditorTools
                 mb.Quad(s0 - along * gx, s0 + along * gx, s0 + along * gx + up * (H - 0.3f), s0 - along * gx + up * (H - 0.3f), shutterUV, nrm);
                 mb.Box(c + nrm * 0.14f + up * (H - 0.15f), new Vector3(uw - 2f * F, 0.3f, 0.3f), rot, Atlas.SolidUV(Pal.StoneGrey));
                 set.shutUnits++;
-                MallSign(mb, letters, c, nrm, uw, H, Shut, rnd);   // a shut shop keeps its board
+                MallSign(mb, letters, c, nrm, uw, H, Shut, rnd, out _, out _, out _, out _);   // a shut shop keeps its board
+                if (walkIn) MallShops.AddClosed(house, c, nrm, uw, H, false);
                 // a road shop set up on the step in front of the shut one (the pavement is too narrow beyond it)
                 if (glass != null && rnd.NextDouble() < 0.6) MallKiosk(ctx, set, mb, glass, letters, c + nrm * 0.78f, nrm, along, rnd);
                 return;
             }
             set.perRoom[room]++;
-            MallSign(mb, letters, c, nrm, uw, H, room, rnd);
+            string boardName = MallSign(mb, letters, c, nrm, uw, H, room, rnd, out int boardPal, out var face, out var letterUV, out var sideUV);
             bool eatery = Atlas.RoomIsEatery(room), desk = Atlas.RoomIsDesk(room), hotel = Atlas.RoomIsHotel(room);
             if (eatery && Mathf.Repeat(Mathf.Sin(c.x * 12.9898f + c.z * 78.233f) * 43758.5453f, 1f) < 0.5f) steamSpots.Add(c + nrm * 0.7f + Vector3.up * 1.4f);   // a pan or a momo steamer at the front
             bool open = !eatery && !desk;
             // the room: one tagged quad over the opening (uv = metres from the opening's centre, to the right as seen
-            // from the street, i.e. along -along; and up from the floor)
+            // from the street, i.e. along -along; and up from the floor). A shop you walk into has its real room instead
             Vector3 g = c + nrm * 0.05f;
             var tag = new Color32((byte)room, (byte)(open ? 255 : 0), 0, 255);
-            glass.QuadTagged(g - along * gx, g + along * gx, g + along * gx + up * H, g - along * gx + up * H,
-                             new Vector2(gx, 0f), new Vector2(-gx, 0f), new Vector2(-gx, H), new Vector2(gx, H), nrm, tag);
+            if (!walkIn)
+                glass.QuadTagged(g - along * gx, g + along * gx, g + along * gx + up * H, g - along * gx + up * H,
+                                 new Vector2(gx, 0f), new Vector2(-gx, 0f), new Vector2(-gx, H), new Vector2(gx, H), nrm, tag);
+            float doorX = 0f;
+            var panesX = walkIn && !open ? new List<float>() : null;
             if (open)
             {
                 set.openUnits++;
@@ -242,17 +263,25 @@ namespace Nainital.EditorTools
                 Vector2 bar = rnd.NextDouble() < 0.5 ? frame : Atlas.SolidUV(Pal.StoneGrey);
                 for (int k = 1; k < panes; k++)
                     mb.Box(c + along * (-gx + k * pw) + nrm * 0.09f + up * (H * 0.5f), new Vector3(0.06f, H, 0.08f), rot, bar);
-                mb.Box(c + nrm * 0.09f + up * (H - 0.55f), new Vector3(2f * gx, 0.06f, 0.08f), rot, bar);   // transom, just under the name board
+                if (!walkIn) mb.Box(c + nrm * 0.09f + up * (H - 0.55f), new Vector3(2f * gx, 0.06f, 0.08f), rot, bar);   // transom, just under the name board
                 for (int k = 0; k < panes; k++)
                 {
                     float x = -gx + (k + 0.5f) * pw;
                     if (k == door)
                     {
+                        doorX = x;
+                        if (walkIn) continue;   // the door stands open: walk in
                         float hx = x + (door == 0 ? 0.32f : -0.32f) * pw / 1.2f;
                         mb.Box(c + along * hx + nrm * 0.13f + up * 1.05f, new Vector3(0.035f, 0.6f, 0.04f), rot, Atlas.SolidUV(Pal.Gold));   // door pull
                         continue;
                     }
                     mb.Box(c + along * x + nrm * 0.09f + up * 0.21f, new Vector3(pw, 0.42f, 0.08f), rot, bar);   // kick plate
+                    if (walkIn)
+                    {
+                        mb.Box(c + along * x + nrm * 0.09f + up * (H - 0.52f), new Vector3(pw, 0.06f, 0.08f), rot, bar);   // its transom
+                        panesX.Add(x - pw * 0.5f + 0.03f);
+                        panesX.Add(x + pw * 0.5f - 0.03f);
+                    }
                 }
                 if (hotel)
                 {
@@ -278,6 +307,8 @@ namespace Nainital.EditorTools
                 mb.QuadDouble(top - hw, top + hw, outer + hw, outer - hw, awn, up);
                 mb.QuadDouble(outer - hw + Vector3.down * 0.2f, outer + hw + Vector3.down * 0.2f, outer + hw, outer - hw, awn, nrm);
             }
+            if (walkIn)
+                MallShops.AddUnit(house, room, boardName, boardPal, face, letterUV, sideUV, c, nrm, uw, H, houseFloor, depth, !open, doorX, panesX);
         }
 
         /// <summary>A road shop: a small kiosk in front of a closed shop, its window open on the street (fast food, ice
@@ -315,14 +346,17 @@ namespace Nainital.EditorTools
 
         /// <summary>The shop's name board over its opening (it hides the shutter box and the transom), the name in solid
         /// letters in the style of its kind (Glyph3D: font, board and letter colours; some letters glow at night).</summary>
-        static void MallSign(MeshBuilder mb, MeshBuilder letters, Vector3 c, Vector3 nrm, float uw, float H, int room, System.Random rnd)
+        static string MallSign(MeshBuilder mb, MeshBuilder letters, Vector3 c, Vector3 nrm, float uw, float H, int room, System.Random rnd,
+                               out int board, out Glyph3D.Face face, out Vector2 front, out Vector2 side)
         {
             string name = Glyph3D.NameFor(room, rnd);
             var st = room >= 0 ? Glyph3D.StyleFor(room) : Glyph3D.StyleForName(name);
-            Glyph3D.Pick(st, rnd, out int board, out Vector2 front, out Vector2 side);
+            Glyph3D.Pick(st, rnd, out board, out front, out side);
+            face = st.face;
             Vector3 mid = c + nrm * 0.2f + Vector3.up * (H - 0.13f);
             mb.Box(mid, new Vector3(uw - 0.1f, 0.7f, 0.1f), Quaternion.LookRotation(nrm), Atlas.SolidUV(board));
             if (letters != null) Glyph3D.Write(letters, name, st.face, mid + nrm * 0.05f, nrm, 0.3f, 0.05f, uw - 0.5f, front, side);
+            return name;
         }
 
         /// <summary>True within d metres of Upper Mall Road's line: the fronts MallShopDressing dresses (their boards

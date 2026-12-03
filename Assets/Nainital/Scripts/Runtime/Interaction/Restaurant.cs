@@ -23,6 +23,10 @@ namespace Nainital
         public string[] menu = new string[0];
         public Transform kitchen;
         public RestaurantSeat[] seats = new RestaurantSeat[0];
+        /// <summary>Townsfolk sit down when the player comes this near and leave at 40 m more. The Mall Road shops' cafes
+        /// and dhabas (MallShops.cs, 3 Dec 2026: forty of them along one road) use a short range, so only the few round
+        /// the player fill up.</summary>
+        public float populateRange = 70f;
 
         readonly List<GameObject> diners = new List<GameObject>();
         bool populated;
@@ -38,8 +42,8 @@ namespace Nainital
             checkT = 1f;
             var p = PlayerController.Instance;
             float d = p ? Vector3.Distance(p.transform.position, transform.position) : 999f;
-            if (!populated && d < 70f) Populate();
-            else if (populated && d > 110f) Clear();
+            if (!populated && d < populateRange) Populate();
+            else if (populated && d > populateRange + 40f) Clear();
         }
 
         /// <summary>Townsfolk at two thirds of the seats, never the one the player is on.</summary>

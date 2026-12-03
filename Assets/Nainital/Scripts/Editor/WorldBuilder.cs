@@ -260,10 +260,11 @@ namespace Nainital.EditorTools
             Step("Far ridges (beyond the map)", () => BuildFarRidges(ctx));
             Step("Surface look (weathering)", () => BuildSurfaceLook(ctx));
             Step("Ground under the roads", () => CarveUnderRoads(ctx));   // last: everything above reads the ground (ctx.H)
+            Step("Mall Road shops: the hill out from under their rooms", () => MallShops.DigLate(ctx));   // MallShops.cs (3 Dec): after the roads' banks
             Step("Roads into the terrain", () => FinishRoadMask(ctx));
             Step("Kaladhungi road as on Street View (bushes, trees, barriers, roadside houses)", () => BuildStreetViewRoad(ctx));   // WorldBuilder.StreetViewRoad.cs (23 Nov): on the final ground
             Step("City Joggers Park (open gym)", () => LandmarkBuilder.BuildJoggersPark(ctx));
-            Step("Empty ground round the lake: bushes and litter", () => FillEmptyGround(ctx));   // WorldBuilder.FillEmpty.cs (3 Dec)
+            // Step("Empty ground round the lake: bushes and litter", () => FillEmptyGround(ctx));   // WorldBuilder.FillEmpty.cs (3 Dec) - off: the owner took them out of the scene the same day ("bahut lag dera hai"); the menu still runs it by hand
             Step("DSA road: wall, railing, stairs (on the final ground)", () => BuildDsaRoad(ctx));   // WorldBuilder.DsaRoad.cs (23 Nov)
             Step("One-way barricades (Mallital pair)", () => BuildOneWayBarricades(ctx));   // WorldBuilder.OneWay.cs (24 Nov; off 24-26 Nov)
             // (owner, 26 Nov 2026: back in their places, each barricade and each board one movable object)
@@ -809,6 +810,7 @@ namespace Nainital.EditorTools
             int count = 0, highCount = 0, colonialCount = 0, rooftopCount = 0;
             BuiltHouses.Clear();
             HouseBoxes.Clear();
+            MallShops.Reset();   // Upper Mall's shops you walk into (MallShops.cs, 3 Dec 2026)
             PrepareHighStreet(ctx);
             for (int i = 0; i + 8 < h.Length; i += 9)
             {
@@ -857,6 +859,7 @@ namespace Nainital.EditorTools
                 }
                 HighStreetOccupy(c, Mathf.Sqrt(w * w + d * d) * 0.5f * 0.8f);
                 HouseBoxes.Add((c, w, d, yaw, gMax - 0.25f, levels));
+                MallShops.NoteHouse(ctx, i / 9, c, w, d, yaw);
                 // roof type 2: the satellite photo shows a coloured tin roof here and its colour is in the data
                 // (Tools/roof_colours_from_satellite.py, 15 Nov): a sloped tin roof in that colour, never a flat terrace or a
                 // G.O.A.N. box, whatever the street
@@ -881,6 +884,7 @@ namespace Nainital.EditorTools
                     BuildingKit.ShopFront = null;
                     BuildingKit.House(new MeshBuilder(), new MeshBuilder(), c, w, d, yaw, levels, gMin, gMax, st, ctx.rng);
                     BuildingKit.ShopFront = keepFront;
+                    MallShops.ForgetHouse(i / 9);
                     continue;
                 }
                 if (LandmarkBuilder.IsEateryHouse(i / 9))
@@ -896,7 +900,9 @@ namespace Nainital.EditorTools
                     count++;
                     continue;
                 }
-                BuildingKit.House(ch[0], ch[1], c, w, d, yaw, levels, gMin, gMax, st, ctx.rng);
+                // an Upper Mall shop house: the same house, its ground floor left to MallShops (shops you walk into)
+                if (!MallShops.TryHollow(ctx, i / 9, c, w, d, yaw, levels, gMin, gMax, st, ch[0], ch[1]))
+                    BuildingKit.House(ch[0], ch[1], c, w, d, yaw, levels, gMin, gMax, st, ctx.rng);
                 BuiltHouses[i / 9] = (gMax - 0.25f, levels);   // what really stands (Mall Road's balconies hang on it)
                 count++;
             }
@@ -943,6 +949,7 @@ namespace Nainital.EditorTools
                 };
                 var ch = Chunk(c);
                 BuildingKit.Footprint(ch[0], ch[1], poly, osmLevels, gMin, gMax, st, ctx.rng);
+                MallShops.NoteObstacle(ctx, poly);
                 count++;
             }
             int infill = HighStreetInfill(ctx, Chunk);
@@ -952,6 +959,7 @@ namespace Nainital.EditorTools
                 var go = ctx.MeshObject($"Houses {kv.Key.x},{kv.Key.y}", parent, kv.Value[0], ctx.mats.atlas, kv.Value[1]);
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
             }
+            MallShops.AfterBuildings(ctx, parent);
             Debug.Log($"[Nainital] buildings: {count} in {chunks.Count} chunks ({highCount} high-street shop buildings + {infill} new street-wall shops, {colonialCount} Mall Road colonial fronts, {rooftopCount} rooftop cafes); {housesOnRoads} left off the roads");
         }
 
@@ -1224,17 +1232,23 @@ namespace Nainital.EditorTools
                 }
                 else
                 {
-                    field.lod0[k] = k >= 5 ? PropKit.Rock(k - 5, 0) : k == 4 ? PropKit.Rhododendron(0) : TreeKit.Model(k);
-                    field.lod1[k] = k >= 5 ? PropKit.Rock(k - 5, 1) : k == 4 ? PropKit.Rhododendron(1) : TreeKit.Billboard(k);
-                    field.lod2[k] = k >= 5 ? PropKit.Rock(k - 5, 2) : k == 4 ? PropKit.Rhododendron(2) : TreeKit.Billboard(k, 1.4f);   // far: crowns close up
+                    // 4 was the buransh (PropKit.Rhododendron): pink blossom balls, a pink ball crown from afar (owner, 3 Dec
+                    // 2026: "jinke pink pink kuch lga hai...vo pink part bahut khraab hai..htaado"). Its places stay; it
+                    // grows as the banj oak now (leaf cards, bark, impostors)
+                    int model = k == 4 ? 2 : k;
+                    field.lod0[k] = k >= 5 ? PropKit.Rock(k - 5, 0) : TreeKit.Model(model);
+                    field.lod1[k] = k >= 5 ? PropKit.Rock(k - 5, 1) : TreeKit.Billboard(model);
+                    field.lod2[k] = k >= 5 ? PropKit.Rock(k - 5, 2) : TreeKit.Billboard(model, 1.4f);   // far: crowns close up
                 }
                 AssetDatabase.AddObjectToAsset(field.lod0[k], field);
                 AssetDatabase.AddObjectToAsset(field.lod1[k], field);
                 AssetDatabase.AddObjectToAsset(field.lod2[k], field);
             }
-            field.cards = new[] { true, true, true, true, false, false, false, true };
+            field.cards = new[] { true, true, true, true, true, false, false, true };
             field.trunkRadius = (float[])PropKit.TrunkRadius.Clone();
             field.trunkHeight = (float[])PropKit.TrunkHeight.Clone();
+            field.trunkRadius[4] = field.trunkRadius[2];   // the old buransh places grow banj oaks (above)
+            field.trunkHeight[4] = field.trunkHeight[2];
             EditorUtility.SetDirty(field);
             var go = new GameObject("Forest (" + field.Count + " trees, GPU instanced)");
             go.transform.SetParent(ctx.worldRoot, false);

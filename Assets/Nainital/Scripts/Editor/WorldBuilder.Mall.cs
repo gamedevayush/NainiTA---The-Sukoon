@@ -1304,13 +1304,14 @@ namespace Nainital.EditorTools
             int[] blades = { Pal.JacketRed, Pal.BoatYellow, Pal.BoatBlue, Pal.TempleRed };
             int done = 0;
             var set = new MallFrontSet();
+            MallShops.BeginDressing();   // the shops you walk into (MallShops.cs): their houses' stand-in collider goes
 
             // along the road in the walking order of video 02, so each stretch hands out its shops in turn
             var fronts = new List<(Vector3 pos, Vector3 n, float width, float sec)>();
             foreach (var (pos, n, width) in ctx.shopFronts)
             {
                 var p2 = new Vector2(pos.x, pos.z);
-                if (Geo.DistanceToPolyline(U.arr, p2, false) > 9f) continue;
+                if (Geo.DistanceToPolyline(U.arr, p2, false) > 9f && MallShops.HouseAtFront(pos) == null) continue;   // (a hollow house's front always)
                 fronts.Add((pos, n, width, MallVideoSeconds(ctx, p2)));
             }
             fronts.Sort((a, b) => a.sec.CompareTo(b.sec));
@@ -1334,7 +1335,8 @@ namespace Nainital.EditorTools
 
                 // the front by kind: restaurant / cafe / bank / hotel glass, open shop, shutter (+ kiosk); no goods props
                 // any more - the room photo behind shows them (user, 2026-11-17)
-                MallFront(ctx, set, mb, glassChunks?.At(p2)[0], letterChunks.At(p2)[0], wall, nrm, floor.y, pos.y - 2.75f, w, sec, rnd);   // pos.y: the house floor + 2.75 (BuildingKit.House)
+                MallFront(ctx, set, mb, glassChunks?.At(p2)[0], letterChunks.At(p2)[0], wall, nrm, floor.y, pos.y - 2.75f, w, sec, rnd,
+                          MallShops.HouseAtFront(pos));   // pos.y: the house floor + 2.75 (BuildingKit.House)
 
                 // a tall vertical sign fixed to the wall on some shops
                 if (rnd.NextDouble() < 0.38)
@@ -1384,6 +1386,7 @@ namespace Nainital.EditorTools
             chunks.Flush();
             glassChunks?.Flush();
             letterChunks.Flush();
+            MallShops.EndDressing(ctx, parent);   // the rooms, the hollow houses' ground floors, the plan for the quick rebuild
             var kinds = new List<string>();
             for (int r = 0; r < set.perRoom.Length; r++) if (set.perRoom[r] > 0) kinds.Add(r + ":" + set.perRoom[r]);
             Debug.Log($"[Nainital] Mall Road: {done} shop fronts dressed, {balconies} balconies; {set.units} shop units ({set.glassUnits} glass fronts, {set.openUnits} open shops, {set.shutUnits} shut, {set.overlapped} skipped over another front), {set.kiosks} kiosks; rooms {string.Join(" ", kinds)}");

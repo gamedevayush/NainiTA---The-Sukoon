@@ -142,7 +142,7 @@ namespace Nainital.EditorTools
         /// a stone or rendered plinth standing a hand's width proud of the wall, up to ~0.45 m above the highest ground
         /// along it (taller on the downhill side), and at its foot a concrete apron (plinth protection) wherever the ground
         /// is level enough, its edge stepping down to the ground. The terrain round it is baked to grit and earth.</summary>
-        static void WallFoot(MeshBuilder mb, Vector2 a, Vector2 b, Vector3 outward, float yBase, float streetY, int plinthMat, bool apron)
+        internal static void WallFoot(MeshBuilder mb, Vector2 a, Vector2 b, Vector3 outward, float yBase, float streetY, int plinthMat, bool apron)
         {
             if (Ground == null) return;
             float len = Vector2.Distance(a, b);

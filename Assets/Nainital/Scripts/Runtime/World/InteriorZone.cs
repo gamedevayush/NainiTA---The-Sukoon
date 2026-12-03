@@ -16,6 +16,9 @@ namespace Nainital
         public Vector3 size = new Vector3(10f, 5f, 10f);
         public Light[] lights;
         public float wakeDistance = 60f;
+        /// <summary>A reverb zone the size of the room. Off for the Mall Road shops (MallShops.cs, 3 Dec 2026): a hundred
+        /// small rooms in a row need no echo each.</summary>
+        public bool echo = true;
 
         static int insideFrame = -10;
         /// <summary>The camera was inside some interior this frame or the last.</summary>
@@ -25,11 +28,15 @@ namespace Nainital
 
         void Start()
         {
-            // the room's echo (owner, 23 Nov: "reverb"): a reverb zone the size of the room
-            var echo = gameObject.GetComponent<AudioReverbZone>() ?? gameObject.AddComponent<AudioReverbZone>();
-            echo.reverbPreset = AudioReverbPreset.Room;
-            echo.minDistance = Mathf.Min(size.x, size.z) * 0.45f;
-            echo.maxDistance = Mathf.Max(size.x, size.z) * 0.55f + 2f;
+            if (!echo) return;
+            // the room's echo (owner, 23 Nov: "reverb"): a reverb zone the size of the room. (Not `GetComponent ?? Add`: a
+            // missing component is Unity's fake null in the editor, `??` kept it and every eatery threw
+            // MissingComponentException there, 3 Dec)
+            var zone = gameObject.GetComponent<AudioReverbZone>();
+            if (!zone) zone = gameObject.AddComponent<AudioReverbZone>();
+            zone.reverbPreset = AudioReverbPreset.Room;
+            zone.minDistance = Mathf.Min(size.x, size.z) * 0.45f;
+            zone.maxDistance = Mathf.Max(size.x, size.z) * 0.55f + 2f;
         }
 
         void Update()

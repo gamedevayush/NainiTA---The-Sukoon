@@ -61,6 +61,9 @@ namespace Nainital.EditorTools
             foreach (var d in ShopDefs)
             {
                 Vector3 want;
+                // Upper Mall's shops are walked into now and each sells its own goods at its counter (MallShops.cs, 3 Dec
+                // 2026): the eight stands on its pavement would stand in their doorways
+                if (d.area == "Mall Road" && MallShops.HollowCount > 0) continue;
                 if (d.area == "Mall Road")
                 {
                     var drive = ctx.mallUpperDrive;
