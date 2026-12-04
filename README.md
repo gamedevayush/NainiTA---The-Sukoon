@@ -108,6 +108,28 @@ The quick way: close Unity and run `Tools/pipeline/make_ipa.ps1` (see the helper
 
 ## Work in progress (last updated 4 Dec 2026)
 
+### START HERE - story missions: what is done, what is left (4 Dec 2026, evening)
+
+**Done**
+- All missions of the bible's section B are written and in the chain, 0.0 to 10.4. New on 4 Dec: the 28 from 2.G to 10.4 (list with places and interactions: docs/STORY.md "Chapters 2.G to 10").
+- 460 new dialogue lines in Hindi and English, with free draft voices. Jassi, Himanshi and Shreya are in the character library.
+- The test bot took all 28 to their end, and a picture of their scenes was looked at; what looked wrong was fixed, except the first item below.
+
+**Left - to fix or check**
+1. 6.3, last talk at St. Francis Church: Nikhil's head still covers Verma ji's face.
+2. Nobody has played the 28 by hand. The bot jumps to each target, moves the vehicles itself, skips the talk, and the dodging (6.1) and binoculars (7.1, 8.2) play themselves. So check by hand: driving and riding, the swim and tow (3.2), rowing (6.4, 6.6), the timers (3.2, 6.6, 6.7), dodging, binoculars, following (9.2), the cab fares of 2.G.
+3. The phone's touch controls and the Hindi display in the new missions are not checked.
+4. "Screen position out of view frustum" comes up in the log now and then far from the lake; cause unknown, nothing wrong seen.
+
+**Left - the owner**
+5. Play and give corrections (pace, difficulty, dialogue).
+6. Approve the dialogue; then the ElevenLabs voices (about 23,500 characters; how: docs/STORY.md "Voices are drafts").
+7. Shreya's age and background and the Boss reveal: the story after 10.4 waits for them.
+
+**Not built**: 2.2's drone recording; a rooftop to walk on for 4.3 (it is played at the open-air Lake Breeze Cafe).
+
+**On each PC after pulling**: Nainital > 2. Build World if it was last built before 4 Dec (2.2's karts, the temple bells). The second PC has not been rebuilt since 3 Dec.
+
 ### 4 Dec 2026 (afternoon, second PC) - story missions 2.G to 10.4, all 28 written (owner: "tum aage ke missions bnaao..phir correction baad me krenge")
 - **On the next PC:** pull, then Nainital > 2. Build World if it has not been built since 4 Dec (2.2's karts and the temple bells come with it; the new missions themselves need no build). Jump to any mission: Nainital > Test: mission se shuru.
 - **What each mission is, where, and what he may want to change:** docs/STORY.md "Chapters 2.G to 10".
