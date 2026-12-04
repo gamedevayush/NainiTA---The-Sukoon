@@ -161,8 +161,12 @@ namespace Nainital
         /// round put it on the pole behind his back). Until the next SetOverride.</summary>
         [System.NonSerialized] public bool seeThrough;
 
-        public void SetOverride(Transform t, float dist)
+        float overridePitch = 11f, overrideYaw;
+
+        /// <summary>Follow t from dist metres; pitchDeg / yawOff = where the camera settles when he does not look around.</summary>
+        public void SetOverride(Transform t, float dist, float pitchDeg = 11f, float yawOff = 0f)
         {
+            overridePitch = pitchDeg; overrideYaw = yawOff;
             seeThrough = false;
             overrideTarget = t;
             overrideDistance = dist;
@@ -197,8 +201,8 @@ namespace Nainital
             // In vehicles/boats the camera swings back behind the target when you stop looking around.
             if (overrideTarget && Time.unscaledTime - GameInput.LastLookTime > 1.3f)
             {
-                yaw = Mathf.LerpAngle(yaw, overrideTarget.eulerAngles.y, 1f - Mathf.Exp(-2.5f * dt));
-                pitch = Mathf.Lerp(pitch, 11f, 1f - Mathf.Exp(-2f * dt));
+                yaw = Mathf.LerpAngle(yaw, overrideTarget.eulerAngles.y + overrideYaw, 1f - Mathf.Exp(-2.5f * dt));
+                pitch = Mathf.Lerp(pitch, overridePitch, 1f - Mathf.Exp(-2f * dt));
             }
             distance = Mathf.Clamp(distance - GameInput.Zoom, minDistance, maxDistance);
             float dist = overrideTarget ? overrideDistance : distance;

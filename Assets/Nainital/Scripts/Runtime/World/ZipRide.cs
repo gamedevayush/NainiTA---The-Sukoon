@@ -14,7 +14,7 @@ namespace Nainital
         static readonly Vector2 A = new Vector2(700f, 598f), B = new Vector2(650f, 612f);   // SvZipA, SvZipB
 
         Vector3 top, low, foot;
-        Transform harness, seat;
+        Transform harness, trolley, seat;
         PlayerController rider;
         float s, v, hold, length;
 
@@ -45,27 +45,48 @@ namespace Nainital
             top = new Vector3(A.x, r ? r.bounds.max.y - 0.05f : foot.y + 10.6f, A.y);
             low = new Vector3(B.x, Ground(B) + 3.2f, B.y);
             length = Vector3.Distance(top, low);
-            harness = new GameObject("Zip harness").transform;
+            TreeRenderer.ClearLine(top, low, 6f);
+            Vector2 red = Atlas.SolidUV(Pal.TempleRed), dark = Atlas.SolidUV(Pal.IronBlack), steel = Atlas.SolidUV(Pal.StoneGrey), light = Atlas.SolidUV(Pal.ShirtWhite);
+            // a thick bright cable over the built one (2 cm and black: from behind it was lost against the hill and he
+            // looked as if he flew on nothing - owner, 5 Dec 2026)
+            var cable = new MeshBuilder();
+            for (int k = 0; k < 40; k++) cable.Limb(At(k / 40f), At((k + 1) / 40f), 0.032f, 0.032f, 6, light, false);
+            Part("Zip cable", null, cable);
+            // the trolley: two wheels on top of the cable between side plates, turned with its slope
+            var tr = new MeshBuilder();
+            foreach (float z in new[] { -0.16f, 0.16f }) tr.Limb(new Vector3(-0.025f, 0.1f, z), new Vector3(0.025f, 0.1f, z), 0.075f, 0.075f, 14, dark, true);
+            foreach (float x in new[] { -0.05f, 0.05f }) tr.Box(new Vector3(x, 0.02f, 0f), new Vector3(0.014f, 0.17f, 0.46f), red);
+            tr.Limb(new Vector3(-0.06f, -0.08f, 0f), new Vector3(0.06f, -0.08f, 0f), 0.018f, 0.018f, 6, steel, true);
+            trolley = Part("Zip trolley", null, tr);
+            // what hangs from it, always plumb: the seat on four straps, the handle in front of his face
             var mb = new MeshBuilder();
-            Vector2 red = Atlas.SolidUV(Pal.TempleRed), dark = Atlas.SolidUV(Pal.IronBlack), steel = Atlas.SolidUV(Pal.StoneGrey);
-            foreach (float z in new[] { -0.12f, 0.12f }) mb.Limb(new Vector3(-0.03f, 0.05f, z), new Vector3(0.03f, 0.05f, z), 0.07f, 0.07f, 12, steel, true);   // the pulley
-            mb.Box(new Vector3(0f, -0.04f, 0f), new Vector3(0.05f, 0.1f, 0.36f), steel);
             foreach (float x in new[] { -0.22f, 0.22f })
                 foreach (float z in new[] { -0.17f, 0.17f }) mb.Limb(new Vector3(0f, -0.08f, 0f), new Vector3(x, -Hang, z), 0.014f, 0.014f, 4, dark, false);
             mb.Box(new Vector3(0f, -Hang, 0f), new Vector3(0.48f, 0.05f, 0.38f), red);
-            harness.gameObject.AddComponent<MeshFilter>().sharedMesh = mb.ToMesh("Zip harness");
-            harness.gameObject.AddComponent<MeshRenderer>().sharedMaterial = GameAssets.AtlasMaterial;
+            foreach (float x in new[] { -0.24f, 0.24f }) mb.Limb(new Vector3(0f, -0.08f, 0f), new Vector3(x, -0.5f, 0.34f), 0.012f, 0.012f, 4, dark, false);
+            mb.Limb(new Vector3(-0.27f, -0.5f, 0.34f), new Vector3(0.27f, -0.5f, 0.34f), 0.02f, 0.02f, 6, steel, true);
+            harness = Part("Zip harness", null, mb);
             seat = new GameObject("Seat").transform;
             seat.SetParent(harness, false);
             seat.localPosition = new Vector3(0f, -Hang + 0.03f + RideModel.Root, 0f);
             Place(0.05f);
         }
 
+        static Transform Part(string name, Transform parent, MeshBuilder mb)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mb.ToMesh(name);
+            go.AddComponent<MeshRenderer>().sharedMaterial = GameAssets.AtlasMaterial;
+            return go.transform;
+        }
+
         Vector3 At(float t) => Vector3.Lerp(top, low, t) + Vector3.down * Sag * 4f * t * (1f - t);
 
         void Place(float t)
         {
-            harness.position = At(t);
+            harness.position = trolley.position = At(t);
+            trolley.rotation = Quaternion.LookRotation(At(t + 0.01f) - At(t - 0.01f));
             Vector3 d = low - top; d.y = 0f;
             harness.rotation = Quaternion.LookRotation(d.normalized) * Quaternion.Euler(rider ? Mathf.Sin(Time.time * 2.2f) * 4f : 0f, 0f, rider ? Mathf.Sin(Time.time * 1.7f) * 3f : 0f);
         }
@@ -81,7 +102,10 @@ namespace Nainital
             rider = p; Riding = this;
             s = length * 0.05f; v = 0f; hold = 2.5f;
             Place(0.05f);
-            p.EnterMount(seat, harness);
+            p.EnterMount(seat, seat);
+            RideModel.Hold(p, harness, new Vector3(0.17f, -0.57f, 0.27f), new Vector3(0.11f, -1.5f, 0.6f));
+            // from the side and level: the cable over him in view all the way
+            if (ThirdPersonCamera.Instance) ThirdPersonCamera.Instance.SetOverride(seat, 4.6f, 2f, 32f);
             GameEvents.ShowToast(Loc.L("Taiyaar... 3, 2, 1!", "Ready... 3, 2, 1!"), 2.2f);
         }
 

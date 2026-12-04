@@ -142,8 +142,8 @@ The quick way: close Unity and run `Tools/pipeline/make_ipa.ps1` (see the helper
 | Models | kart, bumping car, Tower 360's ring, KMVN cabin, after his photos (made in Blender, not Tripo). After changing one: `call RideModels.Setup` | `Tools/rides/make_rides.py`, `Assets/Nainital/Rides/` |
 | Mouths | 13 speaking models had no mouth shapes, so nothing moved | `Tools/characters/mouths.json` (`knife`), `MouthCheck` |
 
-No Build World needed. The next one clears the trees off the zip line's cable (he flies through one crown now) and takes
-away its old empty seat. Mouths checked in Unity (`MouthCheck.Shots`); blend shape normals are off, calculated ones drew
+5 Dec: the zip line shows its cable (thick, light, over the built black one), a trolley on it, a handle, a side camera; the
+trees on its way go at run time (`TreeRenderer.ClearLine`). Its old empty seat goes with the next Build World. Mouths checked in Unity (`MouthCheck.Shots`); blend shape normals are off, calculated ones drew
 black lines. Open: the `goan_*` people (Dhanu, Chacha, Pinku, the cook) have no mouth shapes; a dialogue with the new
 mouths in Play; the walk up to the ropeway's platform on foot.
 Ride tests: `call RideTest.Go / Use / State` (Bridge/arg.txt = rope0, rope1, t360, zip, kart, bump).

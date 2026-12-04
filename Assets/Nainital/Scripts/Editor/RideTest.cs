@@ -37,6 +37,9 @@ namespace Nainital.EditorTools
             State();
         }
 
+        /// <summary>On it at once, wherever he stands (someone else may be at the keyboard).</summary>
+        public static void Board() { Go(); Find().Interact(PlayerController.Instance); State(); }
+
         public static void State()
         {
             var it = Find(); var p = PlayerController.Instance; var mm = MissionManager.Instance;

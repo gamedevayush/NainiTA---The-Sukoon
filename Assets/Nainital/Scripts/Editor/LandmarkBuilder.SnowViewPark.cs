@@ -27,7 +27,7 @@ namespace Nainital.EditorTools
             yield return (SvFood, 11f);
             yield return (SvZipA, 5f);
             yield return (SvZipB, 4f);
-            for (float t = 0.1f; t < 0.95f; t += 0.1f) yield return (Vector2.Lerp(SvZipA, SvZipB, t), 4f);   // no crown on the cable: he rides it
+            for (float t = 0.1f; t < 0.95f; t += 0.1f) yield return (Vector2.Lerp(SvZipA, SvZipB, t), 6f);   // no crown on the cable: he rides it
             Vector2 d = SvLaneB - SvLaneA;
             for (float t = 0f; t <= 1.001f; t += 0.2f) yield return (SvLaneA + d * t, 6f);
         }

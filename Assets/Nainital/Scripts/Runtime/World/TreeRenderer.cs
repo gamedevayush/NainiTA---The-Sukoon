@@ -97,6 +97,34 @@ namespace Nainital
             caches.Clear();
         }
 
+        /// <summary>No tree within `radius` of the line a-b (on the level) any more: the zip line's way down.</summary>
+        public static void ClearLine(Vector3 a, Vector3 b, float radius)
+        {
+            Vector2 p = new Vector2(a.x, a.z), ab = new Vector2(b.x - a.x, b.z - a.z);
+            foreach (var r in FindObjectsByType<TreeRenderer>(FindObjectsSortMode.None))
+            {
+                if (r.chunks == null) continue;
+                bool any = false;
+                foreach (var c in r.chunks)
+                {
+                    Vector3 mid = (a + b) * 0.5f; mid.y = c.bounds.center.y;
+                    if (Mathf.Sqrt(c.bounds.SqrDistance(mid)) > ab.magnitude * 0.5f + radius) continue;
+                    for (int t = 0; t < c.byType.Length; t++)
+                    {
+                        var left = System.Array.FindAll(c.byType[t], m =>
+                        {
+                            Vector2 q = new Vector2(m.m03, m.m23) - p;
+                            return (q - ab * Mathf.Clamp01(Vector2.Dot(q, ab) / ab.sqrMagnitude)).sqrMagnitude > radius * radius;
+                        });
+                        if (left.Length == c.byType[t].Length) continue;
+                        c.byType[t] = left;
+                        any = true;
+                    }
+                }
+                if (any) r.caches.Clear();
+            }
+        }
+
         /// <summary>The bushes (type 7, no colliders) within `radius` of a place are not drawn any more: a story's table set up
         /// among them (chapter 9). The trees stay; the field itself is untouched.</summary>
         public static void ClearBushes(Vector3 at, float radius)
