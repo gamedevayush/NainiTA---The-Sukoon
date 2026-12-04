@@ -1,0 +1,68 @@
+{
+  "id": "c9",
+  "title": "Chapter 9 - Curiosity (lines; put together in Chapter9.cs)",
+  "draft": true,
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {"name": "jassi", "nameKey": "Jassi", "nameEn": "Jassi", "nameHi": "जस्सी", "look": "m_dost", "color": "#ffb45a", "prop": true},
+    {"name": "shreya", "nameKey": "Ladki", "nameEn": "Girl", "nameHi": "लड़की", "look": "f_ladki", "female": true, "color": "#c7a6ff", "prop": true},
+    {"name": "ladka", "nameKey": "Ladka", "nameEn": "Boy", "nameHi": "लड़का", "look": "m_boy_hoodie", "color": "#9fd3ff", "prop": true},
+    {"name": "saheli", "nameKey": "Saheli", "nameEn": "Friend", "nameHi": "सहेली", "look": "f_young_denim", "female": true, "color": "#f7a6c8", "prop": true},
+    {"name": "rasoiya", "nameKey": "Rasoiya", "nameEn": "Cook", "nameHi": "रसोइया", "look": "goan_mistri", "color": "#e0c39a", "prop": true}
+  ],
+  "lines": [
+    ["call9_a", "jassi", "on the phone, hungry", "भूख लगी है यार। कालाढूंगी रोड पे आ जा, वुडलैंड झरने के सामने।", "Bhookh lagi hai yaar. Kaladhungi Road pe aa ja, Woodland jharne ke saamne.", "I'm starving, man. Come to the Kaladhungi Road, opposite the Woodland falls."],
+    ["call9_b", "jassi", "cheerful", "पहाड़ी रसोई! तेरी उदासी का इलाज भट्ट की दाल से होगा।", "Pahadi Rasoi! Teri udaasi ka ilaaj bhatt ki dal se hoga.", "Pahadi Rasoi! We'll cure that long face of yours with bhatt dal."],
+    ["n9", "player", "quiet narration, restless", "अंकल ने कहा था, छलावा है। मुझे सबूत चाहिए था।", "Uncle ne kaha tha, chhalaava hai. Mujhe saboot chahiye tha.", "Uncle had called her an illusion. I wanted proof."],
+    ["p1", "jassi", "proud host", "ये है असली खाना! मंडुए की रोटी, पहाड़ी दाल। पहले खा, फिर बोल।", "Ye hai asli khaana! Mandue ki roti, pahadi dal. Pehle kha, phir bol.", "Now this is food! Millet rotis, hill dal. Eat first, talk later."],
+    ["p2", "player", "distracted, far away", "भूख नहीं है यार।", "Bhookh nahi hai yaar.", "I'm not hungry, man."],
+    ["p3", "jassi", "mock doctor", "भूख नहीं, नींद नहीं... ये बीमारी मैं जानता हूँ। बोल, क्या मँगवाऊँ?", "Bhookh nahi, neend nahi... ye bimaari main jaanta hoon. Bol, kya mangwaun?", "No hunger, no sleep... I know this illness. Go on, what shall I order?"],
+    ["o_dal", "jassi", "approving", "भट्ट की दाल! दादी सुनती तो तुझे गोद ले लेती।", "Bhatt ki dal! Dadi sunti toh tujhe god le leti.", "Bhatt dal! Grandma would have adopted you."],
+    ["o_aloo", "jassi", "smacking his lips", "आलू के गुटके, ऊपर से जखिया का तड़का। वाह!", "Aloo ke gutke, upar se jakhiya ka tadka. Waah!", "Aloo gutke with a jakhiya tempering on top. Lovely!"],
+    ["o_raita", "jassi", "laughing", "सिर्फ़ रायता? फैलाने के लिए मँगवाया है क्या?", "Sirf raita? Phailane ke liye mangwaya hai kya?", "Just raita? Planning to spill the whole thing?"],
+    ["look", "jassi", "chewing, curious", "गर्दन घुमा के क्या ढूँढ रहा है? झरना ऊपर है, प्लेट नीचे।", "Gardan ghuma ke kya dhoondh raha hai? Jharna upar hai, plate neeche.", "What are you craning your neck for? The falls are up there, your plate's down here."],
+    ["g0", "player", "sudden, breathless", "जस्सी... ऊपर देख। झरने के पास।", "Jassi... upar dekh. Jharne ke paas.", "Jassi... look up. By the falls."],
+    ["g1", "jassi", "chewing, not looking", "हिमालय यहाँ से नहीं दिखता भाई।", "Himalaya yahan se nahi dikhta bhai.", "You can't see the Himalaya from here, brother."],
+    ["g2", "player", "certain, thrilled", "वही लड़की। बिना दूरबीन के! छलावा नहीं है वो!", "Wahi ladki. Bina doorbeen ke! Chhalaava nahi hai wo!", "The same girl. Without the binoculars! She's no illusion!"],
+    ["g3", "jassi", "confused, then seeing her", "कौन सा छलावा? क्या पी के... ओह। ओहो!", "Kaun sa chhalaava? Kya pee ke... oh. Oho!", "What illusion? Have you been drink... oh. Oho!"],
+    ["ph_take", "jassi", "grabbing his wrist, stern", "ओ भाई, औक़ात में रह ले! बिना पूछे किसी की फ़ोटो? रख अंदर।", "O bhai, aukaat mein reh le! Bina poochhe kisi ki photo? Rakh andar.", "Hey brother, know your limits! A photo of someone without asking? Put it away."],
+    ["ph_sorry", "player", "ashamed", "हाँ... ग़लत है। रख दिया।", "Haan... galat hai. Rakh diya.", "Yeah... that's wrong. I've put it away."],
+    ["ph_keep", "jassi", "warm, proud", "शाबाश। फ़ोटो पूछ के खींचते हैं, छुप के नहीं।", "Shabaash. Photo poochh ke kheenchte hain, chhup ke nahi.", "Good man. You ask before you take a photo. You don't sneak one."],
+    ["g4", "player", "restless", "वो जा रही है...", "Wo jaa rahi hai...", "She's leaving..."],
+    ["g5", "jassi", "resigned, getting up", "आज दाल ठंडी ही खानी पड़ेगी।", "Aaj dal thandi hi khaani padegi.", "We'll be eating this dal cold, then."],
+    ["s1", "jassi", "whispering, serious", "किसी का पीछा करना ग़लत है, समझा? उसे डर लग सकता है।", "Kisi ka peecha karna galat hai, samjha? Use darr lag sakta hai.", "Following someone is wrong, you hear? You could frighten her."],
+    ["s2", "player", "whispering, earnest", "बस ये देखना है कि वो सच में है। फिर कभी नहीं।", "Bas ye dekhna hai ki wo sach mein hai. Phir kabhi nahi.", "I only need to know she's real. Then never again."],
+    ["s3", "jassi", "sighing, whispering", "एक बार। और दूर से।", "Ek baar. Aur door se.", "Once. And from a distance."],
+    ["f1", "jassi", "whispering, outraged", "साथ में लड़का है! मेरी वाली धोखा दे गई, तेरी वाली बिना बने ही!", "Saath mein ladka hai! Meri waali dhokha de gayi, teri waali bina bane hi!", "There's a boy with her! Mine cheated on me, yours did it before she was even yours!"],
+    ["f2", "player", "whispering, deflated", "भाई होगा उसका।", "Bhai hoga uska.", "He must be her brother."],
+    ["f3", "jassi", "whispering, deadpan", "हाँ, और मैं हिमालय हूँ।", "Haan, aur main Himalaya hoon.", "Sure, and I'm the Himalaya."],
+    ["w_close", "jassi", "whispering urgently", "पीछे हट! देख लेगी!", "Peeche hat! Dekh legi!", "Back off! She'll see you!"],
+    ["w_turn", "jassi", "whispering urgently", "मुड़ रही है! रुक जा!", "Mud rahi hai! Ruk ja!", "She's turning! Stand still!"],
+    ["w_far", "jassi", "urgent, low", "अरे, निकल गई! चल थोड़ा!", "Arre, nikal gayi! Chal thoda!", "Hey, we're losing them! Move a little!"],
+    ["w_horn", "jassi", "horrified", "हॉर्न किसने बजाया? तूने? बेवकूफ़!", "Horn kisne bajaya? Tune? Bewakoof!", "Who honked? You? Idiot!"],
+    ["t0", "jassi", "hurried", "दोनों स्कूटी पे बैठ गए! मेरी स्कूटी सामने है, चल!", "Dono scooty pe baith gaye! Meri scooty saamne hai, chal!", "They're both on a scooty! Mine's right there, come on!"],
+    ["t1", "jassi", "teaching", "दो गाड़ी का फ़ासला रख। उसके शीशे में मत दिखना।", "Do gaadi ka faasla rakh. Uske sheeshe mein mat dikhna.", "Keep two cars' distance. Stay out of her mirror."],
+    ["t2", "player", "nervous", "तुझे ये सब कैसे पता?", "Tujhe ye sab kaise pata?", "How do you know all this?"],
+    ["t3", "jassi", "matter-of-fact", "हिमांशी का भाई मेरे पीछे ऐसे ही आता था।", "Himanshi ka bhai mere peeche aise hi aata tha.", "Himanshi's brother used to follow me just like this."],
+    ["t4", "jassi", "deadpan", "तेरी कभी गर्लफ्रेंड बनी है?", "Teri kabhi girlfriend bani hai?", "Have you ever had a girlfriend?"],
+    ["t5", "player", "giving in", "रोड देखने दे... हाँ हाँ, बात तो सही है।", "Road dekhne de... haan haan, baat toh sahi hai.", "Let me watch the road... yeah, yeah, fair point."],
+    ["e1", "jassi", "peering, whispering", "रुक रुक... वो लड़का तो दूसरी लड़की से मिलने आया है!", "Ruk ruk... wo ladka toh doosri ladki se milne aaya hai!", "Wait, wait... that boy's here to meet another girl!"],
+    ["e2", "player", "exhaling, relieved", "मतलब... दोस्त है बस?", "Matlab... dost hai bas?", "So... he's only a friend?"],
+    ["e3", "jassi", "laughing", "तू मुस्कुरा रहा है! किसी और की दोस्ती पे! पागल।", "Tu muskura raha hai! Kisi aur ki dosti pe! Paagal.", "You're smiling! Over somebody else's friendship! Lunatic."],
+    ["e4", "player", "soft, resolved", "सच में है वो। अब कभी पीछा नहीं करूँगा।", "Sach mein hai wo. Ab kabhi peecha nahi karunga.", "She's real. I'll never follow her again."],
+    ["e5", "jassi", "serious for once", "अगली बार नाम पूछना। सीधा, सामने से।", "Agli baar naam poochhna. Seedha, saamne se.", "Next time, ask her name. Straight, to her face."]
+  ],
+  "steps": [
+    {"op": "choice", "name": "order", "flag": "c9_order", "key": "Kya khaoge?", "en": "What will you eat?", "hi": "क्या खाओगे?", "opts": [
+      {"key": "Bhatt ki dal", "en": "Bhatt dal", "hi": "भट्ट की दाल", "v": "dal", "go": "dal"},
+      {"key": "Aloo ke gutke", "en": "Aloo gutke", "hi": "आलू के गुटके", "v": "aloo", "go": "aloo"},
+      {"key": "Bas raita", "en": "Just raita", "hi": "बस रायता", "v": "raita", "go": "raita"}
+    ]},
+    {"op": "choice", "name": "photo", "flag": "c9_photo", "key": "Phone haath mein hai...", "en": "The phone is in your hand...", "hi": "फ़ोन हाथ में है...", "opts": [
+      {"key": "Photo kheench lo", "en": "Take her photo", "hi": "फ़ोटो खींच लो", "v": "take", "go": "take"},
+      {"key": "Phone jeb mein rakh lo", "en": "Put the phone away", "hi": "फ़ोन जेब में रख लो", "v": "keep", "go": "keep"}
+    ]}
+  ]
+}

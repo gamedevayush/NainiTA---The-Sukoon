@@ -1016,7 +1016,7 @@ namespace Nainital
         {
             readonly Cutscene.StoryScript src;
             public readonly Cutscene.StoryScript Script;
-            readonly float gap;
+            readonly float gap, drop;
             string lastCam;
             static readonly Dictionary<string, Cutscene.StoryScript> files = new Dictionary<string, Cutscene.StoryScript>();
 
@@ -1026,10 +1026,12 @@ namespace Nainital
                 return s;
             }
 
-            public Scene(string file, string id, float gap)
+            /// <param name="drop">how much lower the cameras are (people who sit: StoryKit)</param>
+            public Scene(string file, string id, float gap, float drop = 0f)
             {
                 src = File(file);
                 this.gap = gap;
+                this.drop = drop;
                 Script = new Cutscene.StoryScript { id = id, playerKey = "Nikhil", playerEn = "Nikhil", skippable = true };
                 AddActors(src);
             }
@@ -1048,7 +1050,7 @@ namespace Nainital
             {
                 Add(new Cutscene.Step { op = "fade", v = "1", t = 0f });
                 Add(new Cutscene.Step { op = "bars", v = "1" });
-                Add(new Cutscene.Step { op = "cam", of = who, pos = new[] { 2.35f, 1.72f, gap * 0.55f }, look = new[] { -0.25f, 1.45f, gap * 0.55f }, fov = 40f });
+                Add(new Cutscene.Step { op = "cam", of = who, pos = new[] { 2.35f, 1.72f - drop, gap * 0.55f }, look = new[] { -0.25f, 1.45f - drop, gap * 0.55f }, fov = 40f });
                 lastCam = "wide";
                 if (!string.IsNullOrEmpty(placeKey)) Add(new Cutscene.Step { op = "placecard", key = placeKey, en = placeEn ?? placeKey, t = 3.2f });
                 Add(new Cutscene.Step { op = "fade", v = "0", t = 0.6f });
@@ -1093,7 +1095,7 @@ namespace Nainital
                 if (who != null && lastCam != who)
                 {
                     // over the listener's shoulder (both cameras on the same side of the line between them)
-                    float[] pos = who == "player" ? new[] { -0.48f, 1.64f, gap + 0.62f } : new[] { 0.48f, 1.64f, gap + 0.62f };
+                    float[] pos = who == "player" ? new[] { -0.48f, 1.64f - drop, gap + 0.62f } : new[] { 0.48f, 1.64f - drop, gap + 0.62f };
                     Add(new Cutscene.Step { op = "cam", of = who, pos = pos, fov = 32f });
                     lastCam = who;
                 }

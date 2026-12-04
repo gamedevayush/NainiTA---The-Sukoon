@@ -12,7 +12,12 @@ namespace Nainital
     /// </summary>
     public static class StoryCall
     {
-        struct Call { public string[] lines; public string nextKey, nextEn; }
+        struct Call { public string[] lines; public string nextKey, nextEn, file; }
+
+        /// <summary>A later chapter's call (StoryKit.Call): its lines are in that chapter's own scene file; no lines = only the
+        /// next objective shows.</summary>
+        public static void Add(string afterMission, string file, string[] lines, string nextKey, string nextEn) =>
+            After[afterMission] = new Call { file = file, lines = lines ?? new string[0], nextKey = nextKey, nextEn = nextEn };
 
         static readonly Dictionary<string, Call> After = new Dictionary<string, Call>
         {
@@ -53,15 +58,19 @@ namespace Nainital
                 yield return null;
             }
             if (mm && mm.Active != null && mm.Active.story) { running = null; yield break; }
-            var lead = StoryTalk.Line(Scene, c.lines[0]);
-            string who = lead != null ? Who(lead.who) : "";
-            // it rings twice, then he picks up
-            GameEvents.ShowToast(Loc.L($"Phone baj raha hai - {who}", $"Phone ringing - {who}"), 2.6f);
-            StoryVoice.Play(Ring(), 0.55f);
-            for (float t = 0f; t < 2.6f; t += Time.deltaTime) yield return null;
+            string file = string.IsNullOrEmpty(c.file) ? Scene : c.file;
+            if (c.lines.Length > 0)
+            {
+                var lead = StoryTalk.Line(file, c.lines[0]);
+                string who = lead != null ? Who(file, lead.who) : "";
+                // it rings twice, then he picks up
+                GameEvents.ShowToast(Loc.L($"Phone baj raha hai - {who}", $"Phone ringing - {who}"), 2.6f);
+                StoryVoice.Play(Ring(), 0.55f);
+                for (float t = 0f; t < 2.6f; t += Time.deltaTime) yield return null;
+            }
             foreach (var l in c.lines)
             {
-                yield return StoryVoice.Say(Scene, l, null, Loc.L("Call: ", "Call: "));
+                yield return StoryVoice.Say(file, l, null, Loc.L("Call: ", "Call: "));
                 for (float t = 0f; t < 0.3f; t += Time.deltaTime) yield return null;
             }
             // with its hours (MissionHours, 2 Dec 2026): he knows when the next one can begin
@@ -71,9 +80,9 @@ namespace Nainital
             running = null;
         }
 
-        static string Who(string actor)
+        static string Who(string file, string actor)
         {
-            var sc = Cutscene.Load(Scene);
+            var sc = Cutscene.Load(file);
             if (sc != null) foreach (var a in sc.actors) if (a.name == actor) return Loc.L(a.nameKey ?? a.name, a.nameEn ?? a.nameKey ?? a.name);
             return actor;
         }

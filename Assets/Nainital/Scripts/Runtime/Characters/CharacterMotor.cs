@@ -71,6 +71,10 @@ namespace Nainital
             Controller.enabled = en;
             velocity = Vector3.zero;
             impulse = Vector3.zero;
+            Teleports++;
         }
+
+        /// <summary>Counts the teleports: being put somewhere lower is no fall (PlayerController's fall damage).</summary>
+        public int Teleports { get; private set; }
     }
 }

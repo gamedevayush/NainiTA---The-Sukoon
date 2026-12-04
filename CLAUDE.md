@@ -89,7 +89,8 @@ The main PC's Windows crashed and was reinstalled; C: is fresh, this repo on D: 
 - **Leaving a house of the data out**: never by a keep-clear circle before the Buildings step (the house loop skips it
   BEFORE its random draws and every later house re-rolls its looks); add it to the skip lists checked at `leftOut` in
   `WorldBuilder.BuildBuildings` (eateries, Naina Devi's court, Upper Mall duplicates) - it still draws, unseen.
-- **Owner's word that night**: no new missions for now ("abhi missions aage mt bhdaao"); testing and the next work on the
+- **Owner's word that night**: no new missions for now ("abhi missions aage mt bhdaao") - **taken back on 4 Dec: all missions to
+  10.4 are written (docs/STORY.md "Chapters 2.G to 10": StoryKit, draft voices, the test bot)**; testing and the next work on the
   other PC - first thing there: pull, Build World, then the checks in README "Work in progress" 3 Dec night.
 
 ## Cinematics (27 Nov 2026)

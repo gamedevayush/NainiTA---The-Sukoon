@@ -1,0 +1,782 @@
+{
+  "id": "c4",
+  "title": "Chapter 4 - New Friend, New Nights (lines; put together in Chapter4.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "jassi",
+      "nameKey": "Jassi",
+      "nameEn": "Jassi",
+      "look": "m_dost",
+      "color": "#ffb45a",
+      "prop": true
+    },
+    {
+      "name": "neha",
+      "nameKey": "Patang waali aunty",
+      "nameEn": "The kite aunty",
+      "look": "f_old_salwar",
+      "female": true,
+      "elder": true,
+      "color": "#f7a6c8",
+      "prop": true
+    },
+    {
+      "name": "chacha",
+      "nameKey": "Maggi waale chacha",
+      "nameEn": "The Maggi man",
+      "look": "goan_buzurg",
+      "elder": true,
+      "color": "#e8d7a0",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "call_41",
+      "who": "jassi",
+      "key": "Oye Nikhil! Aaj raat khaali hai? Ghat ke upar aa ja, scooty taiyaar hai.",
+      "en": "Oye Nikhil! Free tonight? Come up above the ghat, the scooty's ready.",
+      "voice": "Voices/Story/c4/01"
+    },
+    {
+      "op": "say",
+      "name": "n4",
+      "who": "player",
+      "key": "Ek mahina pehle mere paas koi nahi tha. Ab raat ko bhi phone bajta tha.",
+      "en": "A month ago I had no one. Now the phone rang even at night.",
+      "voice": "Voices/Story/c4/02"
+    },
+    {
+      "op": "say",
+      "name": "a1",
+      "who": "jassi",
+      "key": "Oye Nikhil! Nainital din mein sabko dikhta hai. Raat waala main dikhata hoon.",
+      "en": "Oye Nikhil! Everyone sees Nainital by day. I'll show you the night one.",
+      "voice": "Voices/Story/c4/03"
+    },
+    {
+      "op": "say",
+      "name": "nik_a1",
+      "who": "player",
+      "key": "Scooty teri, chalaunga main.",
+      "en": "Your scooty, but I'm riding.",
+      "voice": "Voices/Story/c4/04"
+    },
+    {
+      "op": "say",
+      "name": "a2",
+      "who": "jassi",
+      "key": "Thok di toh naav bech ke bharega tu!",
+      "en": "Crash it and you'll sell a boat to pay for it!",
+      "voice": "Voices/Story/c4/05"
+    },
+    {
+      "op": "say",
+      "name": "r1",
+      "who": "jassi",
+      "key": "Seedha Lower Mall pakad. Dekh... jheel mein poora shehar ulta latka hai.",
+      "en": "Stay on the Lower Mall. Look... the whole town's hanging upside down in the lake.",
+      "voice": "Voices/Story/c4/06"
+    },
+    {
+      "op": "say",
+      "name": "r2",
+      "who": "player",
+      "key": "Sach mein... jaise taare neeche gir gaye hon.",
+      "en": "Really... as if the stars had fallen down.",
+      "voice": "Voices/Story/c4/07"
+    },
+    {
+      "op": "say",
+      "name": "r3",
+      "who": "jassi",
+      "key": "Dadi bolti thi, ye Naina Devi ki aankh hai. Raat ko bhi khuli rehti hai.",
+      "en": "Grandma used to say it's Naina Devi's eye. It stays open even at night.",
+      "voice": "Voices/Story/c4/08"
+    },
+    {
+      "op": "say",
+      "name": "r4",
+      "who": "player",
+      "key": "Papa ne bhi yahi bola tha... us din.",
+      "en": "Papa said the same thing... that day.",
+      "voice": "Voices/Story/c4/09"
+    },
+    {
+      "op": "say",
+      "name": "r5",
+      "who": "jassi",
+      "key": "Kis din?",
+      "en": "What day?",
+      "voice": "Voices/Story/c4/10"
+    },
+    {
+      "op": "say",
+      "name": "r6",
+      "who": "player",
+      "key": "Phir kabhi. Aage mod hai.",
+      "en": "Some other time. There's a bend ahead.",
+      "voice": "Voices/Story/c4/11"
+    },
+    {
+      "op": "say",
+      "name": "r7",
+      "who": "jassi",
+      "key": "Theek hai. Jab mann kare, bol dena. Jassi sunta hai.",
+      "en": "Fine. Whenever you feel like it, tell me. Jassi listens.",
+      "voice": "Voices/Story/c4/12"
+    },
+    {
+      "op": "say",
+      "name": "crash",
+      "who": "jassi",
+      "key": "Meri scooty! Ab bech naav!",
+      "en": "My scooty! Now sell that boat!",
+      "voice": "Voices/Story/c4/13"
+    },
+    {
+      "op": "say",
+      "name": "a_end",
+      "who": "jassi",
+      "key": "Dekha? Raat mein ye shehar sirf humara hai. Kal Maggi, meri taraf se.",
+      "en": "See? At night this town is ours alone. Tomorrow, Maggi's on me.",
+      "voice": "Voices/Story/c4/14"
+    },
+    {
+      "op": "say",
+      "name": "a_home",
+      "who": "jassi",
+      "key": "Scooty tu le ja. Mera ghar yahin hai.",
+      "en": "Take the scooty. My home's right here.",
+      "voice": "Voices/Story/c4/15"
+    },
+    {
+      "op": "say",
+      "name": "call_42",
+      "who": "jassi",
+      "key": "Maggi yaad hai na? Shaam se pehle aana, dhoop mein mazaa hai.",
+      "en": "Remember the Maggi? Come before evening, it's best in the sun.",
+      "voice": "Voices/Story/c4/16"
+    },
+    {
+      "op": "say",
+      "name": "w0",
+      "who": "jassi",
+      "key": "Bhookh lagi hai? Baith, ek jagah le chalta hoon.",
+      "en": "Hungry? Hop on, I'll take you somewhere.",
+      "voice": "Voices/Story/c4/17"
+    },
+    {
+      "op": "say",
+      "name": "w1",
+      "who": "jassi",
+      "key": "Nainital ki sabse acchi Maggi kisi hotel mein nahi milti.",
+      "en": "Nainital's best Maggi isn't in any hotel.",
+      "voice": "Voices/Story/c4/18"
+    },
+    {
+      "op": "say",
+      "name": "w2",
+      "who": "player",
+      "key": "Toh kahan milti hai?",
+      "en": "Where is it, then?",
+      "voice": "Voices/Story/c4/19"
+    },
+    {
+      "op": "say",
+      "name": "w3",
+      "who": "jassi",
+      "key": "Pahad ke kinaare. Lovers Point. Naam pe mat ja.",
+      "en": "On the edge of the hill. Lovers Point. Don't mind the name.",
+      "voice": "Voices/Story/c4/20"
+    },
+    {
+      "op": "say",
+      "name": "w4",
+      "who": "jassi",
+      "key": "Horn baja, andha mod hai!",
+      "en": "Blow the horn, it's a blind bend!",
+      "voice": "Voices/Story/c4/21"
+    },
+    {
+      "op": "say",
+      "name": "w5",
+      "who": "jassi",
+      "key": "Wo Barapathar ke ghode dekh. Ek ne mera momo kha liya tha.",
+      "en": "See those Barapathar ponies? One of them ate my momo once.",
+      "voice": "Voices/Story/c4/22"
+    },
+    {
+      "op": "say",
+      "name": "w6",
+      "who": "player",
+      "key": "Ghode ne? Momo?",
+      "en": "A pony? Ate a momo?",
+      "voice": "Voices/Story/c4/23"
+    },
+    {
+      "op": "say",
+      "name": "w7",
+      "who": "jassi",
+      "key": "Chutney ke saath!",
+      "en": "With the chutney!",
+      "voice": "Voices/Story/c4/24"
+    },
+    {
+      "op": "say",
+      "name": "o_plain",
+      "who": "jassi",
+      "key": "Saadi? Tu aspataal mein thodi hai.",
+      "en": "Plain? You're not in hospital.",
+      "voice": "Voices/Story/c4/25"
+    },
+    {
+      "op": "say",
+      "name": "o_butter",
+      "who": "jassi",
+      "key": "Makkhan waali! Ye hui na pahadi baat.",
+      "en": "With butter! Now that's the hill way.",
+      "voice": "Voices/Story/c4/26"
+    },
+    {
+      "op": "say",
+      "name": "o_mirch",
+      "who": "jassi",
+      "key": "Double mirch? Abhi royega tu!",
+      "en": "Double chilli? You'll be crying in a minute!",
+      "voice": "Voices/Story/c4/27"
+    },
+    {
+      "op": "say",
+      "name": "m1",
+      "who": "jassi",
+      "key": "Ab bata. Us din kya hua tha?",
+      "en": "Now tell me. What happened that day?",
+      "voice": "Voices/Story/c4/28"
+    },
+    {
+      "op": "say",
+      "name": "m2",
+      "who": "player",
+      "key": "Hum ghoomne aa rahe the. Saamne se gaadi aayi... bas main bacha.",
+      "en": "We were coming here on a trip. A car came at us... only I made it.",
+      "voice": "Voices/Story/c4/29"
+    },
+    {
+      "op": "say",
+      "name": "m3",
+      "who": "player",
+      "key": "Mummy se meri aakhri baat ek behes thi.",
+      "en": "The last thing I had with Mummy was an argument.",
+      "voice": "Voices/Story/c4/30"
+    },
+    {
+      "op": "say",
+      "name": "m4",
+      "who": "jassi",
+      "key": "Mere papa isi jheel mein gaye the. Main chaudah saal ka tha.",
+      "en": "This lake took my father. I was fourteen.",
+      "voice": "Voices/Story/c4/31"
+    },
+    {
+      "op": "say",
+      "name": "m5",
+      "who": "player",
+      "key": "Phir bhi tu naav chalata hai?",
+      "en": "And you still row a boat?",
+      "voice": "Voices/Story/c4/32"
+    },
+    {
+      "op": "say",
+      "name": "m6",
+      "who": "jassi",
+      "key": "Darr ke ghar baitho toh Maggi nahi milti. Kha, thandi ho rahi hai.",
+      "en": "Sit at home scared and you get no Maggi. Eat, it's going cold.",
+      "voice": "Voices/Story/c4/33"
+    },
+    {
+      "op": "say",
+      "name": "m7",
+      "who": "player",
+      "key": "Haan... baat toh sahi hai.",
+      "en": "Yeah... you've got a point.",
+      "voice": "Voices/Story/c4/34"
+    },
+    {
+      "op": "say",
+      "name": "call_43",
+      "who": "jassi",
+      "key": "Aaj raat party hai! Mall Road, Lake Breeze Cafe. Bhookhe pet aana.",
+      "en": "Party tonight! Mall Road, the Lake Breeze Cafe. Come hungry.",
+      "voice": "Voices/Story/c4/35"
+    },
+    {
+      "op": "say",
+      "name": "c1",
+      "who": "jassi",
+      "key": "Aaj Jassi ki party! Rule ek hi hai - order yaad rakhna, likhna mana.",
+      "en": "Tonight's Jassi's party! One rule - remember the order, no writing it down.",
+      "voice": "Voices/Story/c4/36"
+    },
+    {
+      "op": "say",
+      "name": "ord1",
+      "who": "jassi",
+      "key": "Do momo, ek chai.",
+      "en": "Two momos, one tea.",
+      "voice": "Voices/Story/c4/37"
+    },
+    {
+      "op": "say",
+      "name": "ord2",
+      "who": "jassi",
+      "key": "Teen chai, ek Maggi, aur momo bina mirch ke.",
+      "en": "Three teas, one Maggi, and momos without chilli.",
+      "voice": "Voices/Story/c4/38"
+    },
+    {
+      "op": "say",
+      "name": "ord3",
+      "who": "jassi",
+      "key": "Ek coffee, do momo, ek Maggi - aur Maggi sabse pehle!",
+      "en": "One coffee, two momos, one Maggi - and the Maggi first!",
+      "voice": "Voices/Story/c4/39"
+    },
+    {
+      "op": "say",
+      "name": "good1",
+      "who": "jassi",
+      "key": "Kya yaaddaasht hai! Waiter bhi hairaan hai.",
+      "en": "What a memory! Even the waiter's amazed.",
+      "voice": "Voices/Story/c4/40"
+    },
+    {
+      "op": "say",
+      "name": "good2",
+      "who": "jassi",
+      "key": "Mirch tak yaad rahi! Meri mummy bhi bhool jaati hain.",
+      "en": "You even got the chilli! My own mum forgets that.",
+      "voice": "Voices/Story/c4/41"
+    },
+    {
+      "op": "say",
+      "name": "good3",
+      "who": "jassi",
+      "key": "Maggi sabse pehle! Tu insaan nahi, diary hai.",
+      "en": "Maggi first! You're not a person, you're a diary.",
+      "voice": "Voices/Story/c4/42"
+    },
+    {
+      "op": "say",
+      "name": "bad1a",
+      "who": "jassi",
+      "key": "Ek momo? Ab aadha-aadha khayenge, rote hue!",
+      "en": "One momo? We'll eat half each now, crying!",
+      "voice": "Voices/Story/c4/43"
+    },
+    {
+      "op": "say",
+      "name": "bad1b",
+      "who": "jassi",
+      "key": "Doosri chai kiski hai? Bhoot ki?",
+      "en": "Whose is the other tea? A ghost's?",
+      "voice": "Voices/Story/c4/44"
+    },
+    {
+      "op": "say",
+      "name": "bad2a",
+      "who": "jassi",
+      "key": "Ye momo hai ya aag ka gola? Paani! Paani!",
+      "en": "Is this a momo or a fireball? Water! Water!",
+      "voice": "Voices/Story/c4/45"
+    },
+    {
+      "op": "say",
+      "name": "bad2b",
+      "who": "jassi",
+      "key": "Itni Maggi? Hum do log hain, baaraat nahi!",
+      "en": "So much Maggi? It's two of us, not a wedding party!",
+      "voice": "Voices/Story/c4/46"
+    },
+    {
+      "op": "say",
+      "name": "bad3a",
+      "who": "jassi",
+      "key": "Maggi aakhir mein? Thandi Maggi matlab rassi!",
+      "en": "Maggi last? Cold Maggi is just rope!",
+      "voice": "Voices/Story/c4/47"
+    },
+    {
+      "op": "say",
+      "name": "bad3b",
+      "who": "jassi",
+      "key": "Ek momo, do log. Ab kushti hogi!",
+      "en": "One momo, two of us. Now we wrestle!",
+      "voice": "Voices/Story/c4/48"
+    },
+    {
+      "op": "say",
+      "name": "bill_j",
+      "who": "jassi",
+      "key": "Yaaddaasht kamaal ki! Bill Jassi ka.",
+      "en": "Brilliant memory! The bill's on Jassi.",
+      "voice": "Voices/Story/c4/49"
+    },
+    {
+      "op": "say",
+      "name": "bill_n",
+      "who": "jassi",
+      "key": "Party meri, bill tera. Yahi dosti hai.",
+      "en": "My party, your bill. That's friendship.",
+      "voice": "Voices/Story/c4/50"
+    },
+    {
+      "op": "say",
+      "name": "c2",
+      "who": "jassi",
+      "key": "Tu hansta hua accha lagta hai yaar. Kam hansta hai.",
+      "en": "You look good when you laugh, man. You don't do it much.",
+      "voice": "Voices/Story/c4/51"
+    },
+    {
+      "op": "say",
+      "name": "nik_c2",
+      "who": "player",
+      "key": "Wajah kam milti thi.",
+      "en": "I didn't have many reasons.",
+      "voice": "Voices/Story/c4/52"
+    },
+    {
+      "op": "say",
+      "name": "call_44",
+      "who": "jassi",
+      "key": "Kal Bada Bazar aa. Wo Nainital dikhata hoon jo nakshe mein nahi hai.",
+      "en": "Come to Bada Bazar tomorrow. I'll show you the Nainital that's not on the map.",
+      "voice": "Voices/Story/c4/53"
+    },
+    {
+      "op": "say",
+      "name": "l1",
+      "who": "jassi",
+      "key": "Mall Road tourist ke liye hai. Asli Nainital galiyon mein rehta hai.",
+      "en": "The Mall Road's for tourists. The real Nainital lives in the lanes.",
+      "voice": "Voices/Story/c4/54"
+    },
+    {
+      "op": "say",
+      "name": "l2",
+      "who": "jassi",
+      "key": "Ye Bada Bazar. Mombatti, shawl, gappein - sab milta hai.",
+      "en": "This is Bada Bazar. Candles, shawls, gossip - you get it all.",
+      "voice": "Voices/Story/c4/55"
+    },
+    {
+      "op": "say",
+      "name": "t1",
+      "who": "jassi",
+      "key": "Is gali mein maine cycle seekhi thi. Seedha halwai ki dukaan mein.",
+      "en": "I learnt to cycle in this lane. Straight into the sweet shop.",
+      "voice": "Voices/Story/c4/56"
+    },
+    {
+      "op": "say",
+      "name": "t2",
+      "who": "player",
+      "key": "Chot lagi?",
+      "en": "Did you get hurt?",
+      "voice": "Voices/Story/c4/57"
+    },
+    {
+      "op": "say",
+      "name": "t3",
+      "who": "jassi",
+      "key": "Jalebi lagi. Muh pe.",
+      "en": "I got a jalebi. In the face.",
+      "voice": "Voices/Story/c4/58"
+    },
+    {
+      "op": "say",
+      "name": "aunty1",
+      "who": "neha",
+      "key": "Ae Jassi! Meri patang kahan hai?",
+      "en": "Hey Jassi! Where's my kite?",
+      "voice": "Voices/Story/c4/59"
+    },
+    {
+      "op": "say",
+      "name": "run1",
+      "who": "jassi",
+      "key": "Bhaag Nikhil! Das saal se yaad hai inhe!",
+      "en": "Run, Nikhil! She's remembered it for ten years!",
+      "voice": "Voices/Story/c4/60"
+    },
+    {
+      "op": "say",
+      "name": "run_ok",
+      "who": "jassi",
+      "key": "Aaj bhi nahi pakad paayin!",
+      "en": "She still can't catch me!",
+      "voice": "Voices/Story/c4/61"
+    },
+    {
+      "op": "say",
+      "name": "run_wet",
+      "who": "jassi",
+      "key": "Thandi baalti! Har saal ek milti hai!",
+      "en": "A cold bucket! I get one every year!",
+      "voice": "Voices/Story/c4/62"
+    },
+    {
+      "op": "say",
+      "name": "l3",
+      "who": "jassi",
+      "key": "Yahan mol-bhaav na karo toh dukaandaar bura maan jaata hai. Topi paanch sau ki hai, bol!",
+      "en": "If you don't haggle here, the shopkeeper's offended. The cap is five hundred - go on!",
+      "voice": "Voices/Story/c4/63"
+    },
+    {
+      "op": "say",
+      "name": "h_full",
+      "who": "jassi",
+      "key": "Paanch sau hi de diye? Tu toh lut gaya!",
+      "en": "You paid the five hundred? You got robbed!",
+      "voice": "Voices/Story/c4/64"
+    },
+    {
+      "op": "say",
+      "name": "h_mid",
+      "who": "jassi",
+      "key": "Do sau mein maan gaya! Ab tu local ho gaya.",
+      "en": "He took two hundred! Now you're a local.",
+      "voice": "Voices/Story/c4/65"
+    },
+    {
+      "op": "say",
+      "name": "h_low",
+      "who": "jassi",
+      "key": "Pachaas? Bhaag, warna chappal padegi!",
+      "en": "Fifty? Run, before a slipper comes flying!",
+      "voice": "Voices/Story/c4/66"
+    },
+    {
+      "op": "say",
+      "name": "l4",
+      "who": "jassi",
+      "key": "Ghanta baja le. Maano ya na maano, awaaz sabko acchi lagti hai.",
+      "en": "Ring the bell. Believe or not, everyone likes the sound.",
+      "voice": "Voices/Story/c4/67"
+    },
+    {
+      "op": "say",
+      "name": "nik_l4",
+      "who": "player",
+      "key": "Main... ye sab nahi maanta.",
+      "en": "I... don't believe in all this.",
+      "voice": "Voices/Story/c4/68"
+    },
+    {
+      "op": "say",
+      "name": "nik_l5",
+      "who": "player",
+      "key": "Mummy ko accha lagta.",
+      "en": "Mummy would have liked it.",
+      "voice": "Voices/Story/c4/69"
+    },
+    {
+      "op": "say",
+      "name": "l6",
+      "who": "jassi",
+      "key": "Aakhri stop, Tashi ke momo. Ab tu guide ban sakta hai!",
+      "en": "Last stop, Tashi's momos. Now you can be a guide!",
+      "voice": "Voices/Story/c4/70"
+    },
+    {
+      "op": "say",
+      "name": "call_45",
+      "who": "jassi",
+      "key": "Aaj scooty ki chutti! BD Pandey ke saamne se bus pakadte hain.",
+      "en": "The scooty gets the day off! We're catching the bus outside BD Pandey.",
+      "voice": "Voices/Story/c4/71"
+    },
+    {
+      "op": "say",
+      "name": "b0",
+      "who": "jassi",
+      "key": "Ticket tu le, seat main gherta hoon.",
+      "en": "You buy the tickets, I'll grab the seats.",
+      "voice": "Voices/Story/c4/72"
+    },
+    {
+      "op": "say",
+      "name": "b1",
+      "who": "jassi",
+      "key": "Bus mein khidki waali seat meri. Rule hai.",
+      "en": "The window seat on a bus is mine. It's a rule.",
+      "voice": "Voices/Story/c4/73"
+    },
+    {
+      "op": "say",
+      "name": "b2",
+      "who": "player",
+      "key": "Kisne banaya rule?",
+      "en": "Who made that rule?",
+      "voice": "Voices/Story/c4/74"
+    },
+    {
+      "op": "say",
+      "name": "b3",
+      "who": "jassi",
+      "key": "Jisne ticket kharida... oh. Ticket toh tune kharida.",
+      "en": "Whoever bought the ticket... oh. You bought the ticket.",
+      "voice": "Voices/Story/c4/75"
+    },
+    {
+      "op": "say",
+      "name": "b4",
+      "who": "player",
+      "key": "Khidki chhod.",
+      "en": "Give up the window.",
+      "voice": "Voices/Story/c4/76"
+    },
+    {
+      "op": "say",
+      "name": "b5",
+      "who": "jassi",
+      "key": "Dosti mein khidki nahi, dil bada hona chahiye bhai.",
+      "en": "Friendship needs a big heart, not a window, brother.",
+      "voice": "Voices/Story/c4/77"
+    },
+    {
+      "op": "say",
+      "name": "b6",
+      "who": "player",
+      "key": "Dil bada hai, seat chhoti hai. Khisak.",
+      "en": "My heart's big, the seat's small. Move over.",
+      "voice": "Voices/Story/c4/78"
+    },
+    {
+      "op": "say",
+      "name": "b7",
+      "who": "jassi",
+      "key": "Gate ke saamne ek photo! Hero waala angle rakhna.",
+      "en": "One photo in front of the gate! Get my hero angle.",
+      "voice": "Voices/Story/c4/79"
+    },
+    {
+      "op": "say",
+      "name": "b8",
+      "who": "jassi",
+      "key": "Meri aadhi shakal kat gayi! Ek aur le!",
+      "en": "You cut off half my face! Take another!",
+      "voice": "Voices/Story/c4/80"
+    },
+    {
+      "op": "say",
+      "name": "b8b",
+      "who": "jassi",
+      "key": "Phir aadhi! Chal, aadha hero hi sahi.",
+      "en": "Half again! Fine, half a hero will do.",
+      "voice": "Voices/Story/c4/81"
+    },
+    {
+      "op": "say",
+      "name": "b9",
+      "who": "jassi",
+      "key": "Arre wah! Ye toh poster lagega!",
+      "en": "Wow! This one's going on a poster!",
+      "voice": "Voices/Story/c4/82"
+    },
+    {
+      "op": "say",
+      "name": "b10",
+      "who": "player",
+      "key": "Bahut din baad kisi ki photo li.",
+      "en": "I haven't taken anyone's photo in a long time.",
+      "voice": "Voices/Story/c4/83"
+    },
+    {
+      "op": "say",
+      "name": "call_46",
+      "who": "jassi",
+      "key": "Shaam ko ghat waali bench pe aa. Zaroori baat hai. Hansna mat.",
+      "en": "Come to the bench by the ghat this evening. It's important. Don't laugh.",
+      "voice": "Voices/Story/c4/84"
+    },
+    {
+      "op": "say",
+      "name": "g1",
+      "who": "jassi",
+      "key": "Ek baat batani hai. Himanshi. Meri girlfriend.",
+      "en": "I've something to tell you. Himanshi. My girlfriend.",
+      "voice": "Voices/Story/c4/85"
+    },
+    {
+      "op": "say",
+      "name": "g2",
+      "who": "player",
+      "key": "Abhi tak chhupa ke rakha tha?",
+      "en": "You kept that hidden till now?",
+      "voice": "Voices/Story/c4/86"
+    },
+    {
+      "op": "say",
+      "name": "g3",
+      "who": "jassi",
+      "key": "Wo mujhe kabhi nahi chhodegi. Likh ke de sakta hoon.",
+      "en": "She'll never leave me. I can put it in writing.",
+      "voice": "Voices/Story/c4/87"
+    },
+    {
+      "op": "say",
+      "name": "g4",
+      "who": "player",
+      "key": "Itna yakeen?",
+      "en": "That sure?",
+      "voice": "Voices/Story/c4/88"
+    },
+    {
+      "op": "say",
+      "name": "g5",
+      "who": "jassi",
+      "key": "Teri kabhi girlfriend bani hai?",
+      "en": "Have you ever had a girlfriend?",
+      "voice": "Voices/Story/c4/89"
+    },
+    {
+      "op": "say",
+      "name": "g6",
+      "who": "player",
+      "key": "Nahi.",
+      "en": "No.",
+      "voice": "Voices/Story/c4/90"
+    },
+    {
+      "op": "say",
+      "name": "g7",
+      "who": "jassi",
+      "key": "Toh phir chup!",
+      "en": "Then hush!",
+      "voice": "Voices/Story/c4/91"
+    },
+    {
+      "op": "say",
+      "name": "g8",
+      "who": "player",
+      "key": "Haan, baat toh sahi hai.",
+      "en": "Yeah, fair point.",
+      "voice": "Voices/Story/c4/92"
+    },
+    {
+      "op": "say",
+      "name": "g9",
+      "who": "jassi",
+      "key": "Kal Khurpatal chalte hain, teeno. Milwata hoon.",
+      "en": "Let's go to Khurpatal tomorrow, all three. You'll meet her.",
+      "voice": "Voices/Story/c4/93"
+    }
+  ]
+}

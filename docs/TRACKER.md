@@ -1547,3 +1547,9 @@ Next: drive 2.1 through (pump, Bansal, a 6-point tour), then 2.2 Tower 360 (go-k
 - Build World 3 (porch skip, arena posts; main Unity process High): 627 s, no errors, peak 5.4 GB ws / 7.3 GB committed. "porch lights: 563 (of 909 ...; 4 on a walk-in shop or eatery, left off)"; the scene YAML has no porch light within 3 m of Gyani's front. Shot park_bump_gate2: two posts flank the way in, the gap clear (`Shots/arena_sheet.jpg`).
 - Not committed (waiting on his word): all of the above; never the built scene or ProjectSettings bundleVersion.
 - Story jump (owner: start the story from any mission, editor and phone): StoryJump.cs (marks / flags / money / hours / marker), DevPanel section MISSION SE SHURU, Editor/MissionStartWindow.cs (SessionState -> StoryJump.Request on EnteredPlayMode, PlayTest.Begin/BeginPhone so TestSave keeps his save). Hooks: StoryMissions.Chain / BeginSoon / ClearPending, StoryCall.Cancel, MissionHours.TryWindow. compile_check OK; the open editor recompiled clean; not played yet.
+
+## 4 Dec 2026 (afternoon, second PC, Unity 6000.3.28) - missions 2.G to 10.4 (owner: "tum aage ke missions bnaao..phir correction baad me krenge"; then "5 agents lgaao")
+- Table, decisions, how to test: docs/STORY.md "Chapters 2.G to 10". Five agents wrote the chapters side by side on a shared base (StoryKit); the lead joined them. `m_dost`, `f_dost_gf`, `f_ladki` added to the character library (`call CharacterLibraryBuilder.AddFriends`).
+- First bot run (chapters 4 and 6b only): 4.1, 4.3, 4.4, 4.5, 4.6, 6.3, 6.5 passed. 4.2 stopped on the bot itself (it did not get off the scooty before the steps). 6.4 and 6.6 stopped at "Naav mein baitho": the bot stood in the water by the boat - check boarding by hand.
+- 4.4 failed once with "Aap behosh ho gaye": a teleport 30 m down counted as a fall. Fixed (`CharacterMotor.Teleports`).
+- 4.5's photo logged "Screen position out of view frustum" twice: not looked into yet.

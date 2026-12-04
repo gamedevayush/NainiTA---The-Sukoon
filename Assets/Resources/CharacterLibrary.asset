@@ -211,3 +211,21 @@ MonoBehaviour:
     bodyType: 0
     height: 1.76
     weight: 0
+  - id: m_dost
+    displayName: Jassi
+    prefab: {fileID: 5276543665412095757, guid: 1006053c4d2eaec4ab6e4835d6af0cf1, type: 3}
+    bodyType: 0
+    height: 1.74
+    weight: 0
+  - id: f_dost_gf
+    displayName: Himanshi
+    prefab: {fileID: 6965380313408481290, guid: 5187558625d9f754f9368f2fd6ca44eb, type: 3}
+    bodyType: 1
+    height: 1.62
+    weight: 0
+  - id: f_ladki
+    displayName: Shreya
+    prefab: {fileID: 3408523262763103442, guid: 6873652f6abccce4e8405227e46e3249, type: 3}
+    bodyType: 1
+    height: 1.64
+    weight: 0

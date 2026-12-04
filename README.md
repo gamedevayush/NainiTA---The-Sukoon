@@ -108,6 +108,13 @@ The quick way: close Unity and run `Tools/pipeline/make_ipa.ps1` (see the helper
 
 ## Work in progress (last updated 4 Dec 2026)
 
+### 4 Dec 2026 (afternoon, second PC) - story missions 2.G to 10.4, all 28 written (owner: "tum aage ke missions bnaao..phir correction baad me krenge")
+- **On the next PC:** pull, then Nainital > 2. Build World if it has not been built since 4 Dec (2.2's karts and the temple bells come with it; the new missions themselves need no build). Jump to any mission: Nainital > Test: mission se shuru.
+- **What each mission is, where, and what he may want to change:** docs/STORY.md "Chapters 2.G to 10".
+- **State:** everything compiles. The test bot has played 4.1, 4.3-4.6, 6.3 and 6.5 to the end; the rest is not played yet, and none by a person.
+- **Voices** are free drafts; ElevenLabs after he approves the dialogue (same section).
+- **Fixed on the way:** being put somewhere lower (a story cut, a bus ride, SAFAR) counted as a fall and could knock the player out (`CharacterMotor.Teleports`); a step's time limit ran on into the next step (`MissionManager`).
+
 ### 4 Dec 2026 (after midnight, main PC) - bells you ring at Naina Devi, flags in the wind, shops shut 11-11:30 PM, Chapter 2.2 Fun at Tower 360 (owner: "mandir me ghanta bjaane ka, flags jitne hai vo thoda havaa jaisa animation dein..or suno 11 pm se 11:30 pm tk dukaain bnd sab..phir aage mission ke kaam pe lgjaao")
 - **Temple bells (`Runtime/World/TempleBell.cs`, `Editor/LandmarkBuilder.NainaDevi.cs` NainaBells / NainaBellObjects)**: the three brass bells on the bell gate are their own objects now (pivot at the hang point, a clapper inside), not part of the gate's mesh. Walk up and press E ("Ghanta bajao" / "Ghanti bajao"): it strikes at once and swings away from you as a damped pendulum, striking again at each big swing, softer each time (Resources/Audio/temple_bell if present, else `AudioSynth.Bell`). The big one is lower-pitched; static event `TempleBell.Rung` for missions.
 - **Flags in the wind (`Shaders/NtWind.hlsl`, cloth material `_ClothFlags`)**: every pennant (`LandmarkBuilder.Flag`: Naina Devi, Gurudwara Nishan Sahib, temples) is now a 10 x 3 strip that waves from the pole out, more at the tip, faster and wider out there; every hanging flag (prayer-flag strings at Snow View and Naina Devi, the park's box flags; `HangFlag`) swings along the wind and flutters. Each flag has its own phase. The vertex tags ride in uv0 (mode, seed, distance from the hoist), so every pass (forward, shadow, depth, normals, GBuffer) moves the same way. Only in Play / with time running; the editor still shots show them at rest.

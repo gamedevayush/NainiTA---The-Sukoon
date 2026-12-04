@@ -1,0 +1,474 @@
+{
+  "id": "c5",
+  "title": "Chapter 5 - The Khurpatal Trip (lines; put together in Chapter5.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "jassi",
+      "nameKey": "Jassi",
+      "nameEn": "Jassi",
+      "look": "m_dost",
+      "color": "#ffb45a",
+      "prop": true
+    },
+    {
+      "name": "himanshi",
+      "nameKey": "Himanshi",
+      "nameEn": "Himanshi",
+      "look": "f_dost_gf",
+      "female": true,
+      "color": "#ff9ecb",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "call1",
+      "who": "jassi",
+      "key": "Subah bus stop pe milna. Himanshi bhi aa rahi hai!",
+      "en": "Meet me at the bus stop in the morning. Himanshi's coming too!",
+      "voice": "Voices/Story/c5/01"
+    },
+    {
+      "op": "say",
+      "name": "n5",
+      "who": "player",
+      "key": "Kuch din itne acche hote hain ki darr lagne lagta hai.",
+      "en": "Some days are so good that they start to scare you.",
+      "voice": "Voices/Story/c5/02"
+    },
+    {
+      "op": "say",
+      "name": "k1",
+      "who": "jassi",
+      "key": "Himanshi, ye Nikhil. Isne mujhe doobne se bachaya tha.",
+      "en": "Himanshi, this is Nikhil. He saved me from drowning.",
+      "voice": "Voices/Story/c5/03"
+    },
+    {
+      "op": "say",
+      "name": "k2",
+      "who": "himanshi",
+      "key": "Accha? Toh hero aap ho.",
+      "en": "Oh? So you're the hero.",
+      "voice": "Voices/Story/c5/04"
+    },
+    {
+      "op": "say",
+      "name": "k3",
+      "who": "player",
+      "key": "Ji... namaste.",
+      "en": "Um... namaste.",
+      "voice": "Voices/Story/c5/05"
+    },
+    {
+      "op": "say",
+      "name": "k4",
+      "who": "himanshi",
+      "key": "Nikhil, bus mein mere paas baithna. Jassi toh khidki ke liye marta hai.",
+      "en": "Nikhil, sit next to me on the bus. Jassi only cares about the window.",
+      "voice": "Voices/Story/c5/06"
+    },
+    {
+      "op": "say",
+      "name": "ks_him",
+      "who": "himanshi",
+      "key": "Ye hui na baat.",
+      "en": "That's more like it.",
+      "voice": "Voices/Story/c5/07"
+    },
+    {
+      "op": "say",
+      "name": "ks_jassi",
+      "who": "jassi",
+      "key": "Mere paas! Par khidki meri.",
+      "en": "Next to me! But the window's mine.",
+      "voice": "Voices/Story/c5/08"
+    },
+    {
+      "op": "say",
+      "name": "ks_alone",
+      "who": "himanshi",
+      "key": "Itna bhi kya sharmaana?",
+      "en": "No need to be that shy.",
+      "voice": "Voices/Story/c5/09"
+    },
+    {
+      "op": "say",
+      "name": "b1",
+      "who": "jassi",
+      "key": "Main so raha hoon. Khurpatal aaye toh jaga dena.",
+      "en": "I'm taking a nap. Wake me at Khurpatal.",
+      "voice": "Voices/Story/c5/10"
+    },
+    {
+      "op": "say",
+      "name": "b2",
+      "who": "himanshi",
+      "key": "Tum itna kam kyun bolte ho?",
+      "en": "Why do you talk so little?",
+      "voice": "Voices/Story/c5/11"
+    },
+    {
+      "op": "say",
+      "name": "b3",
+      "who": "player",
+      "key": "Bas... aadat hai.",
+      "en": "Just... a habit.",
+      "voice": "Voices/Story/c5/12"
+    },
+    {
+      "op": "say",
+      "name": "b4",
+      "who": "himanshi",
+      "key": "Acchi aadat hai. Kisi raaz jaise lagte ho.",
+      "en": "A nice habit. You seem like a secret.",
+      "voice": "Voices/Story/c5/13"
+    },
+    {
+      "op": "say",
+      "name": "b5",
+      "who": "player",
+      "key": "Jassi uth gaya kya?",
+      "en": "Is Jassi awake?",
+      "voice": "Voices/Story/c5/14"
+    },
+    {
+      "op": "say",
+      "name": "b6",
+      "who": "jassi",
+      "key": "Khidki... meri...",
+      "en": "The window... mine...",
+      "voice": "Voices/Story/c5/15"
+    },
+    {
+      "op": "say",
+      "name": "l1",
+      "who": "jassi",
+      "key": "Khurpatal! Yahan ka paani har mausam mein rang badalta hai.",
+      "en": "Khurpatal! The water here changes colour with every season.",
+      "voice": "Voices/Story/c5/16"
+    },
+    {
+      "op": "say",
+      "name": "l2",
+      "who": "himanshi",
+      "key": "Kuch logon ki tarah.",
+      "en": "Like some people.",
+      "voice": "Voices/Story/c5/17"
+    },
+    {
+      "op": "say",
+      "name": "l3",
+      "who": "jassi",
+      "key": "Patthar uchhaalne mein mujhe koi nahi harata. Teen mauke, chal!",
+      "en": "Nobody beats me at skipping stones. Three tries, go on!",
+      "voice": "Voices/Story/c5/18"
+    },
+    {
+      "op": "say",
+      "name": "s_good",
+      "who": "jassi",
+      "key": "Arre wah! Machhli bhi darr gayi.",
+      "en": "Wow! You scared the fish.",
+      "voice": "Voices/Story/c5/19"
+    },
+    {
+      "op": "say",
+      "name": "s_bad",
+      "who": "jassi",
+      "key": "Plop! Patthar tha ya aaloo?",
+      "en": "Plop! Was that a stone or a potato?",
+      "voice": "Voices/Story/c5/20"
+    },
+    {
+      "op": "say",
+      "name": "s_him",
+      "who": "himanshi",
+      "key": "Nikhil jeet gaya! Maine kaha tha na!",
+      "en": "Nikhil wins! I told you so!",
+      "voice": "Voices/Story/c5/21"
+    },
+    {
+      "op": "say",
+      "name": "r1_no",
+      "who": "himanshi",
+      "key": "Jawab nahi diya? Darte ho kya?",
+      "en": "No answer? Are you scared?",
+      "voice": "Voices/Story/c5/22"
+    },
+    {
+      "op": "say",
+      "name": "r1_clear",
+      "who": "himanshi",
+      "key": "Mazaak tha baba. Tum toh serious ho gaye.",
+      "en": "It was a joke. You took it so seriously.",
+      "voice": "Voices/Story/c5/23"
+    },
+    {
+      "op": "say",
+      "name": "r1_jassi",
+      "who": "himanshi",
+      "key": "Haan haan. Jassi, Jassi, Jassi.",
+      "en": "Yes, yes. Jassi, Jassi, Jassi.",
+      "voice": "Voices/Story/c5/24"
+    },
+    {
+      "op": "say",
+      "name": "t1",
+      "who": "jassi",
+      "key": "Tum dono baitho, main chai laata hoon.",
+      "en": "You two sit, I'll get the tea.",
+      "voice": "Voices/Story/c5/25"
+    },
+    {
+      "op": "say",
+      "name": "t2",
+      "who": "himanshi",
+      "key": "Jassi ko mat batana, par mujhe tumse baat karna accha lagta hai.",
+      "en": "Don't tell Jassi, but I like talking to you.",
+      "voice": "Voices/Story/c5/26"
+    },
+    {
+      "op": "say",
+      "name": "t_friend",
+      "who": "himanshi",
+      "key": "Dost... theek hai.",
+      "en": "A friend... fine.",
+      "voice": "Voices/Story/c5/27"
+    },
+    {
+      "op": "say",
+      "name": "t_help",
+      "who": "himanshi",
+      "key": "Bhaag rahe ho?",
+      "en": "Running away?",
+      "voice": "Voices/Story/c5/28"
+    },
+    {
+      "op": "say",
+      "name": "t_lake",
+      "who": "himanshi",
+      "key": "Tum sach mein ajeeb ho.",
+      "en": "You really are strange.",
+      "voice": "Voices/Story/c5/29"
+    },
+    {
+      "op": "say",
+      "name": "t3",
+      "who": "jassi",
+      "key": "Teen chai! Aur ek extra, mere liye.",
+      "en": "Three teas! And an extra one, for me.",
+      "voice": "Voices/Story/c5/30"
+    },
+    {
+      "op": "say",
+      "name": "z1",
+      "who": "jassi",
+      "key": "Mera dost aur meri Himanshi, ek hi din mein. Mazaa aa gaya!",
+      "en": "My friend and my Himanshi, all in one day. That was great!",
+      "voice": "Voices/Story/c5/31"
+    },
+    {
+      "op": "say",
+      "name": "z2",
+      "who": "player",
+      "key": "Haan... mazaa aaya.",
+      "en": "Yeah... it was fun.",
+      "voice": "Voices/Story/c5/32"
+    },
+    {
+      "op": "say",
+      "name": "z3",
+      "who": "player",
+      "key": "Ise kaise bataun...",
+      "en": "How do I tell him...",
+      "voice": "Voices/Story/c5/33"
+    },
+    {
+      "op": "say",
+      "name": "call2",
+      "who": "jassi",
+      "key": "Nikhil, ghat pe kaam bahut hai. Aa jaana.",
+      "en": "Nikhil, there's a lot to do at the ghat. Come over.",
+      "voice": "Voices/Story/c5/34"
+    },
+    {
+      "op": "say",
+      "name": "c1",
+      "who": "jassi",
+      "key": "Thand badh gayi hai. Chai?",
+      "en": "It's got colder. Tea?",
+      "voice": "Voices/Story/c5/35"
+    },
+    {
+      "op": "say",
+      "name": "c2",
+      "who": "himanshi",
+      "key": "Main laati hoon. Phone pakadna zara.",
+      "en": "I'll get it. Hold my phone.",
+      "voice": "Voices/Story/c5/36"
+    },
+    {
+      "op": "say",
+      "name": "c3",
+      "who": "jassi",
+      "key": "Nikhil... 'tumhari smile bahut cute hai'?",
+      "en": "Nikhil... 'you have a really cute smile'?",
+      "voice": "Voices/Story/c5/37"
+    },
+    {
+      "op": "say",
+      "name": "c4",
+      "who": "jassi",
+      "key": "'Jassi ko mat batana'...",
+      "en": "'Don't tell Jassi'...",
+      "voice": "Voices/Story/c5/38"
+    },
+    {
+      "op": "say",
+      "name": "c5",
+      "who": "himanshi",
+      "key": "Garam chai! Kya hua?",
+      "en": "Hot tea! What's wrong?",
+      "voice": "Voices/Story/c5/39"
+    },
+    {
+      "op": "say",
+      "name": "c6",
+      "who": "jassi",
+      "key": "Kuch nahi. Lo, tumhara phone.",
+      "en": "Nothing. Here, your phone.",
+      "voice": "Voices/Story/c5/40"
+    },
+    {
+      "op": "say",
+      "name": "d1",
+      "who": "player",
+      "key": "Good morning bhai! Aaj kitni sawari?",
+      "en": "Good morning, brother! How many rides today?",
+      "voice": "Voices/Story/c5/41"
+    },
+    {
+      "op": "say",
+      "name": "d2",
+      "who": "jassi",
+      "key": "Gin le khud.",
+      "en": "Count them yourself.",
+      "voice": "Voices/Story/c5/42"
+    },
+    {
+      "op": "say",
+      "name": "d3",
+      "who": "player",
+      "key": "Sab theek hai?",
+      "en": "Is everything all right?",
+      "voice": "Voices/Story/c5/43"
+    },
+    {
+      "op": "say",
+      "name": "d4",
+      "who": "jassi",
+      "key": "Tu bata. Tujhe toh sab pata rehta hai na.",
+      "en": "You tell me. You always know everything, don't you.",
+      "voice": "Voices/Story/c5/44"
+    },
+    {
+      "op": "say",
+      "name": "d5",
+      "who": "jassi",
+      "key": "Jacket udhar rakh.",
+      "en": "Put the jacket there.",
+      "voice": "Voices/Story/c5/45"
+    },
+    {
+      "op": "say",
+      "name": "d6",
+      "who": "jassi",
+      "key": "Geeli hai. Doosri la.",
+      "en": "It's wet. Bring another.",
+      "voice": "Voices/Story/c5/46"
+    },
+    {
+      "op": "say",
+      "name": "d7",
+      "who": "jassi",
+      "key": "Rehne de. Main kar lunga.",
+      "en": "Leave it. I'll do it.",
+      "voice": "Voices/Story/c5/47"
+    },
+    {
+      "op": "say",
+      "name": "d8",
+      "who": "player",
+      "key": "Jassi... kuch hua hai kya?",
+      "en": "Jassi... has something happened?",
+      "voice": "Voices/Story/c5/48"
+    },
+    {
+      "op": "say",
+      "name": "d9",
+      "who": "jassi",
+      "key": "Aaj main akela kaam karunga. Raat ko baat karte hain.",
+      "en": "Today I'm working alone. We'll talk tonight.",
+      "voice": "Voices/Story/c5/49"
+    },
+    {
+      "op": "choice",
+      "name": "seat",
+      "flag": "c5_seat",
+      "key": "Bus mein kahan baithoge?",
+      "en": "Where will you sit on the bus?",
+      "opts": [
+        {
+          "key": "Himanshi ke paas",
+          "en": "Next to Himanshi",
+          "v": "himanshi",
+          "go": "him"
+        },
+        {
+          "key": "Jassi ke paas",
+          "en": "Next to Jassi",
+          "v": "jassi",
+          "go": "jas"
+        },
+        {
+          "key": "Sabse peeche, akele",
+          "en": "At the back, alone",
+          "v": "akela",
+          "go": "alone"
+        }
+      ]
+    },
+    {
+      "op": "choice",
+      "name": "tea",
+      "flag": "c5_tea",
+      "key": "Himanshi ko kya kahoge?",
+      "en": "What do you tell Himanshi?",
+      "opts": [
+        {
+          "key": "Aisa mat bolo. Jassi mera dost hai",
+          "en": "Don't say that. Jassi is my friend",
+          "v": "saaf",
+          "go": "friend"
+        },
+        {
+          "key": "Main Jassi ki madad kar deta hoon",
+          "en": "I'll go and help Jassi",
+          "v": "taal",
+          "go": "help"
+        },
+        {
+          "key": "Jheel kitni hari hai na?",
+          "en": "The lake's so green, isn't it?",
+          "v": "badlo",
+          "go": "lake"
+        }
+      ]
+    }
+  ]
+}

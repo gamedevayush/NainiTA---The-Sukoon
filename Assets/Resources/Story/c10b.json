@@ -1,0 +1,77 @@
+{
+  "id": "c10b",
+  "title": "10.4 Coffee for Two, from the moment she says her name (same voice, now shown as Shreya; Chapter10.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "shreya",
+      "nameKey": "Shreya",
+      "nameEn": "Shreya",
+      "look": "f_ladki",
+      "female": true,
+      "color": "#c7a6ff",
+      "prop": true
+    },
+    {
+      "name": "uncle",
+      "nameKey": "Uncle",
+      "nameEn": "Uncle",
+      "look": "m_uncle",
+      "elder": true,
+      "color": "#f2b33d",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "q1",
+      "who": "shreya",
+      "key": "Main Shreya.",
+      "en": "I'm Shreya.",
+      "voice": "Voices/Story/c10b/01"
+    },
+    {
+      "op": "say",
+      "name": "q2",
+      "who": "shreya",
+      "key": "Toh Nikhil, Nainital mein akele ho?",
+      "en": "So, Nikhil, are you alone in Nainital?",
+      "voice": "Voices/Story/c10b/02"
+    },
+    {
+      "op": "say",
+      "name": "q3",
+      "who": "player",
+      "key": "Tha.",
+      "en": "I was.",
+      "voice": "Voices/Story/c10b/03"
+    },
+    {
+      "op": "say",
+      "name": "q4",
+      "who": "shreya",
+      "key": "Accha jawab hai. Piyo, thandi ho rahi hai.",
+      "en": "Good answer. Drink up, it's getting cold.",
+      "voice": "Voices/Story/c10b/04"
+    },
+    {
+      "op": "say",
+      "name": "q5",
+      "who": "player",
+      "key": "Uncle...?",
+      "en": "Uncle...?",
+      "voice": "Voices/Story/c10b/05"
+    },
+    {
+      "op": "say",
+      "name": "q6",
+      "who": "shreya",
+      "key": "Kaun? Wahan toh koi nahi hai.",
+      "en": "Who? There's nobody there.",
+      "voice": "Voices/Story/c10b/06"
+    }
+  ]
+}

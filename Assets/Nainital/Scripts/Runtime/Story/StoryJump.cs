@@ -33,7 +33,11 @@ namespace Nainital
             id != null && id.Length > 1 && id[0] == 's' && char.IsDigit(id[1]) ? id.Substring(1).Replace('_', '.') : id;
 
         /// <summary>The chapter's number ("0", "1", "2").</summary>
-        public static string Chapter(string id) => id != null && id.Length > 1 && id[0] == 's' ? id.Substring(1, 1) : "-";
+        public static string Chapter(string id)
+        {
+            int u = id != null && id.Length > 1 && id[0] == 's' ? id.IndexOf('_') : -1;
+            return u > 1 ? id.Substring(1, u - 1) : "-";   // ("10" too)
+        }
 
         /// <summary>The editor asks before Play: done once the game is playing (StoryMissions.Update -> Tick).</summary>
         public static void Request(string id) => requested = id;

@@ -1,0 +1,20 @@
+{
+  "id": "c10b",
+  "title": "10.4 Coffee for Two, from the moment she says her name (same voice, now shown as Shreya; Chapter10.cs)",
+  "draft": true,
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {"name": "shreya", "nameKey": "Shreya", "nameEn": "Shreya", "nameHi": "श्रेया", "look": "f_ladki", "female": true, "color": "#c7a6ff", "prop": true},
+    {"name": "uncle", "nameKey": "Uncle", "nameEn": "Uncle", "nameHi": "अंकल", "look": "m_uncle", "elder": true, "color": "#f2b33d", "prop": true}
+  ],
+  "lines": [
+    ["q1", "shreya", "warm, finally", "मैं श्रेया।", "Main Shreya.", "I'm Shreya."],
+    ["q2", "shreya", "curious", "तो निखिल, नैनीताल में अकेले हो?", "Toh Nikhil, Nainital mein akele ho?", "So, Nikhil, are you alone in Nainital?"],
+    ["q3", "player", "looking at her", "था।", "Tha.", "I was."],
+    ["q4", "shreya", "smiling", "अच्छा जवाब है। पियो, ठंडी हो रही है।", "Accha jawab hai. Piyo, thandi ho rahi hai.", "Good answer. Drink up, it's getting cold."],
+    ["q5", "player", "a startled whisper", "अंकल...?", "Uncle...?", "Uncle...?"],
+    ["q6", "shreya", "looking round", "कौन? वहाँ तो कोई नहीं है।", "Kaun? Wahan toh koi nahi hai.", "Who? There's nobody there."]
+  ]
+}

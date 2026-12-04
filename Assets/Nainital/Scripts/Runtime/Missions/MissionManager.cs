@@ -130,6 +130,7 @@ namespace Nainital
             if (!retrying && fromStep == 0)
             {
                 string shut = MissionHours.ClosedNote(m);
+                if (shut != null && MissionHours.CanWait(m.id)) { StoryMissions.Run(StoryKit.WaitThenBegin(m)); return; }
                 if (shut != null) { GameEvents.ShowToast(shut, 4f); return; }
             }
             string no = m.canBegin?.Invoke(fromStep);
@@ -150,7 +151,9 @@ namespace Nainital
             if (s == null) return;
             s.ResetProgress();
             s.Begin();
-            if (s.timeLimit > 0f) { TimeLeft = s.timeLimit; Timed = true; }
+            // a step's own time only (4 Dec 2026: the limit ran on into the next step and failed the talk after it)
+            Timed = s.timeLimit > 0f;
+            if (Timed) TimeLeft = s.timeLimit;
         }
 
         void Finish(bool passed, string reason)
@@ -275,7 +278,8 @@ namespace Nainital
         public Mission mission;
         public override string Prompt => mission == null ? "" :
             "Mission: " + Loc.T(mission.title) + (mission.reward > 0 ? "  (Rs " + mission.reward + ")" : "")
-            + (MissionHours.IsOpen(mission) ? "" : "  (" + Loc.L("band hai", "closed") + ": " + MissionHours.Hours(mission) + ")");
+            + (MissionHours.IsOpen(mission) ? "" : MissionHours.CanWait(mission.id) ? "  (" + Loc.L("tab tak ruko", "wait until") + ": " + MissionHours.Hours(mission) + ")"
+                                                 : "  (" + Loc.L("band hai", "closed") + ": " + MissionHours.Hours(mission) + ")");
         public override bool CanInteract(PlayerController p) => MissionManager.Instance && MissionManager.Instance.Active == null;
         public override void Interact(PlayerController p) => MissionManager.Instance.Begin(mission);
     }

@@ -11,8 +11,14 @@ Output: Assets/Resources/Story/<id>.json                 (the scene, "hi" taken 
         Tools/loc/strings_story.tsv                      (the block after the marker line is rewritten)
         then Tools/loc/build_loc.py (the Hindi shaped for the game's font) unless --no-loc.
 
-Run: python Tools/story/build_story.py [--no-loc] [--no-voice]     (needs: pip install --user edge-tts)
+Run: python Tools/story/build_story.py [--no-loc] [--no-voice] [--final] [--only id,id]  (needs: pip install --user edge-tts)
 Narrator lines (who "") and lines with "voice": "none" are not voiced.
+
+Compact rows (4 Dec 2026): a scene may hold "lines": [[name, who, mood, hi, key, en], ...] - each becomes a say step (act =
+"[mood] hi"), put before its other "steps".
+Draft voices: a scene with "draft": true is voiced with the free edge-tts voices while its dialogue may still change (no
+ElevenLabs credits spent). Once the owner has approved the lines: take "draft" out of the file (or run with --final) and run
+again - every line of it is made anew with ElevenLabs. --only c3,c4 touches the voices of those scenes only.
 """
 import asyncio, glob, hashlib, json, os, re, subprocess, sys
 
@@ -89,9 +95,26 @@ def tts_eleven(text, c, path):
     sys.exit("tts failed: " + path)
 
 
-def tts(text, who, cast, path):
+def expand(sc, where):
+    """The compact rows ("lines") as say steps, before the scene's other steps."""
+    rows = sc.pop("lines", None)
+    if not rows:
+        return
+    out = []
+    for r in rows:
+        if len(r) != 6:
+            sys.exit(f"{where}: a line needs 6 fields [name, who, mood, hi, key, en]: {r}")
+        name, who, mood, hi, key, en = r
+        st = {"op": "say", "name": name, "who": who, "key": key, "en": en, "hi": hi}
+        if mood:
+            st["act"] = f"[{mood}] {hi}"
+        out.append(st)
+    sc["steps"] = out + sc.get("steps", [])
+
+
+def tts(text, who, cast, path, draft=False):
     c = cast[who]
-    if cast.get("_engine") == "eleven" and "eleven" in c:
+    if not draft and cast.get("_engine") == "eleven" and "eleven" in c:
         return tts_eleven(text, c["eleven"], path)
     c = c.get("edge", c)
     import edge_tts
@@ -110,7 +133,9 @@ def tts(text, who, cast, path):
 def main():
     no_loc = "--no-loc" in sys.argv
     no_voice = "--no-voice" in sys.argv
-    cast = json.load(open(os.path.join(HERE, "cast.json"), encoding="utf-8"))
+    final = "--final" in sys.argv
+    only = set(sys.argv[sys.argv.index("--only") + 1].split(",")) if "--only" in sys.argv else None
+    cast =json.load(open(os.path.join(HERE, "cast.json"), encoding="utf-8"))
     manifest = json.load(open(MANIFEST, encoding="utf-8")) if os.path.exists(MANIFEST) else {}
     rows, seen = [], {}
 
@@ -133,6 +158,9 @@ def main():
         sc = json.load(open(path, encoding="utf-8"))
         sid = sc["id"]
         where = os.path.basename(path)
+        expand(sc, where)
+        draft = bool(sc.pop("draft", False)) and not final
+        voiced = not no_voice and (only is None or sid in only)
         if "playerHi" in sc:
             row(sc.get("playerKey", "Tum"), sc.get("playerEn", "You"), sc.pop("playerHi"), where)
         for a in sc.get("actors", []):
@@ -160,14 +188,14 @@ def main():
                     rel = f"Voices/Story/{sid}/{n:02d}"
                     st["voice"] = rel
                     mp3 = os.path.join(ROOT, "Assets", "Resources", rel.replace("/", os.sep) + ".mp3")
-                    eleven = cast.get("_engine") == "eleven" and "eleven" in cast[who]
+                    eleven = not draft and cast.get("_engine") == "eleven" and "eleven" in cast[who]
                     spoken = (act or hi) if eleven else hi
                     sig = hashlib.sha1(json.dumps([spoken, cast[who].get("eleven") if eleven else cast[who]],
                                                   ensure_ascii=False).encode("utf-8")).hexdigest()
-                    if not no_voice and (manifest.get(rel) != sig or not os.path.exists(mp3)):
+                    if voiced and (manifest.get(rel) != sig or not os.path.exists(mp3)):
                         os.makedirs(os.path.dirname(mp3), exist_ok=True)
-                        print(f"  voice {rel}  ({who}) {spoken}")
-                        tts(spoken, who, cast, mp3)
+                        print(f"  voice {rel}  ({who}{', draft' if draft else ''}) {spoken}", flush=True)
+                        tts(spoken, who, cast, mp3, draft)
                         manifest[rel] = sig
                         made += 1
                 elif st.get("voice") == "none":
@@ -178,15 +206,15 @@ def main():
             f.write("\n")
         print(f"scene {sid}: {len(sc.get('steps', []))} steps, {n} voiced lines -> {os.path.relpath(out, ROOT)}")
 
-    extra = os.path.join(HERE, "strings_missions.tsv")
-    if os.path.exists(extra):
-        for ln in open(extra, encoding="utf-8"):
-            ln = ln.rstrip("\n")
+    # strings_missions.tsv, and one file a chapter from chapter 3 on (strings_c3.tsv ...)
+    for extra in sorted(glob.glob(os.path.join(HERE, "strings_*.tsv")), key=lambda f: (not f.endswith("strings_missions.tsv"), f)):
+        for ln in open(extra, encoding="utf-8-sig"):
+            ln = ln.rstrip("\r\n")
             if not ln or ln.startswith("#"):
                 continue
             p = ln.split("\t")
             if len(p) >= 3:
-                row(p[0], p[1], p[2], "strings_missions.tsv")
+                row(p[0], p[1], p[2], os.path.basename(extra))
 
     with open(MANIFEST, "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1, sort_keys=True)

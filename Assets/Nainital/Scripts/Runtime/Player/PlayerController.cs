@@ -64,6 +64,7 @@ namespace Nainital
         Health health;
         HumanoidRig rig;
         float coyote, jumpBuffer, deadTimer, fallPeakY;
+        int teleports;
         Transform seatAnchor;
         BoatController boat;
         CarController car;
@@ -465,6 +466,9 @@ namespace Nainital
         void Update()
         {
             float dt = Time.deltaTime;
+            // put somewhere lower (a story cut from a hill to the lake, a bus ride, SAFAR): no fall from the old height (4 Dec
+            // 2026: a cut 30 m down knocked him out)
+            if (motor.Teleports != teleports) { teleports = motor.Teleports; fallPeakY = transform.position.y; }
             if (Boarding || Ragdolled) return;   // climbing in / out, a ragdoll: the routine moves him and sets the rig
             if (Crouched && (CurrentMode != Mode.Normal || Jetpack.Flying || InWater)) SetCrouch(false, true);
             switch (CurrentMode)

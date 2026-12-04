@@ -28,7 +28,19 @@ namespace Nainital
             ["s2_2"] = new Window { from = 10f, to = 19f, who = "Adventure Park" },
         };
 
-        static float Now => DayNightCycle.Instance ? DayNightCycle.Instance.timeOfDay : 12f;
+        static readonly HashSet<string> waitable = new HashSet<string>();
+
+        /// <summary>A later chapter's hours (StoryKit.Hours): E at its closed marker passes the time till it opens (4 Dec 2026:
+        /// a night mission would cost up to twelve real minutes of waiting).</summary>
+        public static void Add(string id, float from, float to, string who)
+        {
+            Table[id] = new Window { from = from, to = to, who = who };
+            waitable.Add(id);
+        }
+
+        public static bool CanWait(string id) => !string.IsNullOrEmpty(id) && waitable.Contains(id);
+
+        static float Now =>DayNightCycle.Instance ? DayNightCycle.Instance.timeOfDay : 12f;
 
         public static bool IsOpen(string id)
         {

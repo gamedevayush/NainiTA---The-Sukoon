@@ -1,0 +1,827 @@
+{
+  "id": "c6b",
+  "title": "Chapter 6, 6.3-6.7 Picking Up the Pieces (lines; put together in Chapter6b.cs). The Vermas are tourists who turn up in all five.",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "jassi",
+      "nameKey": "Jassi",
+      "nameEn": "Jassi",
+      "look": "m_dost",
+      "color": "#ffb45a",
+      "prop": true
+    },
+    {
+      "name": "dhanu",
+      "nameKey": "Dhanu",
+      "nameEn": "Dhanu",
+      "look": "goan_kuli",
+      "color": "#b9c7d6",
+      "prop": true
+    },
+    {
+      "name": "rohan",
+      "nameKey": "Verma ji",
+      "nameEn": "Verma ji",
+      "look": "m_old_sweater",
+      "elder": true,
+      "color": "#9fd3ff",
+      "prop": true
+    },
+    {
+      "name": "neha",
+      "nameKey": "Mrs. Verma",
+      "nameEn": "Mrs. Verma",
+      "look": "f_old_salwar",
+      "female": true,
+      "elder": true,
+      "color": "#f7a6c8",
+      "prop": true
+    },
+    {
+      "name": "bunty",
+      "nameKey": "Bunty",
+      "nameEn": "Bunty",
+      "look": "m_rental",
+      "color": "#7ad7ff",
+      "prop": true
+    },
+    {
+      "name": "sharma",
+      "nameKey": "Sharma ji",
+      "nameEn": "Sharma ji",
+      "look": "m_hotel",
+      "color": "#ffd27a",
+      "prop": true
+    },
+    {
+      "name": "golu",
+      "nameKey": "Golu",
+      "nameEn": "Golu",
+      "look": "m_boy_school",
+      "color": "#ffe08a",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "call_3a",
+      "who": "dhanu",
+      "key": "Nikhil bhai? Dhanu bol raha hoon. Jassi subah se ghat pe baitha hai.",
+      "en": "Nikhil bhai? It's Dhanu. Jassi has been sitting at the ghat since morning.",
+      "voice": "Voices/Story/c6b/01"
+    },
+    {
+      "op": "say",
+      "name": "call_3b",
+      "who": "dhanu",
+      "key": "Kuch khaya nahi, kisi se bola nahi. Tu aa ja.",
+      "en": "He hasn't eaten, hasn't spoken to anyone. Please come.",
+      "voice": "Voices/Story/c6b/02"
+    },
+    {
+      "op": "say",
+      "name": "call_4",
+      "who": "jassi",
+      "key": "Haath abhi bhi sooja hai. Naav ki do sawari hain... aa jaana. Agar aana ho.",
+      "en": "My hand's still swollen. Two people want a boat... come. If you want to.",
+      "voice": "Voices/Story/c6b/03"
+    },
+    {
+      "op": "say",
+      "name": "call_5",
+      "who": "jassi",
+      "key": "Flats pe aa! Verma ji ka pota Golu nahi mil raha!",
+      "en": "Get to the Flats! Verma ji's grandson Golu is missing!",
+      "voice": "Voices/Story/c6b/04"
+    },
+    {
+      "op": "say",
+      "name": "call_6",
+      "who": "jassi",
+      "key": "Baadal dekhe? Ghat pe aa, naavein baandhni hain. Jaldi!",
+      "en": "Seen the clouds? Come to the ghat, the boats need tying up. Quick!",
+      "voice": "Voices/Story/c6b/05"
+    },
+    {
+      "op": "say",
+      "name": "call_7",
+      "who": "jassi",
+      "key": "Verma ji ghar ja rahe hain, bus pakadni hai. Aur tu unhe jaanta hai, late honge.",
+      "en": "Verma ji is going home and has a bus to catch. And you know them, they'll be late.",
+      "voice": "Voices/Story/c6b/06"
+    },
+    {
+      "op": "say",
+      "name": "d1",
+      "who": "dhanu",
+      "key": "Wo dekh. Subah se ek hi lehar gin raha hai.",
+      "en": "Look at him. Counting the same wave since morning.",
+      "voice": "Voices/Story/c6b/07"
+    },
+    {
+      "op": "say",
+      "name": "nik_d1",
+      "who": "player",
+      "key": "Yahan chai milegi?",
+      "en": "Can I get tea here?",
+      "voice": "Voices/Story/c6b/08"
+    },
+    {
+      "op": "say",
+      "name": "d2",
+      "who": "dhanu",
+      "key": "Saamne thele pe. Do le jaana, akele mat peene dena.",
+      "en": "At the stall over there. Take two, don't let him drink alone.",
+      "voice": "Voices/Story/c6b/09"
+    },
+    {
+      "op": "say",
+      "name": "p1",
+      "who": "player",
+      "key": "Chai. Do cutting. Ek teri.",
+      "en": "Tea. Two small cups. One's yours.",
+      "voice": "Voices/Story/c6b/10"
+    },
+    {
+      "op": "say",
+      "name": "p2",
+      "who": "jassi",
+      "key": "Himanshi chali gayi. Shehar chhod ke.",
+      "en": "Himanshi's gone. She left town.",
+      "voice": "Voices/Story/c6b/11"
+    },
+    {
+      "op": "say",
+      "name": "s_quiet",
+      "who": "jassi",
+      "key": "Chup rehna aata hai tujhe. Accha hai.",
+      "en": "You know how to stay quiet. Good.",
+      "voice": "Voices/Story/c6b/12"
+    },
+    {
+      "op": "say",
+      "name": "s_talk",
+      "who": "jassi",
+      "key": "Kuch mat bol. Bas khada reh.",
+      "en": "Don't say anything. Just stand here.",
+      "voice": "Voices/Story/c6b/13"
+    },
+    {
+      "op": "say",
+      "name": "p3",
+      "who": "jassi",
+      "key": "Uske phone mein tere jawab bhi padhe maine. Baad mein. Tune kuch galat nahi likha tha.",
+      "en": "I read your replies on her phone too. Later. You hadn't written anything wrong.",
+      "voice": "Voices/Story/c6b/14"
+    },
+    {
+      "op": "say",
+      "name": "p4",
+      "who": "player",
+      "key": "Chai thandi ho rahi hai.",
+      "en": "The tea's going cold.",
+      "voice": "Voices/Story/c6b/15"
+    },
+    {
+      "op": "say",
+      "name": "p5",
+      "who": "jassi",
+      "key": "Haath mein moch hai, us raat ki. Aaj gaadi tu chala. Bas baat mat karna.",
+      "en": "My hand's sprained, from that night. You drive today. Just don't talk.",
+      "voice": "Voices/Story/c6b/16"
+    },
+    {
+      "op": "say",
+      "name": "v1",
+      "who": "rohan",
+      "key": "Aap dono bhai hain kya? Shakal nahi milti, par chup ek jaise hain.",
+      "en": "Are you two brothers? You don't look alike, but you go quiet the same way.",
+      "voice": "Voices/Story/c6b/17"
+    },
+    {
+      "op": "say",
+      "name": "v2",
+      "who": "jassi",
+      "key": "Dost hain.",
+      "en": "Friends.",
+      "voice": "Voices/Story/c6b/18"
+    },
+    {
+      "op": "say",
+      "name": "v3",
+      "who": "rohan",
+      "key": "Toh ladaai hui hogi! Main aur meri biwi bhi aise hi chup rehte hain.",
+      "en": "Then you've had a fight! My wife and I go silent just like this.",
+      "voice": "Voices/Story/c6b/19"
+    },
+    {
+      "op": "say",
+      "name": "v4",
+      "who": "neha",
+      "key": "Main chup rehti hoon. Ye toh tees saal se bol rahe hain.",
+      "en": "I go silent. He's been talking for thirty years.",
+      "voice": "Voices/Story/c6b/20"
+    },
+    {
+      "op": "say",
+      "name": "v5",
+      "who": "player",
+      "key": "Phir sulah kaise hoti hai?",
+      "en": "Then how do you make up?",
+      "voice": "Voices/Story/c6b/21"
+    },
+    {
+      "op": "say",
+      "name": "v6",
+      "who": "neha",
+      "key": "Chai se, beta. Jo pehle chai banaye, wo jeeta.",
+      "en": "With tea, son. Whoever makes the tea first wins.",
+      "voice": "Voices/Story/c6b/22"
+    },
+    {
+      "op": "say",
+      "name": "v7",
+      "who": "jassi",
+      "key": "Aaj toh ye jeet gaya phir.",
+      "en": "Then he's won today.",
+      "voice": "Voices/Story/c6b/23"
+    },
+    {
+      "op": "say",
+      "name": "v8",
+      "who": "rohan",
+      "key": "Lo bhai, poore paise. Aur bolna seekho, chuppi ka meter mehenga hai.",
+      "en": "Here, the full fare. And learn to talk, silence runs an expensive meter.",
+      "voice": "Voices/Story/c6b/24"
+    },
+    {
+      "op": "say",
+      "name": "v9",
+      "who": "jassi",
+      "key": "Kal... chai main launga.",
+      "en": "Tomorrow... I'll bring the tea.",
+      "voice": "Voices/Story/c6b/25"
+    },
+    {
+      "op": "say",
+      "name": "o1",
+      "who": "jassi",
+      "key": "Haath abhi bhi bandha hai. Aaj tu chalayega, main sikhaunga.",
+      "en": "My hand's still strapped up. You row today, I'll teach.",
+      "voice": "Voices/Story/c6b/26"
+    },
+    {
+      "op": "say",
+      "name": "o2",
+      "who": "player",
+      "key": "Tu sikhayega? Phir toh doobe.",
+      "en": "You'll teach me? Then we're sunk.",
+      "voice": "Voices/Story/c6b/27"
+    },
+    {
+      "op": "say",
+      "name": "o3",
+      "who": "rohan",
+      "key": "Bhaiya, sach mein doobenge toh nahi na?",
+      "en": "Bhaiya, we won't really sink, will we?",
+      "voice": "Voices/Story/c6b/28"
+    },
+    {
+      "op": "say",
+      "name": "o4",
+      "who": "jassi",
+      "key": "Guarantee card nahi hai, uncle. Jacket hai.",
+      "en": "There's no guarantee card, uncle. There's a jacket.",
+      "voice": "Voices/Story/c6b/29"
+    },
+    {
+      "op": "say",
+      "name": "k1",
+      "who": "jassi",
+      "key": "Left! Nahi nahi, doosra left!",
+      "en": "Left! No, no, the other left!",
+      "voice": "Voices/Story/c6b/30"
+    },
+    {
+      "op": "say",
+      "name": "k1n",
+      "who": "player",
+      "key": "Ek hi left hota hai, Jassi.",
+      "en": "There's only one left, Jassi.",
+      "voice": "Voices/Story/c6b/31"
+    },
+    {
+      "op": "say",
+      "name": "k2",
+      "who": "jassi",
+      "key": "Chappu paani mein daal, hawa mein nahi!",
+      "en": "Put the oar in the water, not the air!",
+      "voice": "Voices/Story/c6b/32"
+    },
+    {
+      "op": "say",
+      "name": "k3",
+      "who": "jassi",
+      "key": "Seedha chal! Seedha matlab... thoda tedha.",
+      "en": "Go straight! Straight meaning... a bit crooked.",
+      "voice": "Voices/Story/c6b/33"
+    },
+    {
+      "op": "say",
+      "name": "s1",
+      "who": "rohan",
+      "key": "Yahan meri photo lo. Jheel thodi side mein rakhna.",
+      "en": "Take my photo here. Keep the lake a bit to the side.",
+      "voice": "Voices/Story/c6b/34"
+    },
+    {
+      "op": "say",
+      "name": "s2",
+      "who": "neha",
+      "key": "Humari shaadi ki photo mein bhi main side mein hoon.",
+      "en": "I'm off to the side in our wedding photo too.",
+      "voice": "Voices/Story/c6b/35"
+    },
+    {
+      "op": "say",
+      "name": "s3",
+      "who": "jassi",
+      "key": "Yahin Himanshi ko bola tha, hamesha saath rehna. Usne life jacket maangi.",
+      "en": "Right here I asked Himanshi to stay with me forever. She asked for a life jacket.",
+      "voice": "Voices/Story/c6b/36"
+    },
+    {
+      "op": "say",
+      "name": "s4",
+      "who": "player",
+      "key": "Tu theek hai?",
+      "en": "Are you all right?",
+      "voice": "Voices/Story/c6b/37"
+    },
+    {
+      "op": "say",
+      "name": "s5",
+      "who": "jassi",
+      "key": "Hans le. Main bhi hansa tha. Phir roya tha.",
+      "en": "Go on, laugh. I laughed too. Then I cried.",
+      "voice": "Voices/Story/c6b/38"
+    },
+    {
+      "op": "say",
+      "name": "e1",
+      "who": "jassi",
+      "key": "Wo bhi kehti thi, mera left hamesha galat hota hai.",
+      "en": "She used to say my left is always wrong.",
+      "voice": "Voices/Story/c6b/39"
+    },
+    {
+      "op": "say",
+      "name": "e2",
+      "who": "player",
+      "key": "Sahi kehti thi.",
+      "en": "She was right.",
+      "voice": "Voices/Story/c6b/40"
+    },
+    {
+      "op": "say",
+      "name": "e3",
+      "who": "jassi",
+      "key": "Teri kabhi girlfriend bani hai?",
+      "en": "Have you ever had a girlfriend?",
+      "voice": "Voices/Story/c6b/41"
+    },
+    {
+      "op": "say",
+      "name": "e4",
+      "who": "player",
+      "key": "Nahi.",
+      "en": "No.",
+      "voice": "Voices/Story/c6b/42"
+    },
+    {
+      "op": "say",
+      "name": "e5",
+      "who": "jassi",
+      "key": "Toh tujhe left ka dard kya pata!",
+      "en": "Then what would you know about the pain of left!",
+      "voice": "Voices/Story/c6b/43"
+    },
+    {
+      "op": "say",
+      "name": "e6",
+      "who": "player",
+      "key": "Haan, baat toh sahi hai.",
+      "en": "Yeah, fair point.",
+      "voice": "Voices/Story/c6b/44"
+    },
+    {
+      "op": "say",
+      "name": "m1",
+      "who": "neha",
+      "key": "Bhaiya! Mera pota Golu! Abhi yahin tha... laal topi mein!",
+      "en": "Bhaiya! My grandson Golu! He was right here... in a red cap!",
+      "voice": "Voices/Story/c6b/45"
+    },
+    {
+      "op": "say",
+      "name": "m2",
+      "who": "rohan",
+      "key": "Maine bola tha, topi mein ghanti baandh do.",
+      "en": "I told you to tie a bell to that cap.",
+      "voice": "Voices/Story/c6b/46"
+    },
+    {
+      "op": "say",
+      "name": "m3",
+      "who": "jassi",
+      "key": "Aunty, ghabraiye mat. Ye ghat mera hai, bachcha mil jayega.",
+      "en": "Aunty, don't worry. This ghat is mine, we'll find the boy.",
+      "voice": "Voices/Story/c6b/47"
+    },
+    {
+      "op": "say",
+      "name": "m4",
+      "who": "player",
+      "key": "Pehle Dhanu se poochhte hain. Wo sab dekhta hai.",
+      "en": "Let's ask Dhanu first. He sees everything.",
+      "voice": "Voices/Story/c6b/48"
+    },
+    {
+      "op": "say",
+      "name": "c1",
+      "who": "dhanu",
+      "key": "Laal topi? Poochh raha tha, naav mein momo milte hain kya. Phir Bunty ki scooty ke peeche bhaaga.",
+      "en": "Red cap? He asked if the boats serve momos. Then he ran after Bunty's scooty.",
+      "voice": "Voices/Story/c6b/49"
+    },
+    {
+      "op": "say",
+      "name": "c2",
+      "who": "bunty",
+      "key": "Wo! Sattar baar horn bajaya mera. Phir Sharma ji ka akhbaar le uda.",
+      "en": "Him! He honked my horn seventy times. Then he flew off with Sharma ji's newspaper.",
+      "voice": "Voices/Story/c6b/50"
+    },
+    {
+      "op": "say",
+      "name": "c3",
+      "who": "sharma",
+      "key": "Mera akhbaar! Paheli aadhi thi abhi. Momo ki khushboo ke peeche, Capitol ki taraf gaya.",
+      "en": "My newspaper! The crossword was half done. He followed the smell of momos, towards the Capitol.",
+      "voice": "Voices/Story/c6b/51"
+    },
+    {
+      "op": "say",
+      "name": "f1",
+      "who": "player",
+      "key": "Golu?",
+      "en": "Golu?",
+      "voice": "Voices/Story/c6b/52"
+    },
+    {
+      "op": "say",
+      "name": "f2",
+      "who": "jassi",
+      "key": "Munh mein momo hai. Do minute mein jawab dega.",
+      "en": "His mouth's full of momo. He'll answer in two minutes.",
+      "voice": "Voices/Story/c6b/53"
+    },
+    {
+      "op": "say",
+      "name": "w1",
+      "who": "jassi",
+      "key": "Himanshi ko bachche pasand the. Naam bhi soch liya tha, Chintu.",
+      "en": "Himanshi liked kids. She'd even picked a name, Chintu.",
+      "voice": "Voices/Story/c6b/54"
+    },
+    {
+      "op": "say",
+      "name": "w2",
+      "who": "player",
+      "key": "Chintu?",
+      "en": "Chintu?",
+      "voice": "Voices/Story/c6b/55"
+    },
+    {
+      "op": "say",
+      "name": "w3",
+      "who": "jassi",
+      "key": "Haan. Ab lagta hai, bach gaya bechaara.",
+      "en": "Yeah. Now I think the poor kid had a lucky escape.",
+      "voice": "Voices/Story/c6b/56"
+    },
+    {
+      "op": "say",
+      "name": "e7",
+      "who": "neha",
+      "key": "Golu! Bhagwan tum dono ko khush rakhe beta.",
+      "en": "Golu! God keep you both happy, son.",
+      "voice": "Voices/Story/c6b/57"
+    },
+    {
+      "op": "say",
+      "name": "e8",
+      "who": "jassi",
+      "key": "Bahut din baad kisi ne khush rehne ko bola.",
+      "en": "It's been a while since anyone told me to be happy.",
+      "voice": "Voices/Story/c6b/58"
+    },
+    {
+      "op": "say",
+      "name": "e9",
+      "who": "player",
+      "key": "Toh reh le. Mana kisne kiya?",
+      "en": "Then be happy. Who's stopping you?",
+      "voice": "Voices/Story/c6b/59"
+    },
+    {
+      "op": "say",
+      "name": "r1",
+      "who": "jassi",
+      "key": "Hawa badal gayi! Do log beech jheel mein phanse hain!",
+      "en": "The wind's turned! Two people are stuck in the middle of the lake!",
+      "voice": "Voices/Story/c6b/60"
+    },
+    {
+      "op": "say",
+      "name": "r2",
+      "who": "player",
+      "key": "Kaun?",
+      "en": "Who?",
+      "voice": "Voices/Story/c6b/61"
+    },
+    {
+      "op": "say",
+      "name": "r3",
+      "who": "jassi",
+      "key": "Kaun ho sakta hai? Verma ji!",
+      "en": "Who else could it be? Verma ji!",
+      "voice": "Voices/Story/c6b/62"
+    },
+    {
+      "op": "say",
+      "name": "r4",
+      "who": "player",
+      "key": "Tera haath?",
+      "en": "What about your hand?",
+      "voice": "Voices/Story/c6b/63"
+    },
+    {
+      "op": "say",
+      "name": "r5",
+      "who": "jassi",
+      "key": "Haath baad mein. Log pehle. Chal!",
+      "en": "The hand can wait. People first. Come on!",
+      "voice": "Voices/Story/c6b/64"
+    },
+    {
+      "op": "say",
+      "name": "g1",
+      "who": "jassi",
+      "key": "Lehar ko saamne se kaat! Aur is baar mera waala left!",
+      "en": "Cut the waves head on! And this time, my kind of left!",
+      "voice": "Voices/Story/c6b/65"
+    },
+    {
+      "op": "say",
+      "name": "g2",
+      "who": "rohan",
+      "key": "Hum yahan hain! Mera chashma bheeg gaya!",
+      "en": "We're over here! My glasses got wet!",
+      "voice": "Voices/Story/c6b/66"
+    },
+    {
+      "op": "say",
+      "name": "g3",
+      "who": "neha",
+      "key": "Maine kaha tha chhata lao. Ye patang laaye!",
+      "en": "I told him to bring an umbrella. He brought a kite!",
+      "voice": "Voices/Story/c6b/67"
+    },
+    {
+      "op": "say",
+      "name": "g4",
+      "who": "jassi",
+      "key": "Papa bhi aise hi nikle the. Toofaan mein, kisi ko bachane.",
+      "en": "My father went out just like this. In a storm, to save someone.",
+      "voice": "Voices/Story/c6b/68"
+    },
+    {
+      "op": "say",
+      "name": "g5",
+      "who": "player",
+      "key": "Aur aaj tu wapas aa raha hai. Sab wapas aa rahe hain.",
+      "en": "And today you're coming back. Everyone is coming back.",
+      "voice": "Voices/Story/c6b/69"
+    },
+    {
+      "op": "say",
+      "name": "h1",
+      "who": "rohan",
+      "key": "Beta, humein laga jheel shaant rehti hai.",
+      "en": "Son, we thought lakes stay calm.",
+      "voice": "Voices/Story/c6b/70"
+    },
+    {
+      "op": "say",
+      "name": "h2",
+      "who": "jassi",
+      "key": "Uncle, agli baar hotel ke tub mein baithna.",
+      "en": "Uncle, next time try the hotel's bathtub.",
+      "voice": "Voices/Story/c6b/71"
+    },
+    {
+      "op": "say",
+      "name": "h3",
+      "who": "jassi",
+      "key": "Pata hai Himanshi kya le gayi? Mera charger. Dil toda, theek hai. Par charger?",
+      "en": "Know what Himanshi took? My charger. Breaking my heart, fine. But my charger?",
+      "voice": "Voices/Story/c6b/72"
+    },
+    {
+      "op": "say",
+      "name": "h4",
+      "who": "player",
+      "key": "Mera le le.",
+      "en": "Take mine.",
+      "voice": "Voices/Story/c6b/73"
+    },
+    {
+      "op": "say",
+      "name": "t1",
+      "who": "neha",
+      "key": "Maine subah chhe baje uthaya tha inhe!",
+      "en": "I woke him up at six this morning!",
+      "voice": "Voices/Story/c6b/74"
+    },
+    {
+      "op": "say",
+      "name": "t2",
+      "who": "rohan",
+      "key": "Bas bees minute ki jhapki li thi. Chaar baar.",
+      "en": "I only took a twenty-minute nap. Four times.",
+      "voice": "Voices/Story/c6b/75"
+    },
+    {
+      "op": "say",
+      "name": "t3",
+      "who": "jassi",
+      "key": "Nikhil, gaadi! Tallital! Raasta main bataunga.",
+      "en": "Nikhil, the car! Tallital! I'll give directions.",
+      "voice": "Voices/Story/c6b/76"
+    },
+    {
+      "op": "say",
+      "name": "t4",
+      "who": "player",
+      "key": "Tera left ya mera left?",
+      "en": "Your left or my left?",
+      "voice": "Voices/Story/c6b/77"
+    },
+    {
+      "op": "say",
+      "name": "u1",
+      "who": "rohan",
+      "key": "Bhaiya, bus nikal gayi toh biwi maar daalegi!",
+      "en": "Bhaiya, if we miss the bus my wife will kill me!",
+      "voice": "Voices/Story/c6b/78"
+    },
+    {
+      "op": "say",
+      "name": "u2",
+      "who": "neha",
+      "key": "Bus mil gayi toh bhi.",
+      "en": "Even if we catch it.",
+      "voice": "Voices/Story/c6b/79"
+    },
+    {
+      "op": "say",
+      "name": "u3",
+      "who": "jassi",
+      "key": "Suna Nikhil? Shaadi ke baad bhi dard hai. Accha hua bach gaye.",
+      "en": "Hear that, Nikhil? It hurts after marriage too. Good thing we got away.",
+      "voice": "Voices/Story/c6b/80"
+    },
+    {
+      "op": "say",
+      "name": "u4",
+      "who": "player",
+      "key": "Kal tak toh tu ro raha tha.",
+      "en": "You were crying till yesterday.",
+      "voice": "Voices/Story/c6b/81"
+    },
+    {
+      "op": "say",
+      "name": "u5",
+      "who": "jassi",
+      "key": "Aansu ka stock khatam. Naya maal Somvaar ko.",
+      "en": "Out of tears. New stock comes on Monday.",
+      "voice": "Voices/Story/c6b/82"
+    },
+    {
+      "op": "say",
+      "name": "u_late",
+      "who": "jassi",
+      "key": "Ek minute bacha hai! Thokna mat, bas bhaga!",
+      "en": "One minute left! Don't hit anything, just go!",
+      "voice": "Voices/Story/c6b/83"
+    },
+    {
+      "op": "say",
+      "name": "b1",
+      "who": "rohan",
+      "key": "Pakad li! Tum dono ne humari chhutti bana di.",
+      "en": "We caught it! You two made our holiday.",
+      "voice": "Voices/Story/c6b/84"
+    },
+    {
+      "op": "say",
+      "name": "b2",
+      "who": "neha",
+      "key": "Aur haan, jo pehle chai banaye, wo jeeta. Yaad rakhna.",
+      "en": "And remember, whoever makes the tea first wins.",
+      "voice": "Voices/Story/c6b/85"
+    },
+    {
+      "op": "say",
+      "name": "b3",
+      "who": "jassi",
+      "key": "Yaad hai, aunty.",
+      "en": "I remember, aunty.",
+      "voice": "Voices/Story/c6b/86"
+    },
+    {
+      "op": "say",
+      "name": "q1",
+      "who": "jassi",
+      "key": "Double mirch Maggi. Aaj tu royega.",
+      "en": "Double chilli Maggi. Today you'll be the one crying.",
+      "voice": "Voices/Story/c6b/87"
+    },
+    {
+      "op": "say",
+      "name": "q2",
+      "who": "player",
+      "key": "Rone ka kaam tera hai.",
+      "en": "Crying's your department.",
+      "voice": "Voices/Story/c6b/88"
+    },
+    {
+      "op": "say",
+      "name": "q3",
+      "who": "jassi",
+      "key": "Us raat jo bola tha... maaf kar diya na?",
+      "en": "What I said that night... you've forgiven me, right?",
+      "voice": "Voices/Story/c6b/89"
+    },
+    {
+      "op": "say",
+      "name": "q4",
+      "who": "player",
+      "key": "Tune chai pi li thi. Tabhi kar diya tha.",
+      "en": "You drank the tea. I forgave you right then.",
+      "voice": "Voices/Story/c6b/90"
+    },
+    {
+      "op": "say",
+      "name": "q5",
+      "who": "jassi",
+      "key": "Waise... teri kabhi girlfriend bani hai?",
+      "en": "By the way... ever had a girlfriend?",
+      "voice": "Voices/Story/c6b/91"
+    },
+    {
+      "op": "say",
+      "name": "q7",
+      "who": "jassi",
+      "key": "Accha hai. Dono royenge toh Maggi kaun banayega?",
+      "en": "Good. If we both cry, who'll make the Maggi?",
+      "voice": "Voices/Story/c6b/92"
+    },
+    {
+      "op": "choice",
+      "name": "sit",
+      "flag": "c6_tea",
+      "key": "Jassi ke paas kya karoge?",
+      "en": "What do you do for Jassi?",
+      "opts": [
+        {
+          "key": "Kuch mat bolo, saath khade raho",
+          "en": "Say nothing, stand with him",
+          "v": "quiet",
+          "go": "quiet"
+        },
+        {
+          "key": "\"Main hoon na, yaar\"",
+          "en": "\"I'm here, man\"",
+          "v": "talk",
+          "go": "talk"
+        }
+      ]
+    }
+  ]
+}

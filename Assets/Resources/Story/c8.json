@@ -1,0 +1,284 @@
+{
+  "id": "c8",
+  "title": "Chapter 8 - 8.1 Two Families, Two Destinations, 8.2 The Illusion (lines; put together in Chapter8.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "jassi",
+      "nameKey": "Jassi",
+      "nameEn": "Jassi",
+      "look": "m_dost",
+      "color": "#ffb45a",
+      "prop": true
+    },
+    {
+      "name": "uncle",
+      "nameKey": "Uncle",
+      "nameEn": "Uncle",
+      "look": "m_uncle",
+      "elder": true,
+      "color": "#f2b33d",
+      "prop": true
+    },
+    {
+      "name": "shreya",
+      "nameKey": "Ladki",
+      "nameEn": "The girl",
+      "look": "f_ladki",
+      "female": true,
+      "color": "#c7a6ff",
+      "prop": true
+    },
+    {
+      "name": "rohan",
+      "nameKey": "Kapoor ji",
+      "nameEn": "Mr. Kapoor",
+      "look": "m_old_sweater",
+      "elder": true,
+      "color": "#9fd3ff",
+      "prop": true
+    },
+    {
+      "name": "neha",
+      "nameKey": "Mrs. Kapoor",
+      "nameEn": "Mrs. Kapoor",
+      "look": "f_old_salwar",
+      "female": true,
+      "elder": true,
+      "color": "#f7a6c8",
+      "prop": true
+    },
+    {
+      "name": "chintu",
+      "nameKey": "Chintu",
+      "nameEn": "Chintu",
+      "look": "m_boy_school",
+      "color": "#c8e6a0",
+      "prop": true
+    },
+    {
+      "name": "other_a",
+      "nameKey": "Tourist",
+      "nameEn": "Tourist",
+      "look": "m_old_kurta",
+      "elder": true,
+      "color": "#d8d8d8",
+      "prop": true
+    },
+    {
+      "name": "other_b",
+      "nameKey": "Tourist",
+      "nameEn": "Tourist",
+      "look": "f_young_denim",
+      "female": true,
+      "color": "#d8d8d8",
+      "prop": true
+    },
+    {
+      "name": "someone",
+      "nameKey": "Koi aur",
+      "nameEn": "Someone else",
+      "look": "f_old_saree",
+      "female": true,
+      "elder": true,
+      "color": "#d8d8d8",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "call_8_1",
+      "who": "jassi",
+      "key": "Do parivaar aa rahe hain. Taxi nikaal, Flats pe milte hain.",
+      "en": "Two families are coming. Bring the taxi, meet me at the Flats.",
+      "voice": "Voices/Story/c8/01"
+    },
+    {
+      "op": "say",
+      "name": "n8",
+      "who": "player",
+      "key": "Main use dhoondh nahi raha tha. Bas har jagah dekh raha tha.",
+      "en": "I wasn't searching for her. I was just looking everywhere.",
+      "voice": "Voices/Story/c8/02"
+    },
+    {
+      "op": "say",
+      "name": "b1",
+      "who": "jassi",
+      "key": "Ek parivaar Khurpatal, ek Himalaya Darshan. Khurpatal main le jaata hoon.",
+      "en": "One family for Khurpatal, one for Himalaya Darshan. I'll take Khurpatal.",
+      "voice": "Voices/Story/c8/03"
+    },
+    {
+      "op": "say",
+      "name": "b2",
+      "who": "player",
+      "key": "Himalaya Darshan main jaunga!",
+      "en": "I'll take Himalaya Darshan!",
+      "voice": "Voices/Story/c8/04"
+    },
+    {
+      "op": "say",
+      "name": "b3",
+      "who": "jassi",
+      "key": "Accha, sab samajh raha hoon bhai.",
+      "en": "Right, I see exactly what's going on, brother.",
+      "voice": "Voices/Story/c8/05"
+    },
+    {
+      "op": "say",
+      "name": "b4",
+      "who": "jassi",
+      "key": "Wahan bhi doorbeen hai. Pahad dekhna, bas pahad!",
+      "en": "There are binoculars there too. Look at the mountains, only the mountains!",
+      "voice": "Voices/Story/c8/06"
+    },
+    {
+      "op": "say",
+      "name": "d1",
+      "who": "rohan",
+      "key": "Bhaiya, Himalaya sach mein dikhta hai ya bas photo mein?",
+      "en": "Bhaiya, can you really see the Himalaya, or only in photos?",
+      "voice": "Voices/Story/c8/07"
+    },
+    {
+      "op": "say",
+      "name": "d2",
+      "who": "player",
+      "key": "Dhoop ho toh Nanda Devi tak dikhta hai.",
+      "en": "On a sunny day you can see right up to Nanda Devi.",
+      "voice": "Voices/Story/c8/08"
+    },
+    {
+      "op": "say",
+      "name": "d3",
+      "who": "neha",
+      "key": "Upar thand hogi? Chintu ne sweater nahi pehna.",
+      "en": "Will it be cold up there? Chintu isn't wearing a sweater.",
+      "voice": "Voices/Story/c8/09"
+    },
+    {
+      "op": "say",
+      "name": "d4",
+      "who": "player",
+      "key": "Upar chai milti hai. Sabke liye garam.",
+      "en": "There's tea up there. Hot, for everyone.",
+      "voice": "Voices/Story/c8/10"
+    },
+    {
+      "op": "say",
+      "name": "d5",
+      "who": "rohan",
+      "key": "Aap yahin ke rehne waale ho?",
+      "en": "Are you from here?",
+      "voice": "Voices/Story/c8/11"
+    },
+    {
+      "op": "say",
+      "name": "d6",
+      "who": "player",
+      "key": "Ab... haan. Yahin ka hoon.",
+      "en": "Now... yes. I'm from here.",
+      "voice": "Voices/Story/c8/12"
+    },
+    {
+      "op": "say",
+      "name": "d7",
+      "who": "neha",
+      "key": "Dekho Chintu, kitne bade-bade ped!",
+      "en": "Look, Chintu, what huge trees!",
+      "voice": "Voices/Story/c8/13"
+    },
+    {
+      "op": "say",
+      "name": "d8",
+      "who": "rohan",
+      "key": "Pahad mein driver kam bole toh accha, sadak zyada dekhta hai.",
+      "en": "In the hills a quiet driver is a good one, he watches the road.",
+      "voice": "Voices/Story/c8/14"
+    },
+    {
+      "op": "say",
+      "name": "i1",
+      "who": "player",
+      "key": "Wahi hai... wahi!",
+      "en": "It's her... it's her!",
+      "voice": "Voices/Story/c8/15"
+    },
+    {
+      "op": "say",
+      "name": "i2",
+      "who": "player",
+      "key": "Par... ye toh koi aur hai?",
+      "en": "But... that's someone else?",
+      "voice": "Voices/Story/c8/16"
+    },
+    {
+      "op": "say",
+      "name": "i3",
+      "who": "player",
+      "key": "Doorbeen mein wo... aankh se koi aur.",
+      "en": "Her in the binoculars... someone else with my own eyes.",
+      "voice": "Voices/Story/c8/17"
+    },
+    {
+      "op": "say",
+      "name": "i4",
+      "who": "uncle",
+      "key": "Kya dekh liya, lalla?",
+      "en": "What did you see, lalla?",
+      "voice": "Voices/Story/c8/18"
+    },
+    {
+      "op": "say",
+      "name": "i5",
+      "who": "player",
+      "key": "Uncle! Wahan ek ladki hai. Doorbeen mein dikhti hai, aankh se nahi.",
+      "en": "Uncle! There's a girl. I see her in the binoculars, but not with my eyes.",
+      "voice": "Voices/Story/c8/19"
+    },
+    {
+      "op": "say",
+      "name": "i6",
+      "who": "uncle",
+      "key": "Kuch log real mein nahi hote, sirf chhalaave hote hain.",
+      "en": "Some people aren't real, they're only illusions.",
+      "voice": "Voices/Story/c8/20"
+    },
+    {
+      "op": "say",
+      "name": "i7",
+      "who": "player",
+      "key": "Matlab... wo hai hi nahi?",
+      "en": "You mean... she doesn't exist?",
+      "voice": "Voices/Story/c8/21"
+    },
+    {
+      "op": "say",
+      "name": "i8",
+      "who": "rohan",
+      "key": "Bhaiya! Kisse baat kar rahe ho? Wahan toh koi nahi hai.",
+      "en": "Bhaiya! Who are you talking to? There's no one there.",
+      "voice": "Voices/Story/c8/22"
+    },
+    {
+      "op": "say",
+      "name": "i9",
+      "who": "player",
+      "key": "Kisi se nahi. Chaliye, neeche chalte hain.",
+      "en": "No one. Come, let's head down.",
+      "voice": "Voices/Story/c8/23"
+    },
+    {
+      "op": "say",
+      "name": "z1",
+      "who": "rohan",
+      "key": "Mazaa aa gaya! Par aap kuch khoye-khoye se ho.",
+      "en": "That was great! But you seem a little lost.",
+      "voice": "Voices/Story/c8/24"
+    }
+  ]
+}

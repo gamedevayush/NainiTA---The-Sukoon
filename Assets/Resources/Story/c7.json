@@ -1,0 +1,253 @@
+{
+  "id": "c7",
+  "title": "Chapter 7 - 7.1 First Sight, 7.2 Lost in Thought (lines; put together in Chapter7.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "jassi",
+      "nameKey": "Jassi",
+      "nameEn": "Jassi",
+      "look": "m_dost",
+      "color": "#ffb45a",
+      "prop": true
+    },
+    {
+      "name": "uncle",
+      "nameKey": "Uncle",
+      "nameEn": "Uncle",
+      "look": "m_uncle",
+      "elder": true,
+      "color": "#f2b33d",
+      "prop": true
+    },
+    {
+      "name": "shreya",
+      "nameKey": "Ladki",
+      "nameEn": "The girl",
+      "look": "f_ladki",
+      "female": true,
+      "color": "#c7a6ff",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "call_7_1",
+      "who": "jassi",
+      "key": "Snow View chal! Mere dost ne doorbeen lagayi hai. Das rupaye mein Himalaya!",
+      "en": "Come to Snow View! My friend has set up binoculars. The Himalaya for ten rupees!",
+      "voice": "Voices/Story/c7/01"
+    },
+    {
+      "op": "say",
+      "name": "n7",
+      "who": "player",
+      "key": "Zakhm dheere-dheere bharte hain. Phir ek din, nazar kahin aur tik jaati hai.",
+      "en": "Wounds heal slowly. Then one day your eyes settle somewhere new.",
+      "voice": "Voices/Story/c7/02"
+    },
+    {
+      "op": "say",
+      "name": "a1",
+      "who": "jassi",
+      "key": "Pyaar-vyaar sab scam hai bhai. Himanshi ne certificate de diya.",
+      "en": "Love's a scam, brother. Himanshi gave me the certificate.",
+      "voice": "Voices/Story/c7/03"
+    },
+    {
+      "op": "say",
+      "name": "a2",
+      "who": "player",
+      "key": "Haan, pyaar-vyaar sab faltu hai.",
+      "en": "Yeah, love's all nonsense.",
+      "voice": "Voices/Story/c7/04"
+    },
+    {
+      "op": "say",
+      "name": "a3",
+      "who": "jassi",
+      "key": "Teri kabhi girlfriend bani hai?",
+      "en": "Have you ever had a girlfriend?",
+      "voice": "Voices/Story/c7/05"
+    },
+    {
+      "op": "say",
+      "name": "a4",
+      "who": "player",
+      "key": "Nahi.",
+      "en": "No.",
+      "voice": "Voices/Story/c7/06"
+    },
+    {
+      "op": "say",
+      "name": "a5",
+      "who": "jassi",
+      "key": "Toh tujhe kaise pata faltu hai?",
+      "en": "Then how do you know it's nonsense?",
+      "voice": "Voices/Story/c7/07"
+    },
+    {
+      "op": "say",
+      "name": "a6",
+      "who": "player",
+      "key": "Haan, baat toh sahi hai.",
+      "en": "Yeah, fair point.",
+      "voice": "Voices/Story/c7/08"
+    },
+    {
+      "op": "say",
+      "name": "a7",
+      "who": "jassi",
+      "key": "Ye le, doorbeen. Das rupaye mein poora Himalaya.",
+      "en": "Here, binoculars. The whole Himalaya for ten rupees.",
+      "voice": "Voices/Story/c7/09"
+    },
+    {
+      "op": "say",
+      "name": "v1",
+      "who": "player",
+      "key": "Ruk... wo kaun hai?",
+      "en": "Wait... who's that?",
+      "voice": "Voices/Story/c7/10"
+    },
+    {
+      "op": "say",
+      "name": "v2",
+      "who": "jassi",
+      "key": "Nanda Devi hai.",
+      "en": "That's Nanda Devi.",
+      "voice": "Voices/Story/c7/11"
+    },
+    {
+      "op": "say",
+      "name": "v3",
+      "who": "player",
+      "key": "Nahi. Neeche, ped ke paas.",
+      "en": "No. Down there, by the tree.",
+      "voice": "Voices/Story/c7/12"
+    },
+    {
+      "op": "say",
+      "name": "v4",
+      "who": "jassi",
+      "key": "Oho! Das rupaye mein pahad dekhne aaya tha, dil de baitha!",
+      "en": "Oho! Came to see mountains for ten rupees and lost your heart!",
+      "voice": "Voices/Story/c7/13"
+    },
+    {
+      "op": "say",
+      "name": "v5",
+      "who": "jassi",
+      "key": "Bete, hum bhi gaye the, ab tum bhi jaoge!",
+      "en": "Son, I went down that road too, now so will you!",
+      "voice": "Voices/Story/c7/14"
+    },
+    {
+      "op": "say",
+      "name": "v6",
+      "who": "player",
+      "key": "Chali gayi.",
+      "en": "She's gone.",
+      "voice": "Voices/Story/c7/15"
+    },
+    {
+      "op": "say",
+      "name": "v7",
+      "who": "jassi",
+      "key": "Aur tu yahin reh gaya. Chal, chai pila.",
+      "en": "And you're still stuck here. Come, buy me a tea.",
+      "voice": "Voices/Story/c7/16"
+    },
+    {
+      "op": "say",
+      "name": "call_7_2",
+      "who": "jassi",
+      "key": "Ghar jaake so ja. Aur haan, doorbeen ke sapne mat dekhna!",
+      "en": "Go home and sleep. And no dreaming of binoculars!",
+      "voice": "Voices/Story/c7/17"
+    },
+    {
+      "op": "say",
+      "name": "p1",
+      "who": "player",
+      "key": "Naam bhi nahi pata. Phone kise karun?",
+      "en": "I don't even know her name. Who do I call?",
+      "voice": "Voices/Story/c7/18"
+    },
+    {
+      "op": "say",
+      "name": "p2",
+      "who": "player",
+      "key": "Rakh de, Nikhil. Paagal ho gaya hai.",
+      "en": "Put it down, Nikhil. You've gone mad.",
+      "voice": "Voices/Story/c7/19"
+    },
+    {
+      "op": "say",
+      "name": "p3",
+      "who": "player",
+      "key": "Mummy, Papa... main yahan khush hone laga hoon. Maaf karna.",
+      "en": "Mummy, Papa... I'm starting to be happy here. I'm sorry.",
+      "voice": "Voices/Story/c7/20"
+    },
+    {
+      "op": "say",
+      "name": "k1",
+      "who": "uncle",
+      "key": "Maafi? Khush hone ki?",
+      "en": "Sorry? For being happy?",
+      "voice": "Voices/Story/c7/21"
+    },
+    {
+      "op": "say",
+      "name": "k2",
+      "who": "player",
+      "key": "Uncle? Aap balcony mein kaise aaye?",
+      "en": "Uncle? How did you get onto the balcony?",
+      "voice": "Voices/Story/c7/22"
+    },
+    {
+      "op": "say",
+      "name": "k3",
+      "who": "uncle",
+      "key": "Darwaza khula tha, lalla. Dil ka bhi khula rakh.",
+      "en": "The door was open, lalla. Keep your heart's open too.",
+      "voice": "Voices/Story/c7/23"
+    },
+    {
+      "op": "say",
+      "name": "k4",
+      "who": "uncle",
+      "key": "Tere mummy-papa kabhi nahi chahenge ki tu udaas rahe.",
+      "en": "Your mummy and papa would never want you to be sad.",
+      "voice": "Voices/Story/c7/24"
+    },
+    {
+      "op": "say",
+      "name": "k5",
+      "who": "player",
+      "key": "Aap unhe jaante the?",
+      "en": "Did you know them?",
+      "voice": "Voices/Story/c7/25"
+    },
+    {
+      "op": "say",
+      "name": "k6",
+      "who": "uncle",
+      "key": "Peeche dekh, chai ubal rahi hai.",
+      "en": "Look behind you, the tea's boiling over.",
+      "voice": "Voices/Story/c7/26"
+    },
+    {
+      "op": "say",
+      "name": "k7",
+      "who": "player",
+      "key": "Chai toh chadhayi hi nahi... Uncle toh aise hi gayab ho jaate hain aajkal!",
+      "en": "I never put any tea on... Uncle just vanishes like that these days!",
+      "voice": "Voices/Story/c7/27"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "c7",
+  "title": "Chapter 7 - 7.1 First Sight, 7.2 Lost in Thought (lines; put together in Chapter7.cs)",
+  "draft": true,
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {"name": "jassi", "nameKey": "Jassi", "nameEn": "Jassi", "nameHi": "जस्सी", "look": "m_dost", "color": "#ffb45a", "prop": true},
+    {"name": "uncle", "nameKey": "Uncle", "nameEn": "Uncle", "nameHi": "अंकल", "look": "m_uncle", "elder": true, "color": "#f2b33d", "prop": true},
+    {"name": "shreya", "nameKey": "Ladki", "nameEn": "The girl", "nameHi": "लड़की", "look": "f_ladki", "female": true, "color": "#c7a6ff", "prop": true}
+  ],
+  "lines": [
+    ["call_7_1", "jassi", "cheerful, on the phone", "स्नो व्यू चल! मेरे दोस्त ने दूरबीन लगाई है। दस रुपये में हिमालय!", "Snow View chal! Mere dost ne doorbeen lagayi hai. Das rupaye mein Himalaya!", "Come to Snow View! My friend has set up binoculars. The Himalaya for ten rupees!"],
+    ["n7", "player", "soft narration, lighter", "ज़ख्म धीरे-धीरे भरते हैं। फिर एक दिन, नज़र कहीं और टिक जाती है।", "Zakhm dheere-dheere bharte hain. Phir ek din, nazar kahin aur tik jaati hai.", "Wounds heal slowly. Then one day your eyes settle somewhere new."],
+    ["a1", "jassi", "mock serious", "प्यार-व्यार सब स्कैम है भाई। हिमांशी ने सर्टिफ़िकेट दे दिया।", "Pyaar-vyaar sab scam hai bhai. Himanshi ne certificate de diya.", "Love's a scam, brother. Himanshi gave me the certificate."],
+    ["a2", "player", "agreeing", "हाँ, प्यार-व्यार सब फ़ालतू है।", "Haan, pyaar-vyaar sab faltu hai.", "Yeah, love's all nonsense."],
+    ["a3", "jassi", "deadpan", "तेरी कभी गर्लफ्रेंड बनी है?", "Teri kabhi girlfriend bani hai?", "Have you ever had a girlfriend?"],
+    ["a4", "player", "caught", "नहीं।", "Nahi.", "No."],
+    ["a5", "jassi", "triumphant", "तो तुझे कैसे पता फ़ालतू है?", "Toh tujhe kaise pata faltu hai?", "Then how do you know it's nonsense?"],
+    ["a6", "player", "laughing softly", "हाँ, बात तो सही है।", "Haan, baat toh sahi hai.", "Yeah, fair point."],
+    ["a7", "jassi", "like a salesman", "ये ले, दूरबीन। दस रुपये में पूरा हिमालय।", "Ye le, doorbeen. Das rupaye mein poora Himalaya.", "Here, binoculars. The whole Himalaya for ten rupees."],
+    ["v1", "player", "breath caught", "रुक... वो कौन है?", "Ruk... wo kaun hai?", "Wait... who's that?"],
+    ["v2", "jassi", "bored guide", "नंदा देवी है।", "Nanda Devi hai.", "That's Nanda Devi."],
+    ["v3", "player", "whispering", "नहीं। नीचे, पेड़ के पास।", "Nahi. Neeche, ped ke paas.", "No. Down there, by the tree."],
+    ["v4", "jassi", "delighted", "ओहो! दस रुपये में पहाड़ देखने आया था, दिल दे बैठा!", "Oho! Das rupaye mein pahad dekhne aaya tha, dil de baitha!", "Oho! Came to see mountains for ten rupees and lost your heart!"],
+    ["v5", "jassi", "laughing, wise", "बेटे, हम भी गए थे, अब तुम भी जाओगे!", "Bete, hum bhi gaye the, ab tum bhi jaoge!", "Son, I went down that road too, now so will you!"],
+    ["v6", "player", "a little lost", "चली गई।", "Chali gayi.", "She's gone."],
+    ["v7", "jassi", "amused", "और तू यहीं रह गया। चल, चाय पिला।", "Aur tu yahin reh gaya. Chal, chai pila.", "And you're still stuck here. Come, buy me a tea."],
+    ["call_7_2", "jassi", "teasing, on the phone", "घर जाके सो जा। और हाँ, दूरबीन के सपने मत देखना!", "Ghar jaake so ja. Aur haan, doorbeen ke sapne mat dekhna!", "Go home and sleep. And no dreaming of binoculars!"],
+    ["p1", "player", "sighing", "नाम भी नहीं पता। फ़ोन किसे करूँ?", "Naam bhi nahi pata. Phone kise karun?", "I don't even know her name. Who do I call?"],
+    ["p2", "player", "scolding himself", "रख दे, निखिल। पागल हो गया है।", "Rakh de, Nikhil. Paagal ho gaya hai.", "Put it down, Nikhil. You've gone mad."],
+    ["p3", "player", "tender, guilty", "मम्मी, पापा... मैं यहाँ ख़ुश होने लगा हूँ। माफ़ करना।", "Mummy, Papa... main yahan khush hone laga hoon. Maaf karna.", "Mummy, Papa... I'm starting to be happy here. I'm sorry."],
+    ["k1", "uncle", "amused, from outside", "माफ़ी? ख़ुश होने की?", "Maafi? Khush hone ki?", "Sorry? For being happy?"],
+    ["k2", "player", "astonished", "अंकल? आप बालकनी में कैसे आए?", "Uncle? Aap balcony mein kaise aaye?", "Uncle? How did you get onto the balcony?"],
+    ["k3", "uncle", "warm", "दरवाज़ा खुला था, लल्ला। दिल का भी खुला रख।", "Darwaza khula tha, lalla. Dil ka bhi khula rakh.", "The door was open, lalla. Keep your heart's open too."],
+    ["k4", "uncle", "gentle, sure", "तेरे मम्मी-पापा कभी नहीं चाहेंगे कि तू उदास रहे।", "Tere mummy-papa kabhi nahi chahenge ki tu udaas rahe.", "Your mummy and papa would never want you to be sad."],
+    ["k5", "player", "quiet", "आप उन्हें जानते थे?", "Aap unhe jaante the?", "Did you know them?"],
+    ["k6", "uncle", "pointing past him", "पीछे देख, चाय उबल रही है।", "Peeche dekh, chai ubal rahi hai.", "Look behind you, the tea's boiling over."],
+    ["k7", "player", "baffled, then smiling", "चाय तो चढ़ाई ही नहीं... अंकल तो ऐसे ही ग़ायब हो जाते हैं आजकल!", "Chai toh chadhayi hi nahi... Uncle toh aise hi gayab ho jaate hain aajkal!", "I never put any tea on... Uncle just vanishes like that these days!"]
+  ],
+  "steps": []
+}

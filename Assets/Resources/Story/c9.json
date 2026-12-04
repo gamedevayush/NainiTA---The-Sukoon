@@ -1,0 +1,421 @@
+{
+  "id": "c9",
+  "title": "Chapter 9 - Curiosity (lines; put together in Chapter9.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "jassi",
+      "nameKey": "Jassi",
+      "nameEn": "Jassi",
+      "look": "m_dost",
+      "color": "#ffb45a",
+      "prop": true
+    },
+    {
+      "name": "shreya",
+      "nameKey": "Ladki",
+      "nameEn": "Girl",
+      "look": "f_ladki",
+      "female": true,
+      "color": "#c7a6ff",
+      "prop": true
+    },
+    {
+      "name": "ladka",
+      "nameKey": "Ladka",
+      "nameEn": "Boy",
+      "look": "m_boy_hoodie",
+      "color": "#9fd3ff",
+      "prop": true
+    },
+    {
+      "name": "saheli",
+      "nameKey": "Saheli",
+      "nameEn": "Friend",
+      "look": "f_young_denim",
+      "female": true,
+      "color": "#f7a6c8",
+      "prop": true
+    },
+    {
+      "name": "rasoiya",
+      "nameKey": "Rasoiya",
+      "nameEn": "Cook",
+      "look": "goan_mistri",
+      "color": "#e0c39a",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "call9_a",
+      "who": "jassi",
+      "key": "Bhookh lagi hai yaar. Kaladhungi Road pe aa ja, Woodland jharne ke saamne.",
+      "en": "I'm starving, man. Come to the Kaladhungi Road, opposite the Woodland falls.",
+      "voice": "Voices/Story/c9/01"
+    },
+    {
+      "op": "say",
+      "name": "call9_b",
+      "who": "jassi",
+      "key": "Pahadi Rasoi! Teri udaasi ka ilaaj bhatt ki dal se hoga.",
+      "en": "Pahadi Rasoi! We'll cure that long face of yours with bhatt dal.",
+      "voice": "Voices/Story/c9/02"
+    },
+    {
+      "op": "say",
+      "name": "n9",
+      "who": "player",
+      "key": "Uncle ne kaha tha, chhalaava hai. Mujhe saboot chahiye tha.",
+      "en": "Uncle had called her an illusion. I wanted proof.",
+      "voice": "Voices/Story/c9/03"
+    },
+    {
+      "op": "say",
+      "name": "p1",
+      "who": "jassi",
+      "key": "Ye hai asli khaana! Mandue ki roti, pahadi dal. Pehle kha, phir bol.",
+      "en": "Now this is food! Millet rotis, hill dal. Eat first, talk later.",
+      "voice": "Voices/Story/c9/04"
+    },
+    {
+      "op": "say",
+      "name": "p2",
+      "who": "player",
+      "key": "Bhookh nahi hai yaar.",
+      "en": "I'm not hungry, man.",
+      "voice": "Voices/Story/c9/05"
+    },
+    {
+      "op": "say",
+      "name": "p3",
+      "who": "jassi",
+      "key": "Bhookh nahi, neend nahi... ye bimaari main jaanta hoon. Bol, kya mangwaun?",
+      "en": "No hunger, no sleep... I know this illness. Go on, what shall I order?",
+      "voice": "Voices/Story/c9/06"
+    },
+    {
+      "op": "say",
+      "name": "o_dal",
+      "who": "jassi",
+      "key": "Bhatt ki dal! Dadi sunti toh tujhe god le leti.",
+      "en": "Bhatt dal! Grandma would have adopted you.",
+      "voice": "Voices/Story/c9/07"
+    },
+    {
+      "op": "say",
+      "name": "o_aloo",
+      "who": "jassi",
+      "key": "Aloo ke gutke, upar se jakhiya ka tadka. Waah!",
+      "en": "Aloo gutke with a jakhiya tempering on top. Lovely!",
+      "voice": "Voices/Story/c9/08"
+    },
+    {
+      "op": "say",
+      "name": "o_raita",
+      "who": "jassi",
+      "key": "Sirf raita? Phailane ke liye mangwaya hai kya?",
+      "en": "Just raita? Planning to spill the whole thing?",
+      "voice": "Voices/Story/c9/09"
+    },
+    {
+      "op": "say",
+      "name": "look",
+      "who": "jassi",
+      "key": "Gardan ghuma ke kya dhoondh raha hai? Jharna upar hai, plate neeche.",
+      "en": "What are you craning your neck for? The falls are up there, your plate's down here.",
+      "voice": "Voices/Story/c9/10"
+    },
+    {
+      "op": "say",
+      "name": "g0",
+      "who": "player",
+      "key": "Jassi... upar dekh. Jharne ke paas.",
+      "en": "Jassi... look up. By the falls.",
+      "voice": "Voices/Story/c9/11"
+    },
+    {
+      "op": "say",
+      "name": "g1",
+      "who": "jassi",
+      "key": "Himalaya yahan se nahi dikhta bhai.",
+      "en": "You can't see the Himalaya from here, brother.",
+      "voice": "Voices/Story/c9/12"
+    },
+    {
+      "op": "say",
+      "name": "g2",
+      "who": "player",
+      "key": "Wahi ladki. Bina doorbeen ke! Chhalaava nahi hai wo!",
+      "en": "The same girl. Without the binoculars! She's no illusion!",
+      "voice": "Voices/Story/c9/13"
+    },
+    {
+      "op": "say",
+      "name": "g3",
+      "who": "jassi",
+      "key": "Kaun sa chhalaava? Kya pee ke... oh. Oho!",
+      "en": "What illusion? Have you been drink... oh. Oho!",
+      "voice": "Voices/Story/c9/14"
+    },
+    {
+      "op": "say",
+      "name": "ph_take",
+      "who": "jassi",
+      "key": "O bhai, aukaat mein reh le! Bina poochhe kisi ki photo? Rakh andar.",
+      "en": "Hey brother, know your limits! A photo of someone without asking? Put it away.",
+      "voice": "Voices/Story/c9/15"
+    },
+    {
+      "op": "say",
+      "name": "ph_sorry",
+      "who": "player",
+      "key": "Haan... galat hai. Rakh diya.",
+      "en": "Yeah... that's wrong. I've put it away.",
+      "voice": "Voices/Story/c9/16"
+    },
+    {
+      "op": "say",
+      "name": "ph_keep",
+      "who": "jassi",
+      "key": "Shabaash. Photo poochh ke kheenchte hain, chhup ke nahi.",
+      "en": "Good man. You ask before you take a photo. You don't sneak one.",
+      "voice": "Voices/Story/c9/17"
+    },
+    {
+      "op": "say",
+      "name": "g4",
+      "who": "player",
+      "key": "Wo jaa rahi hai...",
+      "en": "She's leaving...",
+      "voice": "Voices/Story/c9/18"
+    },
+    {
+      "op": "say",
+      "name": "g5",
+      "who": "jassi",
+      "key": "Aaj dal thandi hi khaani padegi.",
+      "en": "We'll be eating this dal cold, then.",
+      "voice": "Voices/Story/c9/19"
+    },
+    {
+      "op": "say",
+      "name": "s1",
+      "who": "jassi",
+      "key": "Kisi ka peecha karna galat hai, samjha? Use darr lag sakta hai.",
+      "en": "Following someone is wrong, you hear? You could frighten her.",
+      "voice": "Voices/Story/c9/20"
+    },
+    {
+      "op": "say",
+      "name": "s2",
+      "who": "player",
+      "key": "Bas ye dekhna hai ki wo sach mein hai. Phir kabhi nahi.",
+      "en": "I only need to know she's real. Then never again.",
+      "voice": "Voices/Story/c9/21"
+    },
+    {
+      "op": "say",
+      "name": "s3",
+      "who": "jassi",
+      "key": "Ek baar. Aur door se.",
+      "en": "Once. And from a distance.",
+      "voice": "Voices/Story/c9/22"
+    },
+    {
+      "op": "say",
+      "name": "f1",
+      "who": "jassi",
+      "key": "Saath mein ladka hai! Meri waali dhokha de gayi, teri waali bina bane hi!",
+      "en": "There's a boy with her! Mine cheated on me, yours did it before she was even yours!",
+      "voice": "Voices/Story/c9/23"
+    },
+    {
+      "op": "say",
+      "name": "f2",
+      "who": "player",
+      "key": "Bhai hoga uska.",
+      "en": "He must be her brother.",
+      "voice": "Voices/Story/c9/24"
+    },
+    {
+      "op": "say",
+      "name": "f3",
+      "who": "jassi",
+      "key": "Haan, aur main Himalaya hoon.",
+      "en": "Sure, and I'm the Himalaya.",
+      "voice": "Voices/Story/c9/25"
+    },
+    {
+      "op": "say",
+      "name": "w_close",
+      "who": "jassi",
+      "key": "Peeche hat! Dekh legi!",
+      "en": "Back off! She'll see you!",
+      "voice": "Voices/Story/c9/26"
+    },
+    {
+      "op": "say",
+      "name": "w_turn",
+      "who": "jassi",
+      "key": "Mud rahi hai! Ruk ja!",
+      "en": "She's turning! Stand still!",
+      "voice": "Voices/Story/c9/27"
+    },
+    {
+      "op": "say",
+      "name": "w_far",
+      "who": "jassi",
+      "key": "Arre, nikal gayi! Chal thoda!",
+      "en": "Hey, we're losing them! Move a little!",
+      "voice": "Voices/Story/c9/28"
+    },
+    {
+      "op": "say",
+      "name": "w_horn",
+      "who": "jassi",
+      "key": "Horn kisne bajaya? Tune? Bewakoof!",
+      "en": "Who honked? You? Idiot!",
+      "voice": "Voices/Story/c9/29"
+    },
+    {
+      "op": "say",
+      "name": "t0",
+      "who": "jassi",
+      "key": "Dono scooty pe baith gaye! Meri scooty saamne hai, chal!",
+      "en": "They're both on a scooty! Mine's right there, come on!",
+      "voice": "Voices/Story/c9/30"
+    },
+    {
+      "op": "say",
+      "name": "t1",
+      "who": "jassi",
+      "key": "Do gaadi ka faasla rakh. Uske sheeshe mein mat dikhna.",
+      "en": "Keep two cars' distance. Stay out of her mirror.",
+      "voice": "Voices/Story/c9/31"
+    },
+    {
+      "op": "say",
+      "name": "t2",
+      "who": "player",
+      "key": "Tujhe ye sab kaise pata?",
+      "en": "How do you know all this?",
+      "voice": "Voices/Story/c9/32"
+    },
+    {
+      "op": "say",
+      "name": "t3",
+      "who": "jassi",
+      "key": "Himanshi ka bhai mere peeche aise hi aata tha.",
+      "en": "Himanshi's brother used to follow me just like this.",
+      "voice": "Voices/Story/c9/33"
+    },
+    {
+      "op": "say",
+      "name": "t4",
+      "who": "jassi",
+      "key": "Teri kabhi girlfriend bani hai?",
+      "en": "Have you ever had a girlfriend?",
+      "voice": "Voices/Story/c9/34"
+    },
+    {
+      "op": "say",
+      "name": "t5",
+      "who": "player",
+      "key": "Road dekhne de... haan haan, baat toh sahi hai.",
+      "en": "Let me watch the road... yeah, yeah, fair point.",
+      "voice": "Voices/Story/c9/35"
+    },
+    {
+      "op": "say",
+      "name": "e1",
+      "who": "jassi",
+      "key": "Ruk ruk... wo ladka toh doosri ladki se milne aaya hai!",
+      "en": "Wait, wait... that boy's here to meet another girl!",
+      "voice": "Voices/Story/c9/36"
+    },
+    {
+      "op": "say",
+      "name": "e2",
+      "who": "player",
+      "key": "Matlab... dost hai bas?",
+      "en": "So... he's only a friend?",
+      "voice": "Voices/Story/c9/37"
+    },
+    {
+      "op": "say",
+      "name": "e3",
+      "who": "jassi",
+      "key": "Tu muskura raha hai! Kisi aur ki dosti pe! Paagal.",
+      "en": "You're smiling! Over somebody else's friendship! Lunatic.",
+      "voice": "Voices/Story/c9/38"
+    },
+    {
+      "op": "say",
+      "name": "e4",
+      "who": "player",
+      "key": "Sach mein hai wo. Ab kabhi peecha nahi karunga.",
+      "en": "She's real. I'll never follow her again.",
+      "voice": "Voices/Story/c9/39"
+    },
+    {
+      "op": "say",
+      "name": "e5",
+      "who": "jassi",
+      "key": "Agli baar naam poochhna. Seedha, saamne se.",
+      "en": "Next time, ask her name. Straight, to her face.",
+      "voice": "Voices/Story/c9/40"
+    },
+    {
+      "op": "choice",
+      "name": "order",
+      "flag": "c9_order",
+      "key": "Kya khaoge?",
+      "en": "What will you eat?",
+      "opts": [
+        {
+          "key": "Bhatt ki dal",
+          "en": "Bhatt dal",
+          "v": "dal",
+          "go": "dal"
+        },
+        {
+          "key": "Aloo ke gutke",
+          "en": "Aloo gutke",
+          "v": "aloo",
+          "go": "aloo"
+        },
+        {
+          "key": "Bas raita",
+          "en": "Just raita",
+          "v": "raita",
+          "go": "raita"
+        }
+      ]
+    },
+    {
+      "op": "choice",
+      "name": "photo",
+      "flag": "c9_photo",
+      "key": "Phone haath mein hai...",
+      "en": "The phone is in your hand...",
+      "opts": [
+        {
+          "key": "Photo kheench lo",
+          "en": "Take her photo",
+          "v": "take",
+          "go": "take"
+        },
+        {
+          "key": "Phone jeb mein rakh lo",
+          "en": "Put the phone away",
+          "v": "keep",
+          "go": "keep"
+        }
+      ]
+    }
+  ]
+}

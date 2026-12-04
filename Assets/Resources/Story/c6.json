@@ -1,0 +1,341 @@
+{
+  "id": "c6",
+  "title": "Chapter 6 - 6.1 Breaking Point, 6.2 The Edge (lines; put together in Chapter6.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "jassi",
+      "nameKey": "Jassi",
+      "nameEn": "Jassi",
+      "look": "m_dost",
+      "color": "#ffb45a",
+      "prop": true
+    },
+    {
+      "name": "himanshi",
+      "nameKey": "Himanshi",
+      "nameEn": "Himanshi",
+      "look": "f_dost_gf",
+      "female": true,
+      "color": "#ff9ecb",
+      "prop": true
+    },
+    {
+      "name": "uncle",
+      "nameKey": "Uncle",
+      "nameEn": "Uncle",
+      "look": "m_uncle",
+      "elder": true,
+      "color": "#f2b33d",
+      "prop": true
+    },
+    {
+      "name": "mummy",
+      "nameKey": "Mummy",
+      "nameEn": "Mum",
+      "look": "f_mummy",
+      "female": true,
+      "color": "#ffb3c7",
+      "prop": true
+    },
+    {
+      "name": "papa",
+      "nameKey": "Papa",
+      "nameEn": "Dad",
+      "look": "m_papa",
+      "color": "#8fc7ff",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "call_6_1a",
+      "who": "himanshi",
+      "key": "Nikhil! Jassi ne bahut pee li hai. Lovers Point pe akela baitha hai.",
+      "en": "Nikhil! Jassi's had too much to drink. He's sitting alone at Lovers Point.",
+      "voice": "Voices/Story/c6/01"
+    },
+    {
+      "op": "say",
+      "name": "call_6_1b",
+      "who": "himanshi",
+      "key": "Usne mera phone padh liya. Please, jaldi aao.",
+      "en": "He read my phone. Please, come quickly.",
+      "voice": "Voices/Story/c6/02"
+    },
+    {
+      "op": "say",
+      "name": "n6",
+      "who": "player",
+      "key": "Us raat pehli baar laga ki khona meri aadat ban gayi hai.",
+      "en": "That night, for the first time, losing felt like a habit of mine.",
+      "voice": "Voices/Story/c6/03"
+    },
+    {
+      "op": "say",
+      "name": "f1",
+      "who": "jassi",
+      "key": "Aa gaya? Mera bhai! Mera best friend!",
+      "en": "You came? My brother! My best friend!",
+      "voice": "Voices/Story/c6/04"
+    },
+    {
+      "op": "say",
+      "name": "f2",
+      "who": "player",
+      "key": "Jassi, ghar chal. Tune pee rakhi hai.",
+      "en": "Jassi, come home. You've been drinking.",
+      "voice": "Voices/Story/c6/05"
+    },
+    {
+      "op": "say",
+      "name": "f3",
+      "who": "jassi",
+      "key": "Aaj tune apni aukaat dikha di!",
+      "en": "Today you showed what you really are!",
+      "voice": "Voices/Story/c6/06"
+    },
+    {
+      "op": "say",
+      "name": "f4",
+      "who": "player",
+      "key": "Mere jawab padh le. Maine kuch galat nahi kiya.",
+      "en": "Read my replies. I did nothing wrong.",
+      "voice": "Voices/Story/c6/07"
+    },
+    {
+      "op": "say",
+      "name": "f5",
+      "who": "himanshi",
+      "key": "Jassi, ruk jao! Galti meri thi!",
+      "en": "Jassi, stop! It was my fault!",
+      "voice": "Voices/Story/c6/08"
+    },
+    {
+      "op": "say",
+      "name": "f6",
+      "who": "jassi",
+      "key": "Chup! Dono chup!",
+      "en": "Quiet! Both of you!",
+      "voice": "Voices/Story/c6/09"
+    },
+    {
+      "op": "say",
+      "name": "b1",
+      "who": "jassi",
+      "key": "Maine tujhe apna ghat diya!",
+      "en": "I gave you my ghat!",
+      "voice": "Voices/Story/c6/10"
+    },
+    {
+      "op": "say",
+      "name": "b2",
+      "who": "player",
+      "key": "Main tujhe nahi maarunga, Jassi!",
+      "en": "I won't hit you, Jassi!",
+      "voice": "Voices/Story/c6/11"
+    },
+    {
+      "op": "say",
+      "name": "b3",
+      "who": "jassi",
+      "key": "Apni Maggi! Apni raatein! Sab diya!",
+      "en": "My Maggi! My nights! I gave you everything!",
+      "voice": "Voices/Story/c6/12"
+    },
+    {
+      "op": "say",
+      "name": "b4",
+      "who": "jassi",
+      "key": "Maar na! Maarta kyun nahi?",
+      "en": "Hit me! Why won't you hit me?",
+      "voice": "Voices/Story/c6/13"
+    },
+    {
+      "op": "say",
+      "name": "b5",
+      "who": "player",
+      "key": "Kyunki tu mera dost hai!",
+      "en": "Because you're my friend!",
+      "voice": "Voices/Story/c6/14"
+    },
+    {
+      "op": "say",
+      "name": "g1",
+      "who": "jassi",
+      "key": "Papa gaye... ab Himanshi... aur tu bhi.",
+      "en": "Papa's gone... now Himanshi... and you too.",
+      "voice": "Voices/Story/c6/15"
+    },
+    {
+      "op": "say",
+      "name": "g2",
+      "who": "player",
+      "key": "Main yahin hoon.",
+      "en": "I'm right here.",
+      "voice": "Voices/Story/c6/16"
+    },
+    {
+      "op": "say",
+      "name": "g3",
+      "who": "jassi",
+      "key": "Ja. Chala ja yahan se.",
+      "en": "Go. Get away from here.",
+      "voice": "Voices/Story/c6/17"
+    },
+    {
+      "op": "say",
+      "name": "g4",
+      "who": "himanshi",
+      "key": "Main ise ghar chhod dungi. Tum jao.",
+      "en": "I'll take him home. You go.",
+      "voice": "Voices/Story/c6/18"
+    },
+    {
+      "op": "say",
+      "name": "e0",
+      "who": "player",
+      "key": "Usne kaha, chala ja. Main chalta gaya.",
+      "en": "He said go. So I kept walking.",
+      "voice": "Voices/Story/c6/19"
+    },
+    {
+      "op": "say",
+      "name": "m1",
+      "who": "mummy",
+      "key": "Beta, khaana kha liya?",
+      "en": "Son, have you eaten?",
+      "voice": "Voices/Story/c6/20"
+    },
+    {
+      "op": "say",
+      "name": "m2",
+      "who": "papa",
+      "key": "Raasta lamba ho toh dheere chalna. Par ruk mat jaana.",
+      "en": "If the road is long, go slowly. But don't stop.",
+      "voice": "Voices/Story/c6/21"
+    },
+    {
+      "op": "say",
+      "name": "bd",
+      "who": "",
+      "key": "Board pe likha hai: Zindagi anmol hai.",
+      "en": "The board reads: Life is precious."
+    },
+    {
+      "op": "say",
+      "name": "e1",
+      "who": "player",
+      "key": "Sab chale jaate hain.",
+      "en": "Everyone leaves.",
+      "voice": "Voices/Story/c6/22"
+    },
+    {
+      "op": "say",
+      "name": "u1",
+      "who": "uncle",
+      "key": "Abe o! Kya kar raha hai yahan? Raat ho gayi hai, thand lag jaayegi!",
+      "en": "Hey, you! What are you doing here? It's night, you'll catch a cold!",
+      "voice": "Voices/Story/c6/23"
+    },
+    {
+      "op": "say",
+      "name": "e2",
+      "who": "player",
+      "key": "Uncle? Aap yahan?",
+      "en": "Uncle? You, here?",
+      "voice": "Voices/Story/c6/24"
+    },
+    {
+      "op": "say",
+      "name": "u2",
+      "who": "uncle",
+      "key": "Tehelne nikla tha. Idhar aa, sadak ki taraf. Mere ghutne dukhte hain.",
+      "en": "I was out for a walk. Come here, towards the road. My knees hurt.",
+      "voice": "Voices/Story/c6/25"
+    },
+    {
+      "op": "say",
+      "name": "e3",
+      "who": "player",
+      "key": "Jisse dil lagaata hoon, wahi chala jaata hai.",
+      "en": "Whoever I grow close to leaves.",
+      "voice": "Voices/Story/c6/26"
+    },
+    {
+      "op": "say",
+      "name": "u3",
+      "who": "uncle",
+      "key": "Dukh bada hai, lalla. Par tu usse bada hai.",
+      "en": "The grief is big, lalla. But you are bigger.",
+      "voice": "Voices/Story/c6/27"
+    },
+    {
+      "op": "say",
+      "name": "u4",
+      "who": "uncle",
+      "key": "Jheel dekhi hai? Baarish mein maili ho jaati hai. Do din mein phir saaf.",
+      "en": "Seen the lake? Rain makes it muddy. In two days it's clear again.",
+      "voice": "Voices/Story/c6/28"
+    },
+    {
+      "op": "say",
+      "name": "u5",
+      "who": "uncle",
+      "key": "Paani wahi rehta hai. Bas mitti baith jaati hai.",
+      "en": "The water stays the same. Only the mud settles.",
+      "voice": "Voices/Story/c6/29"
+    },
+    {
+      "op": "say",
+      "name": "e4",
+      "who": "player",
+      "key": "Aur agar Jassi na maane?",
+      "en": "And if Jassi won't come round?",
+      "voice": "Voices/Story/c6/30"
+    },
+    {
+      "op": "say",
+      "name": "u6",
+      "who": "uncle",
+      "key": "Toh chai leke jaana. Chai se bade-bade maan jaate hain.",
+      "en": "Then take him some tea. Tea has won over tougher men.",
+      "voice": "Voices/Story/c6/31"
+    },
+    {
+      "op": "say",
+      "name": "u7",
+      "who": "uncle",
+      "key": "Aur mann bhaari ho toh akele mat baithna. Kisi ko phone kar lena, raat ho ya din.",
+      "en": "And when your heart is heavy, don't sit alone. Call someone, day or night.",
+      "voice": "Voices/Story/c6/32"
+    },
+    {
+      "op": "say",
+      "name": "u8",
+      "who": "uncle",
+      "key": "Chal, ghar ja. Kal ki dhoop acchi hogi.",
+      "en": "Go on home. Tomorrow's sun will be good.",
+      "voice": "Voices/Story/c6/33"
+    },
+    {
+      "op": "say",
+      "name": "e5",
+      "who": "player",
+      "key": "Thank you, Unc... phir gayab.",
+      "en": "Thank you, Unc... gone again.",
+      "voice": "Voices/Story/c6/34"
+    },
+    {
+      "op": "say",
+      "name": "e6",
+      "who": "player",
+      "key": "Kal. Chai.",
+      "en": "Tomorrow. Tea.",
+      "voice": "Voices/Story/c6/35"
+    }
+  ]
+}

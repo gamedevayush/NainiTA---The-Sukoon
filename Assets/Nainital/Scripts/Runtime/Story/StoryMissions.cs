@@ -31,6 +31,15 @@ namespace Nainital
             Chapter0.Build(chain);
             Chapter1.Build(chain);
             Chapter2.Build(chain);
+            Chapter3.Build(chain);   // with 2.G Saving Up
+            Chapter4.Build(chain);
+            Chapter5.Build(chain);
+            Chapter6.Build(chain);    // 6.1, 6.2
+            Chapter6b.Build(chain);   // 6.3 - 6.7
+            Chapter7.Build(chain);
+            Chapter8.Build(chain);
+            Chapter9.Build(chain);
+            Chapter10.Build(chain);
             into.AddRange(chain);
             Debug.Log($"[Nainital] story: {chain.Count} missions, next = {(Next != null ? Next.id : "none")}");
         }

@@ -118,7 +118,38 @@ namespace Nainital.EditorTools
             ("m_rental",   "m_rental",      "m_rental",   HumanoidRig.BodyType.Man,    "Bunty",    1.74f),
             ("m_rto",      "m_rto",         "m_rto",      HumanoidRig.BodyType.Man,    "Babu ji",  1.68f),
             ("m_examiner", "m_man_flannel", "m_man_flannel", HumanoidRig.BodyType.Man, "Examiner", 1.76f),
+            // Chapters 3-10 (4 Dec 2026): Jassi, Himanshi, Shreya
+            ("m_dost",     "m_dost",        "m_dost",     HumanoidRig.BodyType.Man,    "Jassi",    1.74f),
+            ("f_dost_gf",  "f_dost_gf",     "f_dost_gf",  HumanoidRig.BodyType.Woman,  "Himanshi", 1.62f),
+            ("f_ladki",    "f_ladki",       "f_ladki",    HumanoidRig.BodyType.Woman,  "Shreya",   1.64f),
         };
+
+        /// <summary>Only the three friends of chapters 3-10, added to the library; every other prefab stays as it is.
+        /// Batch / bridge: call CharacterLibraryBuilder.AddFriends.</summary>
+        public static void AddFriends()
+        {
+            AssetDatabase.Refresh();
+            var lib = AssetDatabase.LoadAssetAtPath<CharacterLibrary>(LibraryPath);
+            if (!lib) { Debug.LogWarning("[Nainital] character library missing: run 4. Import rigged characters"); return; }
+            var entries = new List<CharacterLibrary.Entry>(lib.entries);
+            int made = 0;
+            foreach (var c in StoryCast)
+            {
+                if (c.id != "m_dost" && c.id != "f_dost_gf" && c.id != "f_ladki") continue;
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{Dir}/Models/{c.fbx}.fbx");
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dir}/Textures/{c.tex}.jpg");
+                if (!model || !texture) { Debug.LogWarning($"[Nainital] character {c.id}: missing model or texture, skipped"); continue; }
+                var prefab = MakePrefab(c.id, model, new[] { MakeMaterial(c.id, texture) });
+                if (!prefab) continue;
+                entries.RemoveAll(x => x.id == c.id);
+                entries.Add(new CharacterLibrary.Entry { id = c.id, displayName = c.name, prefab = prefab, bodyType = c.type, height = c.height, weight = 0f });
+                made++;
+            }
+            lib.entries = entries.ToArray();
+            EditorUtility.SetDirty(lib);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Nainital] character library: {made}/3 friends added ({entries.Count} in all)");
+        }
 
         static List<CharacterLibrary.Entry> StoryEntries()
         {

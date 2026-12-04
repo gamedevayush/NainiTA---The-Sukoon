@@ -1,0 +1,423 @@
+{
+  "id": "c3",
+  "title": "2.G Saving Up (cab fares) and Chapter 3 - The Boat Rescue (lines; put together in Chapter3.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "jassi",
+      "nameKey": "Jassi",
+      "nameEn": "Jassi",
+      "look": "m_dost",
+      "color": "#ffb45a",
+      "prop": true
+    },
+    {
+      "name": "dhanu",
+      "nameKey": "Dhanu",
+      "nameEn": "Dhanu",
+      "look": "goan_kuli",
+      "color": "#b9c7d6",
+      "prop": true
+    },
+    {
+      "name": "rohan",
+      "nameKey": "Rohan",
+      "nameEn": "Rohan",
+      "look": "m_man_flannel",
+      "color": "#9fd3ff",
+      "prop": true
+    },
+    {
+      "name": "neha",
+      "nameKey": "Neha",
+      "nameEn": "Neha",
+      "look": "f_young_hoodie",
+      "female": true,
+      "color": "#f7a6c8",
+      "prop": true
+    },
+    {
+      "name": "sharma",
+      "nameKey": "Sharma ji",
+      "nameEn": "Sharma ji",
+      "look": "m_hotel",
+      "color": "#ffd27a",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "call_save1",
+      "who": "sharma",
+      "key": "Nikhil, hotel ki taxi ab tum hi chalao. Jahan sawari dikhe, baitha lo.",
+      "en": "Nikhil, you drive the hotel's taxi now. Wherever you see a passenger, pick them up.",
+      "voice": "Voices/Story/c3/01"
+    },
+    {
+      "op": "say",
+      "name": "call_save2",
+      "who": "sharma",
+      "key": "Thode paise jodo beta. Dus hazaar ho jaayein toh ghat pe bada kaam dilwata hoon.",
+      "en": "Save a little, son. Once you have ten thousand, I'll get you bigger work at the ghat.",
+      "voice": "Voices/Story/c3/02"
+    },
+    {
+      "op": "say",
+      "name": "cab_ask_m",
+      "who": "rohan",
+      "key": "Bhaiya, taxi khaali hai? Zara jaldi chhod do.",
+      "en": "Bhaiya, is the taxi free? Drop me quickly, please.",
+      "voice": "Voices/Story/c3/03"
+    },
+    {
+      "op": "say",
+      "name": "cab_ask_f",
+      "who": "neha",
+      "key": "Suniye, taxi milegi? Paise ki tension mat lena.",
+      "en": "Excuse me, can I get a taxi? Don't worry about the money.",
+      "voice": "Voices/Story/c3/04"
+    },
+    {
+      "op": "say",
+      "name": "cab_end_m",
+      "who": "rohan",
+      "key": "Bas bas, yahin rok do. Ye lo, poore paise.",
+      "en": "That's it, stop right here. Here, the full fare.",
+      "voice": "Voices/Story/c3/05"
+    },
+    {
+      "op": "say",
+      "name": "cab_end_f",
+      "who": "neha",
+      "key": "Thank you! Kitne aaram se chalate ho.",
+      "en": "Thank you! You drive so smoothly.",
+      "voice": "Voices/Story/c3/06"
+    },
+    {
+      "op": "say",
+      "name": "cab_bump_m",
+      "who": "rohan",
+      "key": "Arre dheere! Haddi todoge kya?",
+      "en": "Hey, slow down! Trying to break my bones?",
+      "voice": "Voices/Story/c3/07"
+    },
+    {
+      "op": "say",
+      "name": "cab_bump_f",
+      "who": "neha",
+      "key": "Sambhal ke bhaiya! Mera phone gir gaya.",
+      "en": "Careful, bhaiya! I dropped my phone.",
+      "voice": "Voices/Story/c3/08"
+    },
+    {
+      "op": "say",
+      "name": "save1",
+      "who": "player",
+      "key": "Dus hazaar! Papa hote toh kehte, pehle mithaai.",
+      "en": "Ten thousand! Papa would have said: sweets first.",
+      "voice": "Voices/Story/c3/09"
+    },
+    {
+      "op": "say",
+      "name": "save2",
+      "who": "player",
+      "key": "Mithaai bhi khaunga Papa. Vaada.",
+      "en": "I'll have the sweets too, Papa. Promise.",
+      "voice": "Voices/Story/c3/10"
+    },
+    {
+      "op": "say",
+      "name": "call_ghat1",
+      "who": "sharma",
+      "key": "Shabaash! Ek tourist Flats mein naav dhoondh raha hai. Use Mallital ghat le jaao.",
+      "en": "Well done! There's a tourist on the Flats looking for a boat. Take him to the Mallital ghat.",
+      "voice": "Voices/Story/c3/11"
+    },
+    {
+      "op": "say",
+      "name": "call_ghat2",
+      "who": "sharma",
+      "key": "Aur haan, ghat pe Jassi naam ka ladka hai. Thoda tedha hai, sambhal ke.",
+      "en": "And yes, there's a boy called Jassi at the ghat. A bit prickly - mind yourself.",
+      "voice": "Voices/Story/c3/12"
+    },
+    {
+      "op": "say",
+      "name": "n3",
+      "who": "player",
+      "key": "Kehte hain, paani sabko ek nazar se dekhta hai. Ghat waale nahi dekhte the.",
+      "en": "They say water sees everyone the same way. The men at the ghat didn't.",
+      "voice": "Voices/Story/c3/13"
+    },
+    {
+      "op": "say",
+      "name": "r1",
+      "who": "rohan",
+      "key": "Bhaiya, boating kahan hoti hai? Sab alag-alag daam bata rahe hain.",
+      "en": "Bhaiya, where do we go boating? Everyone quotes a different price.",
+      "voice": "Voices/Story/c3/14"
+    },
+    {
+      "op": "say",
+      "name": "nik_r1",
+      "who": "player",
+      "key": "Chaliye, main ghat tak le chalta hoon. Sahi daam mein karwa dunga.",
+      "en": "Come, I'll walk you to the ghat. I'll get you a fair price.",
+      "voice": "Voices/Story/c3/15"
+    },
+    {
+      "op": "say",
+      "name": "r_walk1",
+      "who": "rohan",
+      "key": "Aap yahin ke ho?",
+      "en": "Are you from here?",
+      "voice": "Voices/Story/c3/16"
+    },
+    {
+      "op": "say",
+      "name": "nik_walk1",
+      "who": "player",
+      "key": "Ban raha hoon.",
+      "en": "I'm getting there.",
+      "voice": "Voices/Story/c3/17"
+    },
+    {
+      "op": "say",
+      "name": "r_walk2",
+      "who": "rohan",
+      "key": "Phir toh naav ka asli daam pata hoga!",
+      "en": "Then you must know the real price of a boat!",
+      "voice": "Voices/Story/c3/18"
+    },
+    {
+      "op": "say",
+      "name": "j1",
+      "who": "jassi",
+      "key": "Lo, aa gaya hotel waala dalaal. Ab ghat pe bhi commission khaoge?",
+      "en": "Look, the hotel's middleman is here. Want a cut of the ghat too?",
+      "voice": "Voices/Story/c3/19"
+    },
+    {
+      "op": "say",
+      "name": "j_chup",
+      "who": "jassi",
+      "key": "Haan, chup hi raho. Yahan sirf naav waale bolte hain.",
+      "en": "Yes, stay quiet. Only boatmen talk here.",
+      "voice": "Voices/Story/c3/20"
+    },
+    {
+      "op": "say",
+      "name": "j_rasta",
+      "who": "jassi",
+      "key": "Raasta? Ghat sabko dikhta hai. Andhe thodi hain.",
+      "en": "The way? Everyone can see the ghat. They're not blind.",
+      "voice": "Voices/Story/c3/21"
+    },
+    {
+      "op": "say",
+      "name": "j_biz",
+      "who": "jassi",
+      "key": "Mujhe business mat sikha. Baap-dada ka ghat hai ye.",
+      "en": "Don't teach me business. This ghat was my father's and his father's.",
+      "voice": "Voices/Story/c3/22"
+    },
+    {
+      "op": "say",
+      "name": "r2",
+      "who": "rohan",
+      "key": "Arre ladna band karo bhai, humein bas naav chahiye!",
+      "en": "Stop fighting, man - we just want a boat!",
+      "voice": "Voices/Story/c3/23"
+    },
+    {
+      "op": "say",
+      "name": "j2",
+      "who": "jassi",
+      "key": "Aaiye saahab, baithiye. Aapse kya ladaai.",
+      "en": "Come, sir, have a seat. I've no quarrel with you.",
+      "voice": "Voices/Story/c3/24"
+    },
+    {
+      "op": "say",
+      "name": "e1",
+      "who": "jassi",
+      "key": "Dekha us ladke ko? Do din aaye hue nahi, aur saare tourist uske peeche.",
+      "en": "See that boy? Barely here two days, and every tourist follows him.",
+      "voice": "Voices/Story/c3/25"
+    },
+    {
+      "op": "say",
+      "name": "e2",
+      "who": "dhanu",
+      "key": "Mehnat karta hai yaar. Akela hai. Sunte hain maa-baap nahi rahe.",
+      "en": "He works hard, man. He's alone. They say his parents are gone.",
+      "voice": "Voices/Story/c3/26"
+    },
+    {
+      "op": "say",
+      "name": "e3",
+      "who": "jassi",
+      "key": "Toh? Mera ghar bhi isi paani se chalta hai. Dekhna, ek din khud bhaag jayega.",
+      "en": "So? My home runs on this water too. You'll see, he'll run off one day.",
+      "voice": "Voices/Story/c3/27"
+    },
+    {
+      "op": "say",
+      "name": "seen",
+      "who": "jassi",
+      "key": "Kaan lagaye khada hai kya? Chal, nikal!",
+      "en": "Eavesdropping, are you? Go on, get lost!",
+      "voice": "Voices/Story/c3/28"
+    },
+    {
+      "op": "say",
+      "name": "nik_e",
+      "who": "player",
+      "key": "Akela hoon... par bhaagne waala nahi.",
+      "en": "I'm alone... but I'm not the kind who runs.",
+      "voice": "Voices/Story/c3/29"
+    },
+    {
+      "op": "say",
+      "name": "call_next",
+      "who": "sharma",
+      "key": "Kal waale tourist phir naav lenge. Subah ghat pe ek nazar maar lena.",
+      "en": "Those tourists want a boat again. Look in at the ghat in the morning.",
+      "voice": "Voices/Story/c3/30"
+    },
+    {
+      "op": "say",
+      "name": "wd1",
+      "who": "dhanu",
+      "key": "Jassi sawari leke nikla hai. Aaj hawa tez hai.",
+      "en": "Jassi's out with passengers. The wind's strong today.",
+      "voice": "Voices/Story/c3/31"
+    },
+    {
+      "op": "say",
+      "name": "w1",
+      "who": "neha",
+      "key": "Bhaiya, naav bahut hil rahi hai... aage dekhiye na!",
+      "en": "Bhaiya, the boat's rocking a lot... watch where you're going!",
+      "voice": "Voices/Story/c3/32"
+    },
+    {
+      "op": "say",
+      "name": "w2",
+      "who": "jassi",
+      "key": "Kuch nahi madam, main bachpan se... aah!",
+      "en": "It's nothing, madam, since I was a kid I've... aah!",
+      "voice": "Voices/Story/c3/33"
+    },
+    {
+      "op": "say",
+      "name": "w3",
+      "who": "neha",
+      "key": "Arre! Wo gir gaya! Koi bachao!",
+      "en": "He fell in! Somebody help!",
+      "voice": "Voices/Story/c3/34"
+    },
+    {
+      "op": "say",
+      "name": "nik_w",
+      "who": "player",
+      "key": "Jassi!",
+      "en": "Jassi!",
+      "voice": "Voices/Story/c3/35"
+    },
+    {
+      "op": "say",
+      "name": "help1",
+      "who": "jassi",
+      "key": "Bachao! Paer mein nas chadh gayi!",
+      "en": "Help! My leg's cramped up!",
+      "voice": "Voices/Story/c3/36"
+    },
+    {
+      "op": "say",
+      "name": "help2",
+      "who": "jassi",
+      "key": "Main... main doob raha hoon...",
+      "en": "I'm... I'm going under...",
+      "voice": "Voices/Story/c3/37"
+    },
+    {
+      "op": "say",
+      "name": "nik_got",
+      "who": "player",
+      "key": "Pakad liya! Saans lo, main hoon.",
+      "en": "Got you! Breathe, I'm here.",
+      "voice": "Voices/Story/c3/38"
+    },
+    {
+      "op": "say",
+      "name": "a1",
+      "who": "jassi",
+      "key": "Tu... tu kood gaya? Mere liye?",
+      "en": "You... you jumped in? For me?",
+      "voice": "Voices/Story/c3/39"
+    },
+    {
+      "op": "say",
+      "name": "nik_a1",
+      "who": "player",
+      "key": "Paani mein naam thodi poochhte hain.",
+      "en": "You don't ask for names in the water.",
+      "voice": "Voices/Story/c3/40"
+    },
+    {
+      "op": "say",
+      "name": "a2",
+      "who": "jassi",
+      "key": "Main tere baare mein kya-kya bolta raha... maaf kar de yaar.",
+      "en": "All the things I said about you... forgive me, man.",
+      "voice": "Voices/Story/c3/41"
+    },
+    {
+      "op": "say",
+      "name": "nik_a2",
+      "who": "player",
+      "key": "Chai pila de, hisaab barabar.",
+      "en": "Buy me a tea and we're even.",
+      "voice": "Voices/Story/c3/42"
+    },
+    {
+      "op": "say",
+      "name": "a3",
+      "who": "jassi",
+      "key": "Jassi naam hai mera. Number le le. Aaj se tera ghat, mera ghat.",
+      "en": "My name's Jassi. Take my number. From today my ghat is yours.",
+      "voice": "Voices/Story/c3/43"
+    },
+    {
+      "op": "choice",
+      "name": "taunt",
+      "flag": "c3_taunt",
+      "key": "Jassi ko kya jawab doge?",
+      "en": "What do you say to Jassi?",
+      "opts": [
+        {
+          "key": "Chup raho",
+          "en": "Stay quiet",
+          "v": "chup",
+          "go": "chup"
+        },
+        {
+          "key": "Main bas raasta dikha raha hoon",
+          "en": "I'm only showing them the way",
+          "v": "rasta",
+          "go": "rasta"
+        },
+        {
+          "key": "Tum naav chalao, main grahak laata hoon",
+          "en": "You row, I bring the customers",
+          "v": "biz",
+          "go": "biz"
+        }
+      ]
+    }
+  ]
+}

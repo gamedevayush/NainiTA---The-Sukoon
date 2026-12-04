@@ -61,7 +61,7 @@ personality / age / background, when and how the Boss reveal comes, Tower 360 re
 | 1 Naya Kaam | 1.1 Rooms for Tourists, 1.2 Wheels for Hire, 1.3 Paperwork, 1.4 Car Test, 1.5 Scooty Test + repeat jobs (tourist, rental) | **built (29 Nov 2026)**, played in the editor except driving the tests through |
 | 2 Learn the City | 2.1 Sightseeing Rounds | **built (29 Nov 2026)**; played up to the car at the hotel (pump, pick-up, stops, pay not driven yet) |
 | 2 Learn the City | 2.2 Fun at Tower 360 (go-kart race + bumping cars) | **built and played in the editor (4 Dec 2026)** with the rides on the test autopilot; a race by hand not yet |
-| 2 (rest) - 10 | 2.3 ... 10.4 | not started |
+| 2.G - 10 | 2.G Saving Up, 3.1 ... 10.4 (28 missions) | **written and in the chain (4 Dec 2026)**, draft voices; mostly not played by a person yet - see "Chapters 2.G to 10" at the end |
 
 **Mission hours (2 Dec 2026, owner: "aadhi raat me bhi mission allow hore hain")**: `Missions/MissionHours.cs` - 1.1 8 AM-8 PM,
 tourist job 7 AM-9 PM, 1.2 / rental job 9 AM-7 PM, 1.3 ARTO 10 AM-5 PM, 1.4 / 1.5 tests 10 AM-4 PM, 2.1 tour 7 AM-4 PM.
@@ -272,3 +272,56 @@ Decided here (change freely):
 - After 2.2 both are rides for anyone: race Rs 150 (prize 1st Rs 200, 2nd Rs 100), bumping Rs 100.
 - Boredom check: talk ~15 s (skippable), race ~45 s, bumping 60 s; no waiting, no walking more than ~20 m between parts.
 - Lines: Tools/story/scenes/c2_park.json (9, voiced, checked with speech-to-text).
+
+## Chapters 2.G to 10 (4 Dec 2026, second PC; owner: "tum aage ke missions bnaao..phir correction baad me krenge")
+
+Every mission of the bible's section B from 2.G on, with decisions made for him where section D was open. He corrects them
+later. 6.3-6.7 stay five missions (his 26 Nov decision). Nothing here needs Build World: stalls, tables, vehicles and people are
+made at run time on ground found by `StoryKit.Spot`.
+
+| Mission | Where | What the player does |
+|---|---|---|
+| 2.G Saving Up | the whole town | Cab fares at kerbs (E, or the horn from the taxi) and the old jobs till he has Rs 10,000 (`Chapter3.SavingGoal`) |
+| 3.1 Bad Blood at the Ghat | Bandstand, Mallital ghat | Walks a tourist over, answers Jassi's taunt (choice), overhears him from a distance |
+| 3.2 Man Overboard | Naini Lake | Swims out to Jassi, grabs him, tows him in, both against a timer |
+| 4.1 Night Ride | Mallital to Tallital | Rides the scooty with Jassi behind, the talk on the way |
+| 4.2 Maggi with a View | Lover's Point | Rides up, orders, seated talk about their parents |
+| 4.3 Rooftop Nights | Lake Breeze Cafe | Order-memory game, three rounds |
+| 4.4 Back Lanes | Bada Bazar, Tibetan Market, Naina Devi, Tashi's | Runs from the kite aunty, haggles, rings the bell, momos |
+| 4.5 Bus Day | BD Pandey to Eco Cave | Tickets, the bus, a timed photo of Jassi |
+| 4.6 His Girl | ghat bench | Seated talk; the running joke begins |
+| 5.1 Khurpatal Getaway | bus, Khurpatal | Stone skipping, tea, Himanshi's phone messages (choices) |
+| 5.2 Caught | Mallital ghat | Flashback without Nikhil; three life jackets, colder answers each time |
+| 6.1 Breaking Point | Lover's Point, night | A minute of dodging; hitting Jassi is not possible |
+| 6.2 The Edge | by the Suicide Point board | Cutscene; Uncle talks him round and he goes home |
+| 6.3 Two Cups of Tea | ghat to St. Francis Church | Brings tea, then a silent cab ride |
+| 6.4 Wrong Left | Naini Lake | Rows two tourists, Jassi coaches badly |
+| 6.5 Where Is Golu? | round the Flats | Three clues, finds the boy, walks him back |
+| 6.6 Caught in the Rain | Naini Lake | Rows out to a stranded boat and back, 2:30 |
+| 6.7 Like Before | Mallital to the bus stand | A timed drive (4:00), then Maggi; friends again |
+| 7.1 First Sight | Snow View | Binoculars: the girl by a tree |
+| 7.2 Lost in Thought | home, night | Phone, his parents' photo, Uncle on the balcony |
+| 8.1 Two Families, Two Destinations | Mallital to Himalaya Darshan | Drives a family up (3.7 km, skip offered) |
+| 8.2 The Illusion | Himalaya Darshan | Binoculars on and off; Uncle |
+| 9.1 Second Glimpse | Pahadi Rasoi, Kaladhungi road | Eats, sees her up by the falls, the photo choice |
+| 9.2 Shadowing | Woodland to Tallital | Follows on foot (suspicion meter), then her scooty for 1 km |
+| 10.1 The Address | Tallital | Offers help (choice); Jassi's cab is taken |
+| 10.2 Ride to Capitol | bus | An awkward talk |
+| 10.3 The Missing Cab | Capitol | Runs to the empty parking; her reveal |
+| 10.4 Coffee for Two | Saklee's | Order and dialogue choices; names; Uncle across the road |
+
+**How they are built:** `Runtime/Story/StoryKit.cs` (people, talks, walks and drives with company, title cards with Nikhil's
+narration, hours that E at the marker waits out, the calls between missions), `StoryBus.cs`, `Binoculars.cs`, `Shadowing.cs`,
+one `Chapter*.cs` a chapter (6.3-6.7: `Chapter6b.cs`). Texts: `Tools/story/strings_c*.tsv`.
+
+**Voices are drafts** (free edge-tts, 459 lines) so no ElevenLabs credits go on lines that may change. Changed lines:
+`python Tools/story/draft_voices.py`, then `python Tools/story/build_story.py --no-voice`. Once he has approved the dialogue: take
+`"draft": true` out of the scene files (or run `build_story.py --final`) with ELEVENLABS_API_KEY set - every line is made anew with
+its emotion tag. New characters' voices: `cast.json`.
+
+**Test bot:** `call PlayTest.Begin`, then `call StoryBot.Run` (arg.txt: mission ids, empty = all from 2.G) plays the missions by
+itself and writes `Logs/storybot.txt`. It finds missing lines, dead ends and errors, not whether a mission is fun.
+
+**He may want to change:** the savings goal and fares; Jassi's father drowned in this lake (4.2, 6.6); 4.3 is at an open-air cafe
+(no rooftop can be walked on); 5.2's flashback is the evening before; 6.1 is 12 swings; 9.2 has the traffic off; the Vermas turn
+up in all five of 6.3-6.7.

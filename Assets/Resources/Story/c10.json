@@ -1,0 +1,491 @@
+{
+  "id": "c10",
+  "title": "Chapter 10 - Koi Mil Gaya, till she says her name (lines; put together in Chapter10.cs)",
+  "skippable": true,
+  "playerKey": "Nikhil",
+  "playerEn": "Nikhil",
+  "actors": [
+    {
+      "name": "jassi",
+      "nameKey": "Jassi",
+      "nameEn": "Jassi",
+      "look": "m_dost",
+      "color": "#ffb45a",
+      "prop": true
+    },
+    {
+      "name": "shreya",
+      "nameKey": "Ladki",
+      "nameEn": "Girl",
+      "look": "f_ladki",
+      "female": true,
+      "color": "#c7a6ff",
+      "prop": true
+    },
+    {
+      "name": "rohan",
+      "nameKey": "Chacha",
+      "nameEn": "Old man",
+      "look": "goan_buzurg",
+      "elder": true,
+      "color": "#d9c9a3",
+      "prop": true
+    }
+  ],
+  "steps": [
+    {
+      "op": "say",
+      "name": "call10_a",
+      "who": "jassi",
+      "key": "Kal Tallital se sawari leni hai. Saath chal, chai meri.",
+      "en": "I've a fare to pick up at Tallital tomorrow. Come along, tea's on me.",
+      "voice": "Voices/Story/c10/01"
+    },
+    {
+      "op": "say",
+      "name": "n10",
+      "who": "player",
+      "key": "Kabhi-kabhi raasta poochhne waala hi raasta dikha deta hai.",
+      "en": "Sometimes the one who asks the way is the one who shows it.",
+      "voice": "Voices/Story/c10/02"
+    },
+    {
+      "op": "say",
+      "name": "a1",
+      "who": "jassi",
+      "key": "Sawari aati hogi. Tab tak khade-khade hero lag.",
+      "en": "My fare should be here soon. Till then, stand there and look like a hero.",
+      "voice": "Voices/Story/c10/03"
+    },
+    {
+      "op": "say",
+      "name": "a2",
+      "who": "shreya",
+      "key": "Suniye, Shanti Villa kahan padega?",
+      "en": "Excuse me, where would Shanti Villa be?",
+      "voice": "Voices/Story/c10/04"
+    },
+    {
+      "op": "say",
+      "name": "a3",
+      "who": "rohan",
+      "key": "Beti, mujhe toh nahi pata. Mallital ki taraf poochh lo.",
+      "en": "I don't know, child. Try asking over towards Mallital.",
+      "voice": "Voices/Story/c10/05"
+    },
+    {
+      "op": "say",
+      "name": "a4",
+      "who": "player",
+      "key": "Jassi. Wahi hai.",
+      "en": "Jassi. It's her.",
+      "voice": "Voices/Story/c10/06"
+    },
+    {
+      "op": "say",
+      "name": "a5",
+      "who": "jassi",
+      "key": "Tu poochhne de... teri taraf hi dekh rahi hai.",
+      "en": "Let her ask... she's looking right at you.",
+      "voice": "Voices/Story/c10/07"
+    },
+    {
+      "op": "say",
+      "name": "a6",
+      "who": "jassi",
+      "key": "Ab jaa bhi! Main toh mazaak kar raha tha.",
+      "en": "Go on, go! I was only joking.",
+      "voice": "Voices/Story/c10/08"
+    },
+    {
+      "op": "say",
+      "name": "a7",
+      "who": "jassi",
+      "key": "Naam poochhna mat bhoolna!",
+      "en": "Don't forget to ask her name!",
+      "voice": "Voices/Story/c10/09"
+    },
+    {
+      "op": "say",
+      "name": "b1",
+      "who": "player",
+      "key": "Ji... Shanti Villa? Capitol ke paas hai shayad. Main... main bata sakta hoon.",
+      "en": "Um... Shanti Villa? Near the Capitol, I think. I... I can tell you the way.",
+      "voice": "Voices/Story/c10/10"
+    },
+    {
+      "op": "say",
+      "name": "b2",
+      "who": "shreya",
+      "key": "Bata sakte ho, ya chhod bhi sakte ho?",
+      "en": "Tell me the way, or take me there?",
+      "voice": "Voices/Story/c10/11"
+    },
+    {
+      "op": "say",
+      "name": "b3",
+      "who": "player",
+      "key": "Jassi! Gaadi!",
+      "en": "Jassi! The car!",
+      "voice": "Voices/Story/c10/12"
+    },
+    {
+      "op": "say",
+      "name": "b4",
+      "who": "jassi",
+      "key": "Sorry bhai, sawari aa gayi! Koi Mil Gaya dekh ke aaya hai kya?",
+      "en": "Sorry brother, my fare's here! Been watching Koi Mil Gaya, have you?",
+      "voice": "Voices/Story/c10/13"
+    },
+    {
+      "op": "say",
+      "name": "b5",
+      "who": "player",
+      "key": "Bus! Bus bhi jaati hai. Capitol tak.",
+      "en": "A bus! There's a bus too. To the Capitol.",
+      "voice": "Voices/Story/c10/14"
+    },
+    {
+      "op": "say",
+      "name": "b6",
+      "who": "shreya",
+      "key": "Bus. Theek hai. Ticket tumhari taraf se.",
+      "en": "The bus. Fine. Tickets are on you.",
+      "voice": "Voices/Story/c10/15"
+    },
+    {
+      "op": "say",
+      "name": "c1",
+      "who": "player",
+      "key": "Stand paas hi hai. Bas... do minute.",
+      "en": "The stand's close. Just... two minutes.",
+      "voice": "Voices/Story/c10/16"
+    },
+    {
+      "op": "say",
+      "name": "c2",
+      "who": "shreya",
+      "key": "Tum hamesha itna tez chalte ho, ya bhaag rahe ho?",
+      "en": "Do you always walk this fast, or are you running away?",
+      "voice": "Voices/Story/c10/17"
+    },
+    {
+      "op": "say",
+      "name": "c_pay",
+      "who": "shreya",
+      "key": "Ticket bhi main hi loon? Waah.",
+      "en": "I'm buying the tickets as well? Lovely.",
+      "voice": "Voices/Story/c10/18"
+    },
+    {
+      "op": "say",
+      "name": "d1",
+      "who": "player",
+      "key": "Aaj... thand hai na?",
+      "en": "It's... cold today, isn't it?",
+      "voice": "Voices/Story/c10/19"
+    },
+    {
+      "op": "say",
+      "name": "d2",
+      "who": "shreya",
+      "key": "Dhoop nikli hai.",
+      "en": "The sun's out.",
+      "voice": "Voices/Story/c10/20"
+    },
+    {
+      "op": "say",
+      "name": "d3",
+      "who": "player",
+      "key": "Haan. Dhoop waali thand.",
+      "en": "Yes. The sunny kind of cold.",
+      "voice": "Voices/Story/c10/21"
+    },
+    {
+      "op": "say",
+      "name": "d4",
+      "who": "shreya",
+      "key": "Tum hamesha aise hi baat karte ho?",
+      "en": "Do you always talk like this?",
+      "voice": "Voices/Story/c10/22"
+    },
+    {
+      "op": "say",
+      "name": "d5",
+      "who": "player",
+      "key": "Nahi. Aamtaur pe isse bhi bura.",
+      "en": "No. Usually it's worse.",
+      "voice": "Voices/Story/c10/23"
+    },
+    {
+      "op": "say",
+      "name": "d6",
+      "who": "shreya",
+      "key": "Jheel dekho. Har baar bolna zaroori nahi hota.",
+      "en": "Look at the lake. You don't always have to talk.",
+      "voice": "Voices/Story/c10/24"
+    },
+    {
+      "op": "say",
+      "name": "d7",
+      "who": "player",
+      "key": "Wo raha Capitol. Pehle yahan filmein chalti thin.",
+      "en": "There's the Capitol. They used to show films here.",
+      "voice": "Voices/Story/c10/25"
+    },
+    {
+      "op": "say",
+      "name": "d8",
+      "who": "shreya",
+      "key": "Pata hai. Pehli film yahin dekhi thi maine.",
+      "en": "I know. I saw my first film here.",
+      "voice": "Voices/Story/c10/26"
+    },
+    {
+      "op": "say",
+      "name": "d9",
+      "who": "player",
+      "key": "Aap toh... pehli baar aayi hain na?",
+      "en": "But you... it's your first time here, isn't it?",
+      "voice": "Voices/Story/c10/27"
+    },
+    {
+      "op": "say",
+      "name": "d10",
+      "who": "shreya",
+      "key": "Chalo chalo, villa dhoondho.",
+      "en": "Come on, find that villa.",
+      "voice": "Voices/Story/c10/28"
+    },
+    {
+      "op": "say",
+      "name": "h1",
+      "who": "player",
+      "key": "Yahin humare hotel ki cab khadi rehti hai. Ek minute, abhi laya!",
+      "en": "Our hotel's cab always stands here. One minute, I'll bring it!",
+      "voice": "Voices/Story/c10/29"
+    },
+    {
+      "op": "say",
+      "name": "h2",
+      "who": "shreya",
+      "key": "Bhaago mat. Main kahin nahi jaa rahi.",
+      "en": "Don't run. I'm not going anywhere.",
+      "voice": "Voices/Story/c10/30"
+    },
+    {
+      "op": "say",
+      "name": "h3",
+      "who": "player",
+      "key": "Khaali! Cab koi aur le gaya...",
+      "en": "Empty! Somebody else has taken the cab...",
+      "voice": "Voices/Story/c10/31"
+    },
+    {
+      "op": "say",
+      "name": "h4",
+      "who": "player",
+      "key": "Sorry. Gaadi nahi hai. Aapka poora waqt barbaad kar diya.",
+      "en": "I'm sorry. There's no car. I've wasted all your time.",
+      "voice": "Voices/Story/c10/32"
+    },
+    {
+      "op": "say",
+      "name": "h5",
+      "who": "shreya",
+      "key": "Main yahin paida hui hoon.",
+      "en": "I was born here.",
+      "voice": "Voices/Story/c10/33"
+    },
+    {
+      "op": "say",
+      "name": "h6",
+      "who": "shreya",
+      "key": "Villa ka raasta mujhe pata tha. Mujhe tumhare saath time spend karna tha.",
+      "en": "I knew the way to the villa. I wanted to spend some time with you.",
+      "voice": "Voices/Story/c10/34"
+    },
+    {
+      "op": "say",
+      "name": "h7",
+      "who": "shreya",
+      "key": "Woodland se ek scooty mere peeche thi. Mujhe darr laga tha.",
+      "en": "A scooty followed me all the way from Woodland. I was frightened.",
+      "voice": "Voices/Story/c10/35"
+    },
+    {
+      "op": "say",
+      "name": "h8",
+      "who": "player",
+      "key": "Wo main tha. Galat tha. Maaf kar dijiye.",
+      "en": "That was me. It was wrong. I'm sorry.",
+      "voice": "Voices/Story/c10/36"
+    },
+    {
+      "op": "say",
+      "name": "h9",
+      "who": "shreya",
+      "key": "Phir tumhein khud ko daantte suna. Toh socha, ek mauka doon. Sirf ek.",
+      "en": "Then I heard you scolding yourself. So I thought I'd give you a chance. Just one.",
+      "voice": "Voices/Story/c10/37"
+    },
+    {
+      "op": "say",
+      "name": "h10",
+      "who": "shreya",
+      "key": "Aage se peecha nahi. Seedha aake naam poochhna.",
+      "en": "No more following. Come straight up and ask my name.",
+      "voice": "Voices/Story/c10/38"
+    },
+    {
+      "op": "say",
+      "name": "h11",
+      "who": "player",
+      "key": "Naam kya hai aapka?",
+      "en": "What's your name?",
+      "voice": "Voices/Story/c10/39"
+    },
+    {
+      "op": "say",
+      "name": "h12",
+      "who": "shreya",
+      "key": "Pehle coffee.",
+      "en": "Coffee first.",
+      "voice": "Voices/Story/c10/40"
+    },
+    {
+      "op": "say",
+      "name": "k1",
+      "who": "shreya",
+      "key": "Order tum karoge ya main?",
+      "en": "Will you order, or shall I?",
+      "voice": "Voices/Story/c10/41"
+    },
+    {
+      "op": "say",
+      "name": "o_two",
+      "who": "shreya",
+      "key": "Seedha jawab. Accha hai.",
+      "en": "A straight answer. I like that.",
+      "voice": "Voices/Story/c10/42"
+    },
+    {
+      "op": "say",
+      "name": "o_chai",
+      "who": "shreya",
+      "key": "Coffee ke liye bulaya, aur tumhein chai chahiye? Himmat hai.",
+      "en": "I ask you out for coffee and you want tea? You've got nerve.",
+      "voice": "Voices/Story/c10/43"
+    },
+    {
+      "op": "say",
+      "name": "o_same",
+      "who": "shreya",
+      "key": "Accha? Toh do glass karele ka juice!",
+      "en": "Oh? Two glasses of bitter gourd juice, then!",
+      "voice": "Voices/Story/c10/44"
+    },
+    {
+      "op": "say",
+      "name": "r_nerv",
+      "who": "shreya",
+      "key": "Mere bhi kaanp rahe hain. Table ke neeche chhupa rakhe hain.",
+      "en": "Mine are shaking too. I'm hiding them under the table.",
+      "voice": "Voices/Story/c10/45"
+    },
+    {
+      "op": "say",
+      "name": "r_hon",
+      "who": "shreya",
+      "key": "Sach bolne ke number alag se milte hain.",
+      "en": "You get extra marks for honesty.",
+      "voice": "Voices/Story/c10/46"
+    },
+    {
+      "op": "say",
+      "name": "r_joke",
+      "who": "shreya",
+      "key": "Doorbeen main bhi rakhti hoon. Itne bhi acche nahi dikhte.",
+      "en": "I own binoculars too. You don't look that good.",
+      "voice": "Voices/Story/c10/47"
+    },
+    {
+      "op": "say",
+      "name": "k2",
+      "who": "player",
+      "key": "Waise main har cheez thodi zyada bolta hoon, aur phir...",
+      "en": "You know, I do tend to say a bit too much, and then...",
+      "voice": "Voices/Story/c10/48"
+    },
+    {
+      "op": "say",
+      "name": "k3",
+      "who": "shreya",
+      "key": "Chup ho jao, warna yahin chhod dungi.",
+      "en": "Be quiet, or I'll leave you right here.",
+      "voice": "Voices/Story/c10/49"
+    },
+    {
+      "op": "say",
+      "name": "k4",
+      "who": "player",
+      "key": "Main Nikhil.",
+      "en": "I'm Nikhil.",
+      "voice": "Voices/Story/c10/50"
+    },
+    {
+      "op": "choice",
+      "name": "order",
+      "flag": "c10_order",
+      "key": "Waiter khada hai...",
+      "en": "The waiter is waiting...",
+      "opts": [
+        {
+          "key": "Do coffee",
+          "en": "Two coffees",
+          "v": "two",
+          "go": "two"
+        },
+        {
+          "key": "Ek chai, ek coffee",
+          "en": "One tea, one coffee",
+          "v": "chai",
+          "go": "chai"
+        },
+        {
+          "key": "Jo aap piyengi",
+          "en": "Whatever you're having",
+          "v": "same",
+          "go": "same"
+        }
+      ]
+    },
+    {
+      "op": "choice",
+      "name": "mood",
+      "flag": "c10_mood",
+      "key": "Kuch toh bolo!",
+      "en": "Say something!",
+      "opts": [
+        {
+          "key": "Sach bolun? Haath kaanp rahe hain",
+          "en": "Honestly? My hands are shaking",
+          "v": "nervous",
+          "go": "nerv"
+        },
+        {
+          "key": "Maine aapko pehli baar doorbeen se dekha tha",
+          "en": "I first saw you through binoculars",
+          "v": "honest",
+          "go": "hon"
+        },
+        {
+          "key": "Main doorbeen ke bina bhi accha dikhta hoon",
+          "en": "I look good without binoculars too",
+          "v": "joke",
+          "go": "joke"
+        }
+      ]
+    }
+  ]
+}
