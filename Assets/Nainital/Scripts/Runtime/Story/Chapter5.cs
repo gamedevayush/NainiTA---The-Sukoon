@@ -21,8 +21,8 @@ namespace Nainital
 
         static readonly Vector3 BusStop = new Vector3(15f, 750f, 138f);   // DSA / Naina Devi gate, on the Mall Road
         static Vector3 StopAt => StoryKit.Spot(new Vector3(17f, 750f, 128f));
-        static Vector3 GhatAt => StoryKit.Spot(new Vector3(102f, 748.6f, 66f));
-        static Vector3 JassiAt => StoryKit.Spot(new Vector3(95f, 748.6f, 62f));
+        static Vector3 GhatAt => StoryKit.Spot(new Vector3(86.5f, 748.4f, 57.5f));
+        static Vector3 JassiAt => StoryKit.Spot(new Vector3(90f, 748.4f, 58.5f));
 
         // Khurpatal's lake (world.json "Kurpa Tal"): points just out of the water on its south shore, the way up from it
         const float LakeY = 396.2f;
@@ -207,7 +207,7 @@ namespace Nainital
             {
                 if (P && P.CurrentMode == PlayerController.Mode.Seated) P.StandUp();
                 StoryNpc.Remove("himanshi");
-                StoryKit.Clock(17.8f);
+                StoryKit.Clock(17.1f);
                 j = Jassi(StoryKit.Spot(StopAt, 1.5f), StopAt);
                 if (P) SaveGame.Place(P, StopAt + Vector3.up * 0.1f, YawTo(StopAt, j.transform.position));
                 if (ThirdPersonCamera.Instance) ThirdPersonCamera.Instance.SnapBehind();
@@ -246,7 +246,7 @@ namespace Nainital
             StoryNpc j = null;
             yield return StoryKit.Later("Kal shaam, isi ghat pe", "Yesterday evening, at this same ghat", () =>
             {
-                StoryKit.Clock(17.9f);
+                StoryKit.Clock(17.1f);
                 StoryUI.Ensure().FadeNow(1f);   // the scene itself brings the light up
                 Vector3 seat, ahead;
                 var b = NearBench();

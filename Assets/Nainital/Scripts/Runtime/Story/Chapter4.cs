@@ -26,7 +26,7 @@ namespace Nainital
 
         // ------------------------------------------------------------------ places (world x, y, z)
         /// <summary>Between the Mallital ghat and the Lower Mall: Jassi waits here with his scooty.</summary>
-        static readonly Vector3 Meet = new Vector3(108f, 748f, 84f);
+        static readonly Vector3 Meet = new Vector3(87f, 748.6f, 79f);
         static readonly Vector3 Tallital = new Vector3(846f, 748f, -1062f);
         static readonly Vector3 LoversPoint = new Vector3(-1419f, 925f, -375f);
         static readonly Vector3 Cafe = new Vector3(650.9f, 754.5f, -340.8f);
@@ -190,7 +190,7 @@ namespace Nainital
             StoryKit.Hours("s4_1", 19f, 2f, "Jassi ki raat waali scooty");
             StoryKit.Call("s3_2", F, new[] { "call_41" }, "Agla: Jassi - Mallital ghat ke upar, raat ko", "Next: Jassi - above the Mallital ghat, at night");
             m.steps.Add(StoryKit.Card("New Friend, New Nights", "New Friend, New Nights", F, "n4"));
-            m.steps.Add(StoryKit.Talk(F, "Mallital, raat", Jassi, "a1", "nik_a1", "a2"));
+            m.steps.Add(StoryKit.Talk(F, "Mallital, raat", () => { var j = Jassi(); if (j) StoryKit.Glow(j.transform.position + j.transform.forward * 1.1f + j.transform.right * 0.9f); return j; }, "a1", "nik_a1", "a2"));
             m.steps.Add(Ride("Lower Mall se Tallital chalo", Meet, Tallital,
                              (0.03f, "r1"), (0.10f, "r2"), (0.28f, "r3"), (0.42f, "r4"), (0.46f, "r5"), (0.50f, "r6"), (0.74f, "r7")).Check());
             // he lives close by: the scooty stays with the player for the way home

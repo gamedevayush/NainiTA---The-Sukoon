@@ -61,7 +61,7 @@ personality / age / background, when and how the Boss reveal comes, Tower 360 re
 | 1 Naya Kaam | 1.1 Rooms for Tourists, 1.2 Wheels for Hire, 1.3 Paperwork, 1.4 Car Test, 1.5 Scooty Test + repeat jobs (tourist, rental) | **built (29 Nov 2026)**, played in the editor except driving the tests through |
 | 2 Learn the City | 2.1 Sightseeing Rounds | **built (29 Nov 2026)**; played up to the car at the hotel (pump, pick-up, stops, pay not driven yet) |
 | 2 Learn the City | 2.2 Fun at Tower 360 (go-kart race + bumping cars) | **built and played in the editor (4 Dec 2026)** with the rides on the test autopilot; a race by hand not yet |
-| 2.G - 10 | 2.G Saving Up, 3.1 ... 10.4 (28 missions) | **written and in the chain (4 Dec 2026)**, draft voices; mostly not played by a person yet - see "Chapters 2.G to 10" at the end |
+| 2.G - 10 | 2.G Saving Up, 3.1 ... 10.4 (28 missions) | **written (4 Dec 2026), each played to the end by the test bot**, draft voices; not played by a person yet - see "Chapters 2.G to 10" at the end |
 
 **Mission hours (2 Dec 2026, owner: "aadhi raat me bhi mission allow hore hain")**: `Missions/MissionHours.cs` - 1.1 8 AM-8 PM,
 tourist job 7 AM-9 PM, 1.2 / rental job 9 AM-7 PM, 1.3 ARTO 10 AM-5 PM, 1.4 / 1.5 tests 10 AM-4 PM, 2.1 tour 7 AM-4 PM.

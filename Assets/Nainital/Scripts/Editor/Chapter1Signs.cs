@@ -29,7 +29,13 @@ namespace Nainital.EditorTools
             new Spec { id = "parivaar", lines = new[] { "PARIVAAR INN", "FAMILY HOTEL" }, caps = new[] { 0.32f, 0.15f }, face = Glyph3D.Face.Round, board = Pal.WoodDark, letters = Pal.Gold, side = Pal.Gold, w = 3.0f, h = 0.85f },
             new Spec { id = "rental", lines = new[] { "GHUMAKKAD RENTALS", "SCOOTY ON RENT" }, caps = new[] { 0.22f, 0.13f }, face = Glyph3D.Face.Block, board = Pal.BoatYellow, letters = Pal.IronBlack, side = Pal.IronBlack, w = 2.8f, h = 0.62f },
             new Spec { id = "arto", lines = new[] { "A.R.T.O. NAINITAL", "LICENCE COUNTER" }, caps = new[] { 0.26f, 0.15f }, face = Glyph3D.Face.Block, board = Pal.BoatBlue, letters = Pal.ShirtWhite, side = Pal.ShirtWhite, w = 3.0f, h = 0.8f },
+            // chapter 9's roadside kitchen by Woodland (4 Dec 2026)
+            new Spec { id = "rasoi", lines = new[] { "PAHADI RASOI" }, caps = new[] { 0.28f }, face = Glyph3D.Face.Desi, board = Pal.WoodDark, letters = Pal.Saffron, side = Pal.Saffron, w = 2.9f, h = 0.5f },
         };
+
+        /// <summary>Only the signs that are not there yet.</summary>
+        public static void BakeMissing() { missingOnly = true; try { Bake(); } finally { missingOnly = false; } }
+        static bool missingOnly;
 
         public static void Bake()
         {
@@ -37,6 +43,7 @@ namespace Nainital.EditorTools
             if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/Resources", "StoryMeshes");
             foreach (var s in Specs)
             {
+                if (missingOnly && File.Exists($"{dir}/c1_sign_{s.id}.asset")) continue;
                 var mb = new MeshBuilder();
                 mb.Box(new Vector3(0f, s.h * 0.5f, -0.035f), new Vector3(s.w, s.h, 0.07f), Atlas.SolidUV(s.board));
                 // a thin frame in the letters' colour

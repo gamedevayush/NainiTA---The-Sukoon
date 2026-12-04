@@ -59,6 +59,15 @@ namespace Nainital
                 int k = RoadRoute.Nearest(hit.point, 12f);
                 if (k >= 0 && Flat(RoadRoute.Pos(k) - hit.point) < RoadRoute.Width(k) * 0.5f + 0.4f) return false;
             }
+            // level round it too: two people who talk stand 1.7 m apart (4 Dec 2026: on a bank one looked at the other's knees)
+            int level = 0;
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i * Mathf.PI / 3f;
+                Vector3 p = hit.point + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 1.6f;
+                if (Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out var h, 2.4f, Solid, QueryTriggerInteraction.Ignore) && Mathf.Abs(h.point.y - hit.point.y) < 0.3f) level++;
+            }
+            if (level < 5) return false;
             at = hit.point;
             return true;
         }
@@ -173,6 +182,14 @@ namespace Nainital
             return go;
         }
 
+        /// <summary>A soft warm light over a place (a talk at night away from the lamps).</summary>
+        public static void Glow(Vector3 at, float intensity = 2.6f, float range = 8f)
+        {
+            var l = Keep(new GameObject("Story glow")).AddComponent<Light>();
+            l.transform.position = at + Vector3.up * 2.5f;
+            l.type = LightType.Point; l.color = new Color(1f, 0.82f, 0.6f); l.range = range; l.intensity = intensity; l.shadows = LightShadows.None;
+        }
+
         /// <summary>A small wooden table with a bench on either side; the seats face each other along `face`.</summary>
         public static void Table(Vector3 at, Vector3 face, out Vector3 seatA, out Vector3 seatB)
         {
@@ -262,7 +279,12 @@ namespace Nainital
         /// when he sits, or with null, where he is.</summary>
         public static IEnumerator TalkNow(string file, string place, StoryNpc with, params string[] script)
         {
-            if (P && P.CurrentMode != PlayerController.Mode.Normal && P.CurrentMode != PlayerController.Mode.Seated) yield return GetOff();
+            if (P && P.CurrentMode != PlayerController.Mode.Normal && P.CurrentMode != PlayerController.Mode.Seated)
+            {
+                yield return GetOff();
+                // out of a car he stands anywhere beside it: in front of the one he talks to, or his head covers them
+                if (with && P) SaveGame.Place(P, Floor(with.transform.position + with.transform.forward * 1.7f + Vector3.up * 0.3f) + Vector3.up * 0.05f, with.transform.eulerAngles.y + 180f);
+            }
             bool seated = P && P.CurrentMode == PlayerController.Mode.Seated;
             string who = with ? with.id : "player";
             if (!with)
@@ -271,7 +293,16 @@ namespace Nainital
                     var s0 = l.Length > 0 && "?:>".IndexOf(l[0]) < 0 ? StoryTalk.Line(file, l) : null;
                     if (s0 != null && s0.who != "player" && StoryNpc.Get(s0.who)) { who = s0.who; break; }
                 }
-            var s = new Chapter1.Scene(file, file + "_" + (script.Length > 0 ? script[0] : "talk"), 1.7f, seated ? 0.42f : 0f);
+            // the cameras stand by how far apart the two really are: across a table, or where he already stands (StoryTalk.Play
+            // leaves him there when he is close and in front) - else his head covers the one who speaks
+            var other = seated ? StoryNpc.Get(who) : with;
+            float gap = 1.7f;
+            if (other && P)
+            {
+                Vector3 d = Vector3.ProjectOnPlane(P.transform.position - other.transform.position, Vector3.up);
+                if (seated || (d.magnitude > 0.9f && d.magnitude < 3.2f && Vector3.Dot(d.normalized, other.transform.forward) > 0.2f)) gap = Mathf.Clamp(d.magnitude, 1.1f, 2.4f);
+            }
+            var s = new Chapter1.Scene(file, file + "_" + (script.Length > 0 ? script[0] : "talk"), gap, seated ? 0.42f : 0f);
             s.Open(who, place, place);
             foreach (var l in script)
             {

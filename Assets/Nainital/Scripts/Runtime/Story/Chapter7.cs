@@ -171,8 +171,20 @@ namespace Nainital
 
         static StoryNpc Uncle() => StoryKit.Person(File, "uncle", At(1.2f, 0f, 10.5f), At(-2f, 0f, 10.5f));
 
+        static GameObject lamp;
+        /// <summary>A warm lamp on the balcony: at night the two were black shapes.</summary>
+        static void Lamp()
+        {
+            if (lamp) return;
+            lamp = StoryKit.Keep(new GameObject("Balcony lamp"));
+            lamp.transform.position = At(-0.4f, 2.25f, 10.4f);
+            var l = lamp.AddComponent<Light>();
+            l.type = LightType.Point; l.color = new Color(1f, 0.8f, 0.55f); l.range = 7f; l.intensity = 3f; l.shadows = LightShadows.None;
+        }
+
         static IEnumerator Balcony(CoStep st)
         {
+            Lamp();
             var u = Uncle();
             while (true)
             {

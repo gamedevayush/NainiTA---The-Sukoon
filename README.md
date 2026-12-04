@@ -111,7 +111,7 @@ The quick way: close Unity and run `Tools/pipeline/make_ipa.ps1` (see the helper
 ### 4 Dec 2026 (afternoon, second PC) - story missions 2.G to 10.4, all 28 written (owner: "tum aage ke missions bnaao..phir correction baad me krenge")
 - **On the next PC:** pull, then Nainital > 2. Build World if it has not been built since 4 Dec (2.2's karts and the temple bells come with it; the new missions themselves need no build). Jump to any mission: Nainital > Test: mission se shuru.
 - **What each mission is, where, and what he may want to change:** docs/STORY.md "Chapters 2.G to 10".
-- **State:** everything compiles. The test bot has played 4.1, 4.3-4.6, 6.3 and 6.5 to the end; the rest is not played yet, and none by a person.
+- **State:** the test bot has played all 28 to the end (4 Dec evening), and a picture of every scene was looked at; none played by a person yet, so how long and how hard they feel is still to be judged.
 - **Voices** are free drafts; ElevenLabs after he approves the dialogue (same section).
 - **Fixed on the way:** being put somewhere lower (a story cut, a bus ride, SAFAR) counted as a fall and could knock the player out (`CharacterMotor.Teleports`); a step's time limit ran on into the next step (`MissionManager`).
 

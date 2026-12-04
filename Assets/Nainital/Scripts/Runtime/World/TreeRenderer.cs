@@ -97,6 +97,32 @@ namespace Nainital
             caches.Clear();
         }
 
+        /// <summary>The bushes (type 7, no colliders) within `radius` of a place are not drawn any more: a story's table set up
+        /// among them (chapter 9). The trees stay; the field itself is untouched.</summary>
+        public static void ClearBushes(Vector3 at, float radius)
+        {
+            const int Bush = 7;
+            foreach (var r in FindObjectsByType<TreeRenderer>(FindObjectsSortMode.None))
+            {
+                if (r.chunks == null || r.types <= Bush) continue;
+                bool any = false;
+                foreach (var c in r.chunks)
+                {
+                    var b = c.byType[Bush];
+                    if (b.Length == 0 || c.bounds.SqrDistance(at) > radius * radius) continue;
+                    var left = System.Array.FindAll(b, m =>
+                    {
+                        Vector3 d = (Vector3)m.GetColumn(3) - at; d.y = 0f;
+                        return d.sqrMagnitude > radius * radius;
+                    });
+                    if (left.Length == b.Length) continue;
+                    c.byType[Bush] = left;
+                    any = true;
+                }
+                if (any) r.caches.Clear();
+            }
+        }
+
         static void Push(ref Matrix4x4[] buf, ref int count, Matrix4x4[] src)
         {
             if (count + src.Length > buf.Length) System.Array.Resize(ref buf, Mathf.NextPowerOfTwo(count + src.Length));

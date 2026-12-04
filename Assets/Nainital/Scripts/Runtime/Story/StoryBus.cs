@@ -32,7 +32,7 @@ namespace Nainital
                 }
                 else { Object.Destroy(go); go = null; }
             }
-            for (float t = 0f; t < 0.6f; t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0f; t < 2.2f; t += Time.unscaledDeltaTime) yield return null;   // it is rolling when the light comes: clear of the walls by the stop
             yield return ui.Fade(0f, 0.6f);
             ui.SkipRequested = false;
             ui.SkipAllowed = true;

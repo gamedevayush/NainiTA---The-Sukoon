@@ -8,7 +8,7 @@
   "actors": [
     {"name": "jassi", "nameKey": "Jassi", "nameEn": "Jassi", "nameHi": "जस्सी", "look": "m_dost", "color": "#ffb45a", "prop": true},
     {"name": "shreya", "nameKey": "Ladki", "nameEn": "Girl", "nameHi": "लड़की", "look": "f_ladki", "female": true, "color": "#c7a6ff", "prop": true},
-    {"name": "ladka", "nameKey": "Ladka", "nameEn": "Boy", "nameHi": "लड़का", "look": "m_boy_hoodie", "color": "#9fd3ff", "prop": true},
+    {"name": "ladka", "nameKey": "Ladka", "nameEn": "Boy", "nameHi": "लड़का", "look": "m_young_puffer", "color": "#9fd3ff", "prop": true},
     {"name": "saheli", "nameKey": "Saheli", "nameEn": "Friend", "nameHi": "सहेली", "look": "f_young_denim", "female": true, "color": "#f7a6c8", "prop": true},
     {"name": "rasoiya", "nameKey": "Rasoiya", "nameEn": "Cook", "nameHi": "रसोइया", "look": "goan_mistri", "color": "#e0c39a", "prop": true}
   ],

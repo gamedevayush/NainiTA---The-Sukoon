@@ -230,6 +230,7 @@ namespace Nainital
 
         // ------------------------------------------------------------------ 9.2 Shadowing
         static BikeRide hers;
+        static StoryRide tailRide;   // Jassi's scooty in 9.2
         static List<Vector3> route;
         static Coroutine chat;
 
@@ -238,7 +239,7 @@ namespace Nainital
             var m = StoryKit.New("s9_2", "Shadowing", Vector3.zero, "Bas ek baar, aur door se", "Wo sach mein hai. Ab koi peecha nahi.");
             m.onEnd += ok => { Hush(); Traffic(true); };
             m.steps.Add(StoryKit.Do("Unse door rehkar neeche chalo", OnFoot).Check());
-            m.steps.Add(StoryKit.Do("Scooty ke peeche chalo, door se", Tail).Check());
+            m.steps.Add(StoryKit.Do("Scooty ke peeche chalo, door se", Tail, () => tailRide != null && tailRide.Alive && !tailRide.Driven ? tailRide.Pos : (Vector3?)null).Check());
             m.steps.Add(StoryKit.Do("", AtTallital).Check());
             return m;
         }
@@ -335,7 +336,7 @@ namespace Nainital
                 var boy = StoryKit.Person(File, "ladka", hers.transform.position - hers.transform.right * 1.4f, hers.transform.position);
                 foreach (var (n, seat) in new[] { (her, 0), (boy, 1) })
                     if (n && hers.Parts) { n.enabled = false; hers.Parts.Sit(n.transform, n.rig, seat); }
-                mine = StoryRide.Scooty("jassi_scooty", back);
+                tailRide = mine = StoryRide.Scooty("jassi_scooty", back);
             }
             var she = StoryNpc.Get("shreya");
             if (she && P && StoryKit.Flat(she.transform.position - hers.transform.position) < 9f && StoryKit.Flat(P.transform.position - hers.transform.position) < 60f)
@@ -357,7 +358,7 @@ namespace Nainital
             var run = hers.GetComponent<RoadRun>();
             if (!run) run = RoadRun.On(hers, route);
             st.progress = null;
-            yield return Shadowing.ByScooty(st, run, mine, jassi, 1000f, Warn, () => Say("t1", "t2", "t3", "t4", "t5"));
+            yield return Shadowing.ByScooty(st, run, mine, jassi, 550f, Warn, () => Say("t1", "t2", "t3", "t4", "t5"));
         }
 
         /// <summary>Tallital: the boy has come to meet another girl. The last shot is hers: she has noticed.</summary>
@@ -528,6 +529,8 @@ namespace Nainital
             foreach (float x in new[] { -2.9f, 1.45f })
                 foreach (float z in new[] { -1.55f, 1.55f }) B(x, -0.8f, z, 0.08f, 3.32f, 0.08f, Pal.WoodDark);
             foreach (float s in new[] { -1f, 1f }) B(-0.7f, 2.56f, 1.66f * s, 2.9f, 0.5f, 0.06f, Pal.WoodDark);
+            TreeRenderer.ClearBushes(at, 6.5f);
+            for (float d = 6f; d < 16f; d += 3f) TreeRenderer.ClearBushes(at + view * d, 3f);   // and the view up to the falls
             built = new GameObject("Pahadi Rasoi");
             built.transform.SetPositionAndRotation(at, Quaternion.LookRotation(view));
             built.AddComponent<MeshFilter>().sharedMesh = mb.ToMesh("pahadi rasoi");
@@ -541,15 +544,10 @@ namespace Nainital
             {
                 var g = new GameObject("Board");
                 g.transform.SetParent(built.transform, false);
-                g.transform.localPosition = new Vector3(-0.7f, 2.81f, (1.66f + 0.045f) * s);
-                g.transform.localRotation = Quaternion.Euler(0f, s > 0f ? 180f : 0f, 0f);
-                var tm = g.AddComponent<TextMesh>();
-                tm.font = HudStyle.Bold;
-                g.GetComponent<MeshRenderer>().sharedMaterial = HudStyle.Bold.material;
-                tm.text = "PAHADI RASOI";
-                tm.fontSize = 90; tm.characterSize = 0.036f;
-                tm.anchor = TextAnchor.MiddleCenter;
-                tm.color = new Color(1f, 0.82f, 0.3f);
+                g.transform.localPosition = new Vector3(-0.7f, 2.56f, (1.66f + 0.07f) * s);
+                g.transform.localRotation = Quaternion.Euler(0f, s > 0f ? 0f : 180f, 0f);
+                g.AddComponent<MeshFilter>().sharedMesh = Resources.Load<Mesh>("StoryMeshes/c1_sign_rasoi");
+                g.AddComponent<MeshRenderer>().sharedMaterial = GameAssets.AtlasMaterial;
             }
         }
     }

@@ -27,8 +27,8 @@ namespace Nainital
 
         static readonly Vector3 Flats = new Vector3(45f, 748f, 16f);          // the bandstand on the Flats
         static readonly Vector3 Dock = new Vector3(98.4f, 747f, 47.9f);       // the Mallital boat stand's jetty, its end
-        static Vector3 GhatAt => StoryKit.Spot(new Vector3(102f, 748.6f, 66f));
-        static Vector3 JassiAt => StoryKit.Spot(new Vector3(95f, 748.6f, 62f));
+        static Vector3 GhatAt => StoryKit.Spot(new Vector3(86.5f, 748.4f, 57.5f));
+        static Vector3 JassiAt => StoryKit.Spot(new Vector3(90f, 748.4f, 58.5f));
 
         public static void Build(List<Mission> list)
         {
@@ -281,7 +281,7 @@ namespace Nainital
         static IEnumerator Overhear(CoStep st)
         {
             const float tooNear = 3.4f, far = 9.5f;
-            Vector3 ghat = GhatAt, at = StoryKit.Spot(new Vector3(82f, 748.6f, 68f));
+            Vector3 ghat = GhatAt, at = StoryKit.Spot(new Vector3(73f, 748.4f, 64f));
             Vector3 on = Vector3.ProjectOnPlane(at - ghat, Vector3.up).normalized;
             if (on.sqrMagnitude < 0.5f) on = Vector3.left;
             var r = StoryNpc.Get("rohan");

@@ -1095,7 +1095,9 @@ namespace Nainital
                 if (who != null && lastCam != who)
                 {
                     // over the listener's shoulder (both cameras on the same side of the line between them)
-                    float[] pos = who == "player" ? new[] { -0.48f, 1.64f - drop, gap + 0.62f } : new[] { 0.48f, 1.64f - drop, gap + 0.62f };
+                    // (people who sit: further out to the side and a little higher, or the listener's back fills the frame)
+                    float side = drop > 0f ? 0.86f : 0.48f, up = 1.64f - drop + (drop > 0f ? 0.16f : 0f), back = gap + (drop > 0f ? 0.42f : 0.62f);
+                    float[] pos = who == "player" ? new[] { -side, up, back } : new[] { side, up, back };
                     Add(new Cutscene.Step { op = "cam", of = who, pos = pos, fov = 32f });
                     lastCam = who;
                 }

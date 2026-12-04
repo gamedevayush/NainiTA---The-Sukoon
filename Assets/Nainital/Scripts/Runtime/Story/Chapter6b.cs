@@ -22,7 +22,7 @@ namespace Nainital
         static PlayerController P => StoryKit.P;
 
         // ------------------------------------------------------------------ places
-        static readonly Vector3 Ghat = new Vector3(100f, 746.9f, 60f), Dock = new Vector3(98.4f, 747f, 47.9f);   // the Mallital boat stand and its jetty
+        static readonly Vector3 Ghat = new Vector3(86.5f, 748.4f, 57.5f), Dock = new Vector3(98.4f, 747f, 47.9f);   // the Mallital boat stand and its jetty
         static readonly Vector3 TeaStall = new Vector3(122.6f, 748.6f, 59.7f);   // the momo and tea stall by it
         static readonly Vector3 Band = new Vector3(45f, 748f, 16f);              // the bandstand on the Flats
         static readonly Vector3 MaggiPoint = new Vector3(24f, 748f, -21f);       // Chai & Maggi Point, by the Capitol
