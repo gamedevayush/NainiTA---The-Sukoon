@@ -131,6 +131,22 @@ The quick way: close Unity and run `Tools/pipeline/make_ipa.ps1` (see the helper
 
 **On each PC after pulling**: Nainital > 2. Build World if it was last built before 4 Dec (2.2's karts, the temple bells). The second PC has not been rebuilt since 3 Dec.
 
+### 4 Dec 2026 (night, main PC) - every ride can be ridden, petrol lasts, 13 more mouths (owner: "saare dialogues bolne waalo ka mooh chlra?"; "petrol bahut kam chlra hai"; "saare me jhoolna enable kro")
+| What | Why / how | Where |
+|---|---|---|
+| Petrol | a full tank was 17 min of town driving, now about 67 | `VehicleFuel.TankSeconds` |
+| Ropeway | a cabin stood 20 s at the station, then was away for minutes: no prompt. Now it hurries in when you come near and waits for you. Rs 300, Mallital <-> Snow View | `Ropeway`, `RopewayRide` |
+| Tower 360 | Rs 200, the seat nearest to you, up 30 m, all the way round, down | `Tower360Ride` |
+| Zip line | Rs 250, E at the tower's foot | `ZipRide` (put on when the scene loads) |
+| Go-karts, bumping cars | were locked behind mission 2.2; open 10 AM - 7 PM when no mission runs. Hands on the wheel, feet on the pedals | `KartTrack`, `BumperArena`, `RideModel.Hold` |
+| Models | kart, bumping car, Tower 360's ring, KMVN cabin, after his photos (made in Blender, not Tripo). After changing one: `call RideModels.Setup` | `Tools/rides/make_rides.py`, `Assets/Nainital/Rides/` |
+| Mouths | 13 speaking models had no mouth shapes, so nothing moved | `Tools/characters/mouths.json` (`knife`), `MouthCheck` |
+
+No Build World needed (only the zip line's old empty seat goes with the next one). Open: the `goan_*` people (Dhanu,
+Chacha, Pinku, the cook) have no mouth shapes; the new mouths were checked in Blender and by `MouthCheck.Check`, not yet
+in a dialogue in Play; the bumping car after the seat / camera fix; the zip line's camera goes into the leaves beside it.
+Ride tests: `call RideTest.Go / Use / State` (Bridge/arg.txt = rope0, rope1, t360, zip, kart, bump).
+
 ### 4 Dec 2026 (afternoon, second PC) - story missions 2.G to 10.4, all 28 written (owner: "tum aage ke missions bnaao..phir correction baad me krenge")
 - **On the next PC:** pull, then Nainital > 2. Build World if it has not been built since 4 Dec (2.2's karts and the temple bells come with it; the new missions themselves need no build). Jump to any mission: Nainital > Test: mission se shuru.
 - **What each mission is, where, and what he may want to change:** docs/STORY.md "Chapters 2.G to 10".

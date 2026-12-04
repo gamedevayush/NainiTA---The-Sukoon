@@ -47,6 +47,7 @@ namespace Nainital
             new Vector2(-4.3f, -2.2f), new Vector2(0f, -2.4f), new Vector2(4.3f, -2.2f),
             new Vector2(-4.3f, 2.0f), new Vector2(4.3f, 2.0f), new Vector2(0f, 2.3f),
         };
+        static readonly Color[] Paint = { new Color(0.8f, 0.08f, 0.07f), new Color(0.07f, 0.35f, 0.8f), new Color(0.95f, 0.7f, 0.07f), new Color(0.08f, 0.5f, 0.28f), new Color(0.85f, 0.25f, 0.5f), new Color(0.1f, 0.6f, 0.75f) };
         const int Mine = 5;   // by the gap in the rail
 
         public bool Running { get; private set; }
@@ -60,7 +61,7 @@ namespace Nainital
 
         public override Vector3 Point => Driving == this ? transform.position : gate;
         public override string Prompt => Driving == this ? Loc.L("Bumping car se utro", "Get out of the bumping car") : Loc.F("Bumping car (Rs {0})", Fee);
-        public override bool CanInteract(PlayerController p) => Driving == this || (!Running && GameState.IsDone("s2_2") && !Busy());
+        public override bool CanInteract(PlayerController p) => Driving == this || (!Running && !Busy());
         static bool Busy() { var mm = MissionManager.Instance; return mm && mm.Active != null; }
 
         protected override void OnEnable() { base.OnEnable(); Instance = this; }
@@ -103,6 +104,8 @@ namespace Nainital
             Pose(me);
             Driving = this;
             p.EnterMount(me.seat, me.t);
+            RideModel.Hold(p, me.t, new Vector3(0.18f, 0.8f, -0.04f), new Vector3(0.14f, 0.43f, 0.2f));
+            if (ThirdPersonCamera.Instance) ThirdPersonCamera.Instance.seeThrough = true;
             Running = true;
             endsAt = Time.time + Seconds;
             StoryUI.Ensure().Place(Loc.L("Takkar maaro!", "Bump them!"), 1.2f);
@@ -258,6 +261,7 @@ namespace Nainital
             var c = new Car();
             c.t = new GameObject("Bumping car " + (i + 1)).transform;
             c.t.SetParent(transform, false);
+            var model = RideModel.Make("bumpcar", c.t, Paint[i]);
             var mb = new MeshBuilder();
             Vector2 body = Atlas.SolidUV(Colours[i]), dark = Atlas.SolidUV(Pal.IronBlack), steel = Atlas.SolidUV(Pal.StoneGrey);
             mb.Cylinder(Vector3.zero, 0.95f, 0.95f, 0.3f, 16, dark, true);                       // the rubber ring
@@ -269,11 +273,12 @@ namespace Nainital
             mb.Limb(new Vector3(0f, 1.0f, -0.55f), new Vector3(0f, 3.4f, -0.55f), 0.025f, 0.025f, 4, dark, false);   // the pole to the net
             var go = new GameObject("Body");
             go.transform.SetParent(c.t, false);
+            go.SetActive(!model);   // the old boxes, if the model is missing
             go.AddComponent<MeshFilter>().sharedMesh = mb.ToMesh("Bumping car");
             go.AddComponent<MeshRenderer>().sharedMaterial = GameAssets.AtlasMaterial;
             c.seat = new GameObject("Seat").transform;
             c.seat.SetParent(c.t, false);
-            c.seat.localPosition = new Vector3(0f, 0.6f, -0.08f);
+            c.seat.localPosition = new Vector3(0f, 0.53f + RideModel.Root, -0.3f);
             return c;
         }
 

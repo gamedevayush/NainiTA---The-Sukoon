@@ -1572,3 +1572,9 @@ Next: drive 2.1 through (pump, Bansal, a 6-point tour), then 2.2 Tower 360 (go-k
 - Before shots (Shots/trees/a-h): banj oak crowns read as dark lumps, crown undersides near black in the shade, one flat green.
 - TreeKit.cs: broad-leaf texture 320 leaves (was 230), a little smaller, with sunlit yellow-green and cool dark ones among the mid greens; card normals tipped further up (0.6 -> 1.1 up bias) so the undersides catch light; oak: 2 twigs per limb, 118 smaller leaf cards (was 78).
 - Build World 637 s, ALL OK. After shots a2-h2, compared in Shots/trees/cmp1.jpg, cmp2.jpg: crowns fuller and lighter, greens varied on hillsides; preview 03/30/34 fine.
+
+## 4 Dec 2026 (night) - rides, petrol, mouths
+
+Details and what is open: README, same heading. Traps: a sitter's root goes 0.39 m UNDER the cushion (`RideModel.Root`;
+seats at cushion height floated him half a metre up); a mouth cut must follow the ellipse exactly (`knife`), else the hole
+grows over big cheek / nose triangles.

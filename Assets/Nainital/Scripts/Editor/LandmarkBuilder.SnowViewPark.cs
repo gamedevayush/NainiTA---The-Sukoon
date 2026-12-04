@@ -232,9 +232,6 @@ namespace Nainital.EditorTools
                 mb.Limb(last, p, 0.02f, 0.02f, 3, dark, false);
                 last = p;
             }
-            Vector3 seat = Vector3.Lerp(ta, tb, 0.15f) + Vector3.down * (1.4f * 4f * 0.15f * 0.85f);
-            mb.Limb(seat, seat + Vector3.down * 1.2f, 0.015f, 0.015f, 3, dark, false);
-            mb.Box(seat + Vector3.down * 1.25f, new Vector3(0.45f, 0.06f, 0.35f), red);
             ctx.MeshObject("Zip line (Snow View)", parent, mb, ctx.mats.atlas, null, true, true);
             WorldBuilder.Led(a + new Vector3(-1.4f, Ta + 0.12f, -1.4f), a + new Vector3(1.4f, Ta + 0.12f, -1.4f), WorldBuilder.LedWarm, 0.12f, 0.05f, 2.4f);
         }

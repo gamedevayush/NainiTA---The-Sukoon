@@ -28,7 +28,10 @@ namespace Nainital
             radius = 2.6f;
             seat = new GameObject("Seat").transform;
             seat.SetParent(transform, false);
-            seat.localPosition = new Vector3(0f, -3.15f, -0.55f);   // on the cabin floor, facing along the cable
+            seat.localPosition = new Vector3(0f, -2.67f + RideModel.Root, -0.93f);   // on the cabin's bench, facing along the cable
+            var model = RideModel.Make("cabin", transform);
+            if (model) { var old = GetComponent<Renderer>(); if (old) old.enabled = false; }
+            else seat.localPosition = new Vector3(0f, -3.15f, -0.55f);
         }
 
         bool AtTop => rope && rope.AtTopOf(index);
@@ -67,7 +70,7 @@ namespace Nainital
             Riding = this;
             fromTop = AtTop;
             rope.Hold(4f);   // a moment to settle in before it moves off
-            p.EnterMount(seat, transform);
+            p.EnterMount(seat, seat);
             GameEvents.ShowToast("Cable car mein baith gaye - " + (fromTop ? "Mallital" : "Snow View") + " ki taraf. Nazara dekho!", 3.5f);
         }
 

@@ -47,6 +47,7 @@ namespace Nainital
         readonly Kart[] karts = new Kart[Karts];
         static readonly Vector2[] Grid = { new Vector2(-5f, 6.3f), new Vector2(-7.2f, 6.3f), new Vector2(-5f, 4.5f), new Vector2(-7.2f, 4.5f) };
         static readonly int[] Colours = { Pal.BoatGreen, Pal.BoatBlue, Pal.JacketRed, Pal.BoatYellow };
+        static readonly Color[] Paint = { new Color(0.05f, 0.4f, 0.22f), new Color(0.06f, 0.42f, 0.8f), new Color(0.78f, 0.08f, 0.06f), new Color(0.93f, 0.66f, 0.06f) };
         const int Mine = 3;   // the player starts at the back of the grid
 
         public enum State { Idle, Countdown, Racing, Finished }
@@ -63,10 +64,8 @@ namespace Nainital
 
         public override Vector3 Point => Driving == this ? transform.position : counter;
         public override string Prompt => Driving == this ? Loc.L("Race chhodo", "Leave the race") : Loc.F("Go-kart race (Rs {0})", Fee);
-        public override bool CanInteract(PlayerController p) => Driving == this || (Now == State.Idle && Repeatable && !Busy());
+        public override bool CanInteract(PlayerController p) => Driving == this || (Now == State.Idle && !Busy());
 
-        /// <summary>A ride for anyone once the story's 2.2 is done.</summary>
-        static bool Repeatable => GameState.IsDone("s2_2");
         static bool Busy() { var mm = MissionManager.Instance; return mm && mm.Active != null; }
         public static bool Open { get { float h = TownClock.Hour; return h >= OpenFrom && h < OpenTo; } }
 
@@ -109,6 +108,7 @@ namespace Nainital
             me.player = true;
             Driving = this;
             p.EnterMount(me.seat, me.t);
+            RideModel.Hold(p, me.t, new Vector3(0.17f, 0.58f, 0.12f), new Vector3(0.2f, 0.2f, 0.5f));
             Engines(true);
             Now = State.Countdown;
             var ui = StoryUI.Ensure();
@@ -394,6 +394,8 @@ namespace Nainital
             var k = new Kart();
             k.t = new GameObject("Kart " + (i + 1)).transform;
             k.t.SetParent(transform, false);
+            var model = RideModel.Make("kart", k.t, Paint[i]);
+            if (model) foreach (Transform c in model.GetComponentsInChildren<Transform>(true)) if (c.name.StartsWith("Num")) c.gameObject.SetActive(c.name == "Num" + (i + 1));
             var mb = new MeshBuilder();
             Vector2 body = Atlas.SolidUV(Colours[i]), tyre = Atlas.SolidUV(Pal.IronBlack), steel = Atlas.SolidUV(Pal.StoneGrey), white = Atlas.SolidUV(Pal.ShirtWhite);
             mb.Box(new Vector3(0f, 0.16f, 0f), new Vector3(0.95f, 0.1f, 1.65f), steel);                // the frame
@@ -410,11 +412,12 @@ namespace Nainital
             mb.Box(new Vector3(0f, 0.36f, 0.86f), new Vector3(0.3f, 0.12f, 0.02f), white);            // the number board
             var go = new GameObject("Body");
             go.transform.SetParent(k.t, false);
+            go.SetActive(!model);   // the old boxes, if the model is missing
             go.AddComponent<MeshFilter>().sharedMesh = mb.ToMesh("Kart");
             go.AddComponent<MeshRenderer>().sharedMaterial = GameAssets.AtlasMaterial;
             k.seat = new GameObject("Seat").transform;
             k.seat.SetParent(k.t, false);
-            k.seat.localPosition = new Vector3(0f, 0.44f, -0.18f);
+            k.seat.localPosition = new Vector3(0f, 0.23f + RideModel.Root, -0.22f);
             var src = k.t.gameObject.AddComponent<AudioSource>();
             src.playOnAwake = false; src.loop = true; src.spatialBlend = 1f; src.minDistance = 3f; src.maxDistance = 45f;
             src.rolloffMode = AudioRolloffMode.Linear;

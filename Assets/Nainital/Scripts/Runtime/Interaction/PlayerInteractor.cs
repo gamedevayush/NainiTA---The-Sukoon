@@ -20,7 +20,8 @@ namespace Nainital
                 if (player && player.CurrentMode == PlayerController.Mode.Vehicle) Current = CarController.Driving;
                 if (player && player.CurrentMode == PlayerController.Mode.Mount)
                     Current = Pony.Ridden ? (Interactable)Pony.Ridden : RopewayRide.Riding ? (Interactable)RopewayRide.Riding
-                            : KartTrack.Driving ? (Interactable)KartTrack.Driving : BumperArena.Driving ? (Interactable)BumperArena.Driving : BusPassenger.Riding;
+                            : KartTrack.Driving ? (Interactable)KartTrack.Driving : BumperArena.Driving ? (Interactable)BumperArena.Driving
+                            : Tower360Ride.Riding ? (Interactable)Tower360Ride.Riding : ZipRide.Riding ? null : BusPassenger.Riding;
                 if (player && player.CurrentMode == PlayerController.Mode.Bike) Current = PlayerBike.Riding;
                 if (Current && GameInput.InteractPressed && !GameInput.UiBlocking) Current.Interact(player);
                 return;

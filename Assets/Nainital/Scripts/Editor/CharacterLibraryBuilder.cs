@@ -365,7 +365,10 @@ namespace Nainital.EditorTools
     {
         // FBX files with the Blender mouth (Jaw_Open, Mouth_O, Mouth_Wide, Mouth_Press); the nurse is f_young_denim
         static readonly string[] MouthModels = { "m_player", "m_papa", "f_mummy", "m_uncle", "m_doctor", "m_landlord", "f_young_denim",
-                                                  "m_hotel", "m_rental", "m_rto", "m_man_flannel" };   // (+ Chapter 1, 29 Nov 2026)
+                                                  "m_hotel", "m_rental", "m_rto", "m_man_flannel",
+                                                  "m_dost", "f_ladki", "f_dost_gf", "m_boy_hoodie", "m_old_sweater", "f_young_hoodie", "m_young_puffer", "f_old_salwar",
+                                                  "m_boy_school", "m_old_kurta", "f_girl", "f_girl_small", "f_old_saree" };   // 5 Dec 2026: 2.G to 10.4's people
+        //    // (+ Chapter 1, 29 Nov 2026)
 
         void OnPreprocessModel()
         {

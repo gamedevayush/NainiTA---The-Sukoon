@@ -16,13 +16,15 @@ namespace Nainital.EditorTools
     /// </summary>
     public static class MouthCheck
     {
-        public static readonly string[] Cast = { "m_player", "m_papa", "f_mummy", "m_uncle", "m_doctor", "m_landlord", "f_nurse", "m_hotel", "m_rental", "m_rto", "m_examiner" };
+        public static readonly string[] Cast = { "m_player", "m_papa", "f_mummy", "m_uncle", "m_doctor", "m_landlord", "f_nurse", "m_hotel", "m_rental", "m_rto", "m_examiner",
+                                                         "m_dost", "f_ladki", "f_dost_gf", "m_boy_hoodie", "m_old_sweater", "f_young_hoodie", "m_young_puffer", "f_old_salwar", "m_boy_school", "m_old_kurta", "f_girl", "f_girl_small", "f_old_saree" };
         public static readonly string[] Shapes = { "Jaw_Open", "Mouth_O", "Mouth_Wide", "Mouth_Press" };
 
         /// <summary>Import the mouth FBX files again (after add_mouth_shapes.py wrote them). Bridge: call MouthCheck.Reimport.</summary>
         public static void Reimport()
         {
-            foreach (var f in new[] { "m_player", "m_papa", "f_mummy", "m_uncle", "m_doctor", "m_landlord", "f_young_denim", "m_hotel", "m_rental", "m_rto", "m_man_flannel" })
+            foreach (var f in new[] { "m_player", "m_papa", "f_mummy", "m_uncle", "m_doctor", "m_landlord", "f_young_denim", "m_hotel", "m_rental", "m_rto", "m_man_flannel",
+                                                         "m_dost", "f_ladki", "f_dost_gf", "m_boy_hoodie", "m_old_sweater", "f_young_hoodie", "m_young_puffer", "f_old_salwar", "m_boy_school", "m_old_kurta", "f_girl", "f_girl_small", "f_old_saree" })
                 AssetDatabase.ImportAsset($"{CharacterLibraryBuilder.Dir}/Models/{f}.fbx", ImportAssetOptions.ForceUpdate);
             Debug.Log("[Nainital] mouth FBX files imported again");
         }

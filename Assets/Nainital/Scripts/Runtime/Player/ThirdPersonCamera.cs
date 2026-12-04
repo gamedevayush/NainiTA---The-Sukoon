@@ -157,8 +157,13 @@ namespace Nainital
             return true;
         }
 
+        /// <summary>The ridden thing's surroundings do not push the camera in (the bumping cars: rails and cars close all
+        /// round put it on the pole behind his back). Until the next SetOverride.</summary>
+        [System.NonSerialized] public bool seeThrough;
+
         public void SetOverride(Transform t, float dist)
         {
+            seeThrough = false;
             overrideTarget = t;
             overrideDistance = dist;
         }
@@ -214,7 +219,7 @@ namespace Nainital
 
             Vector3 back = -(rot * Vector3.forward);
             float wanted = dist;
-            if (Physics.SphereCast(pivot, 0.25f, back, out var hit, dist, collisionMask, QueryTriggerInteraction.Ignore))
+            if (!seeThrough && Physics.SphereCast(pivot, 0.25f, back, out var hit, dist, collisionMask, QueryTriggerInteraction.Ignore))
                 wanted = Mathf.Max(0.4f, hit.distance - 0.05f);
             currentDist = wanted < currentDist ? wanted : Mathf.Lerp(currentDist, wanted, 1f - Mathf.Exp(-5f * dt));
 

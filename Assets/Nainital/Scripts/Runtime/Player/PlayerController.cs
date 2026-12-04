@@ -139,6 +139,8 @@ namespace Nainital
         public void ExitMount(Vector3 at)
         {
             StopBoarding();
+            var hold = GetComponent<HandIK>();   // off a kart's wheel and pedals (RideModel.Hold)
+            if (hold) { hold.left = hold.right = hold.footLeft = hold.footRight = null; hold.maxBend = -1f; hold.enabled = false; }
             transform.SetParent(null, true);
             transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized + Vector3.forward * 1e-4f, Vector3.up);
             rig.seated = false; rig.driving = false; rig.riding = false; rig.pillion = false;

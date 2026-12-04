@@ -7,7 +7,7 @@ namespace Nainital
     /// Fuel (owner, 21 Nov 2026, FREEROAM #4: "a gauge on the HUD; a car / bike stops when empty; refuelling costs money").
     /// Added to a vehicle the first time the player drives or rides it: a tank sized for its model (VehicleInfo.model),
     /// 30-75 % full. It burns only while the PLAYER drives (none parked, none for the town's traffic), more under the
-    /// pedal; a full tank lasts about 15-20 minutes of town driving (12 flat out, ~48 rolling gently). Empty: the pedal no
+    /// pedal; a full tank lasts about an hour of town driving (45 min flat out; 4 Dec 2026, was 17 min). Empty: the pedal no
     /// longer pulls (a pedal against the motion still brakes), a toast once; a warning once at 15 %. The electric ones
     /// (the tirri e-rickshaw, an electric scooty) never run dry and show no gauge.
     /// Refuelling: stop inside a <see cref="FuelStation"/> forecourt and it fills over ~3 s at Rs 100 a litre, as much as
@@ -20,8 +20,10 @@ namespace Nainital
         /// <summary>Rs a litre, petrol and diesel alike (the pumps' boards say the same).</summary>
         public const int PricePerLitre = 100;
         /// <summary>Seconds of fuel a full tank holds at a burn of 1 (see Burn): at town driving (~0.6 pedal) the burn is
-        /// 0.3 + 0.9 x 0.6 = 0.84, so a tank lasts 857 / 0.84 = 1020 s = 17 min.</summary>
-        const float TankSeconds = 857f, IdleBurn = 0.3f, LoadBurn = 0.9f;
+        /// 0.3 + 0.9 x 0.6 = 0.84, so a tank lasts 3400 / 0.84 = 4050 s = 67 min. (Was 857 = 17 min; owner, 4 Dec 2026:
+        /// "petrol bahut kam chlra hai..mission me 2k ka dlvaya or aadhe mission tk khtm" - 2.1's 60 % tank ran dry half way
+        /// through the tour.) Rs 1000 of petrol (10 L) in a 45 L taxi now lasts ~15 min of town driving.</summary>
+        const float TankSeconds = 3400f, IdleBurn = 0.3f, LoadBurn = 0.9f;
         const float FillSeconds = 3f, LowAt = 0.15f;
 
         public float capacity = 35f, litres = 20f;

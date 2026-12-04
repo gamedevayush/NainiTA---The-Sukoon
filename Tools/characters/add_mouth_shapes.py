@@ -172,8 +172,28 @@ def front_face(f):
 def centre_in(f, lim=1.0):
     return ell(mw @ f.calc_center_median())[0] < lim and front_face(f)
 
+# "knife": 1 in the params (5 Dec 2026): first cut the surface along the ellipse itself (a 20-sided ring of planes seen from
+# the front; only what is still inside gets the next cut). Without it whole triangles go, and on faces with long cheek
+# triangles the hole grew over the cheek and half the nose, which the patch then flattened.
+if PARAMS.get("knife"):
+    NK = 20
+    mi3 = mw.to_3x3().transposed()
+    inner = [f for f in bm.faces if (mw @ f.calc_center_median()).y < cy + 0.06 and ell(mw @ f.calc_center_median())[0] < 4.0]   # any normal: lips fold in
+    for k in range(NK):
+        th = 2 * math.pi * (k + 0.5) / NK
+        c0, s0 = math.cos(th), math.sin(th)
+        az = AZU if s0 > 0 else AZD
+        pt = Vector((cx + AX * c0, cy, zl + az * s0))
+        no = Vector((c0 / AX, 0, s0 / az)).normalized()
+        geom = list({v for f in inner for v in f.verts}) + list({e for f in inner for e in f.edges}) + inner
+        r = bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-6, plane_co=mwi @ pt, plane_no=(mi3 @ no).normalized())
+        inner = [f for f in r["geom"] if isinstance(f, bmesh.types.BMFace) and f.is_valid
+                 and (mw @ f.calc_center_median() - pt).dot(no) < 0]
+    bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+    print(f"MOUTH knife: {len(inner)} faces inside the ring")
+
 # the low-poly faces are big: cut every front face whose centre is in the ellipse, connected to the mouth
-cand = set(f for f in bm.faces if centre_in(f))
+cand = set(inner) if PARAMS.get("knife") else set(f for f in bm.faces if centre_in(f))
 seed = min(cand, key=lambda f: ((mw @ f.calc_center_median()) - C).length)
 piece = {seed}; stack = [seed]
 while stack:
@@ -183,7 +203,7 @@ while stack:
             if g in cand and g not in piece:
                 piece.add(g); stack.append(g)
 # grow until the hole is a disc: no vertex where the cut touches itself, no kept face left inside it
-for it in range(20):
+for it in range(0 if PARAMS.get("knife") else 20):
     add = set()
     for f in piece:
         for v in f.verts:
@@ -201,6 +221,18 @@ for it in range(20):
                     add.add(g)
     if not add: break
     piece |= add
+
+
+if PARAMS.get("knife"):   # islands of kept faces inside the ring (and loose bits joined by a corner only) go too
+    ring = {g for f in piece for e in f.edges for g in e.link_faces if g not in piece}
+    while ring:
+        comp = {ring.pop()}; st = list(comp)
+        while st and len(comp) < 400:
+            for e in st.pop().edges:
+                for g in e.link_faces:
+                    if g not in piece and g not in comp: comp.add(g); st.append(g)
+        ring -= comp
+        if len(comp) < 60: piece |= comp
 
 
 def piece_loop(piece):
@@ -345,6 +377,10 @@ while changed and guard < 400:
             loop.insert(i + 1, nv); changed = True
             break
 if guard >= 400: print("MOUTH warning: edge splitting stopped at the guard")
+# a vertex split into the last edge can land past pi: start at the smallest angle again, or the left corner goes to the
+# wrong spoke (a torn corner; 5 Dec 2026)
+k0 = min(range(len(loop)), key=lambda i: ang(loop[i]))
+loop = loop[k0:] + loop[:k0]
 cornerR = insert_at(0.0)
 cornerL = insert_at(math.pi - 1e-6) or insert_at(-math.pi + 1e-6)
 k0 = min(range(len(loop)), key=lambda i: ang(loop[i]))

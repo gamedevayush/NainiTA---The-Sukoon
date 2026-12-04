@@ -68,10 +68,14 @@ namespace Nainital
 
         void Update()
         {
-            if (wait > 0f) { wait -= Time.deltaTime; Place(); return; }
+            // owner, 5 Dec 2026 ("ropeway se jaa kyun nhi paare"): a cabin stood at a station 20 s and was then away for
+            // minutes, with no prompt. Near a station (and nobody aboard) the cabins hurry in, and wait while he is at it.
+            bool ridden = RopewayRide.Riding;
+            float near = ridden ? 999f : Mathf.Min(RideModel.PlayerDistance(cable[0]), RideModel.PlayerDistance(cable[cable.Length - 1]));
+            if (wait > 0f) { if (near > 28f) wait -= Time.deltaTime; Place(); return; }
             // ease out of and into the stations
             float edge = Mathf.Min(s, length - s);
-            float v = speed * Mathf.Clamp(edge / 12f + 0.15f, 0.15f, 1f);
+            float v = speed * (near < 80f ? 9f : ridden ? 1.5f : 1f) * Mathf.Clamp(edge / 12f + 0.15f, 0.15f, 1f);
             s += dir * v * Time.deltaTime;
             if (s >= length || s <= 0f)
             {
