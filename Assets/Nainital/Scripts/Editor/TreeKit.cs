@@ -27,13 +27,18 @@ namespace Nainital.EditorTools
             for (int i = 0; i < px.Length; i++) px[i] = bg;
             var rnd = new System.Random(1717);
             // broad leaves, in a loose round cluster
-            for (int i = 0; i < 230; i++)
+            // (owner, 4 Dec 2026: "trees ko thoda better kro"): 320 leaves, a little smaller, so a card reads as many leaves and
+            // not a blob; a few sunlit yellow-green and a few cool dark ones among the mid greens
+            for (int i = 0; i < 320; i++)
             {
                 float a = (float)rnd.NextDouble() * Mathf.PI * 2f, rr = Mathf.Sqrt((float)rnd.NextDouble()) * 112f;
                 float cx = 128f + Mathf.Cos(a) * rr, cy = 128f + Mathf.Sin(a) * rr;
-                float len = 11f + (float)rnd.NextDouble() * 9f, wid = 4.5f + (float)rnd.NextDouble() * 3f, ang = (float)rnd.NextDouble() * Mathf.PI;
-                float shade = 0.75f + (float)rnd.NextDouble() * 0.45f - rr / 112f * 0.18f;
-                var col = Color.Lerp(new Color(0.16f, 0.28f, 0.1f), new Color(0.38f, 0.52f, 0.2f), (float)rnd.NextDouble()) * shade;
+                float len = 9f + (float)rnd.NextDouble() * 8f, wid = 3.8f + (float)rnd.NextDouble() * 2.6f, ang = (float)rnd.NextDouble() * Mathf.PI;
+                float shade = 0.8f + (float)rnd.NextDouble() * 0.45f - rr / 112f * 0.16f;
+                double pick = rnd.NextDouble();
+                var col = (pick < 0.14 ? Color.Lerp(new Color(0.42f, 0.55f, 0.18f), new Color(0.56f, 0.64f, 0.24f), (float)rnd.NextDouble())
+                         : pick < 0.26 ? Color.Lerp(new Color(0.1f, 0.2f, 0.11f), new Color(0.16f, 0.28f, 0.15f), (float)rnd.NextDouble())
+                         : Color.Lerp(new Color(0.18f, 0.31f, 0.11f), new Color(0.38f, 0.52f, 0.2f), (float)rnd.NextDouble())) * shade;
                 Ellipse(px, 0, cx, cy, len, wid, ang, col);
             }
             // needles: sprays of thin strokes along short twigs
@@ -302,7 +307,7 @@ namespace Nainital.EditorTools
             public void Card(Vector3 p, float size, Quaternion rot, Vector3 crown, bool needles)
             {
                 Vector3 r = rot * Vector3.right * size * 0.5f, u = rot * Vector3.up * size * 0.5f;
-                Vector3 nrm = (p - crown + Vector3.up * 0.6f).normalized;
+                Vector3 nrm = (p - crown + Vector3.up * 1.1f).normalized;   // (was 0.6: crown undersides near black, 4 Dec 2026)
                 float u0 = needles ? 0.5f : 0f, u1 = needles ? 1f : 0.5f;
                 int i0 = v.Count;
                 Vector3[] q = { p - r - u, p + r - u, p + r + u, p - r + u };
@@ -385,15 +390,22 @@ namespace Nainital.EditorTools
                     {
                         float a = i / 5f * Mathf.PI * 2f + (float)r.NextDouble() * 0.6f;
                         Vector3 end = crown + new Vector3(Mathf.Cos(a) * 2.3f, ((float)r.NextDouble() - 0.3f) * 1.6f, Mathf.Sin(a) * 2.3f);
-                        b.Limb(new Vector3(0, 3.6f + i * 0.2f, 0), end, 0.16f, 0.05f, 6);
+                        Vector3 root = new Vector3(0, 3.6f + i * 0.2f, 0);
+                        b.Limb(root, end, 0.16f, 0.05f, 6);
+                        for (int t = 0; t < 2; t++)   // two twigs from the limb's outer half
+                        {
+                            Vector3 from = Vector3.Lerp(root, end, 0.55f + t * 0.2f);
+                            Vector3 to = from + new Vector3(((float)r.NextDouble() - 0.5f) * 2.2f, 0.6f + (float)r.NextDouble() * 0.9f, ((float)r.NextDouble() - 0.5f) * 2.2f);
+                            b.Limb(from, to, 0.05f, 0.015f, 4);
+                        }
                     }
-                    for (int i = 0; i < 78; i++)
+                    for (int i = 0; i < 118; i++)
                     {
                         float a = (float)r.NextDouble() * Mathf.PI * 2f, el = Mathf.Asin((float)r.NextDouble() * 1.7f - 0.7f);
                         float shell = Mathf.Pow((float)r.NextDouble(), 0.35f);   // mostly near the surface, like a real crown
                         Vector3 dir = new Vector3(Mathf.Cos(a) * Mathf.Cos(el), Mathf.Sin(el), Mathf.Sin(a) * Mathf.Cos(el));
                         Vector3 p = crown + Vector3.Scale(dir, new Vector3(3.2f, 2.4f, 3.2f)) * shell;
-                        b.Card(p, 1.5f + (float)r.NextDouble() * 0.9f, Facing(dir, r, 80f), crown, false);
+                        b.Card(p, 1.25f + (float)r.NextDouble() * 0.75f, Facing(dir, r, 80f), crown, false);
                     }
                     break;
                 }
