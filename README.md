@@ -116,7 +116,7 @@ The quick way: close Unity and run `Tools/pipeline/make_ipa.ps1` (see the helper
 - The test bot took all 28 to their end, and a picture of their scenes was looked at; what looked wrong was fixed, except the first item below.
 
 **Left - to fix or check**
-1. 6.3, last talk at St. Francis Church: Nikhil's head still covers Verma ji's face.
+1. ~~6.3, last talk at St. Francis Church: Nikhil's head still covers Verma ji's face.~~ Fixed 4 Dec evening: out of the cab he was put inside it, and it pushed him sideways during the talk; `StoryKit.FreeFront` now finds a free spot in front of the speaker (bot picture checked).
 2. Nobody has played the 28 by hand. The bot jumps to each target, moves the vehicles itself, skips the talk, and the dodging (6.1) and binoculars (7.1, 8.2) play themselves. So check by hand: driving and riding, the swim and tow (3.2), rowing (6.4, 6.6), the timers (3.2, 6.6, 6.7), dodging, binoculars, following (9.2), the cab fares of 2.G.
 3. The phone's touch controls and the Hindi display in the new missions are not checked.
 4. "Screen position out of view frustum" comes up in the log now and then far from the lake; cause unknown, nothing wrong seen.

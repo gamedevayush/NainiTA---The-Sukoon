@@ -277,13 +277,32 @@ namespace Nainital
 
         /// <summary>A talk made of the scene file's lines: "line", "?choice", ":label", "&gt;label". Face to face with `with`;
         /// when he sits, or with null, where he is.</summary>
+        /// <summary>A free place for him in front of `with`: 1.7 m out, else closer or a little to a side. The car he just
+        /// left stands at the kerb there; put inside it, its collider pushed him half a metre sideways during the talk and
+        /// his head covered the speaker (6.3 at the church, 4 Dec 2026).</summary>
+        static Vector3 FreeFront(StoryNpc with)
+        {
+            Transform t = with.transform;
+            Vector3 first = Floor(t.position + t.forward * 1.7f + Vector3.up * 0.3f);
+            foreach (float f in new[] { 1.7f, 1.4f, 1.15f })
+                foreach (float s in new[] { 0f, -0.45f, 0.45f })
+                {
+                    Vector3 p = Floor(t.position + t.forward * f + t.right * s + Vector3.up * 0.3f);
+                    bool blocked = false;
+                    foreach (var c in Physics.OverlapCapsule(p + Vector3.up * 0.55f, p + Vector3.up * 1.5f, 0.32f, Physics.AllLayers, QueryTriggerInteraction.Ignore))
+                        if (!(P && c.transform.IsChildOf(P.transform))) { blocked = true; break; }
+                    if (!blocked) return p;
+                }
+            return first;
+        }
+
         public static IEnumerator TalkNow(string file, string place, StoryNpc with, params string[] script)
         {
             if (P && P.CurrentMode != PlayerController.Mode.Normal && P.CurrentMode != PlayerController.Mode.Seated)
             {
                 yield return GetOff();
                 // out of a car he stands anywhere beside it: in front of the one he talks to, or his head covers them
-                if (with && P) SaveGame.Place(P, Floor(with.transform.position + with.transform.forward * 1.7f + Vector3.up * 0.3f) + Vector3.up * 0.05f, with.transform.eulerAngles.y + 180f);
+                if (with && P) SaveGame.Place(P, FreeFront(with) + Vector3.up * 0.05f, with.transform.eulerAngles.y + 180f);
             }
             bool seated = P && P.CurrentMode == PlayerController.Mode.Seated;
             string who = with ? with.id : "player";
