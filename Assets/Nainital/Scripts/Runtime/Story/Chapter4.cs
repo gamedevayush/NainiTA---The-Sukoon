@@ -126,6 +126,7 @@ namespace Nainital
             IEnumerator Run(CoStep st)
             {
                 r = StoryRide.Scooty(ScootyKey, from);
+                StoryKit.OnlyThis(r);   // Jassi rides behind on this one
                 share = 0f;
                 var j = Jassi();
                 stop = Chapter2.StopFor(place).road;

@@ -172,6 +172,10 @@ namespace Nainital.EditorTools
             // anything of the story that can be pressed or talked to close by
             foreach (var b in Object.FindObjectsByType<StoryButton>(FindObjectsSortMode.None))
                 if (b.press != null && (b.can == null || b.can()) && StoryKit.Flat(b.transform.position - p.transform.position) < b.radius + 1f) { b.press(); return; }
+            // 4.4 wants the Naina Devi bell rung: ring it like the player's E would
+            if (cur == "s4_4" && (mm.Step?.text ?? "").Contains("ghanta"))
+                foreach (var tb in Object.FindObjectsByType<TempleBell>(FindObjectsSortMode.None))
+                    if (tb.CanInteract(p) && StoryKit.Flat(tb.transform.position - p.transform.position) < 3.5f) { tb.Interact(p); return; }
             foreach (var n in new List<StoryNpc>(StoryNpc.All.Values))
                 if (n && n.talk != null && people(n) && StoryKit.Flat(n.transform.position - p.transform.position) < 5f) { n.talk(); return; }
             var t = mm.CurrentTarget;

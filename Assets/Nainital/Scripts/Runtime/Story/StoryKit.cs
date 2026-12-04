@@ -214,7 +214,7 @@ namespace Nainital
         public static Mission New(string id, string title, Vector3 giver, string intro, string passNote, int reward = 0)
         {
             var m = new Mission { id = id, title = title, giver = giver, intro = intro, passNote = passNote, reward = reward, story = true, autoStart = giver == Vector3.zero };
-            m.onBegin = step => { StoryRules.NoCombat = true; StoryRules.Apply(); };
+            m.onBegin = step => { StoryRules.NoCombat = true; StoryRules.FedFloor = 0.35f; StoryRules.Apply(); };   // fed: no hunger blur over a scene (HungryBelow 0.3)
             m.onEnd = Clean;
             return m;
         }
@@ -228,7 +228,8 @@ namespace Nainital
             if (asking) { asking = false; GameInput.UiBlocking = false; if (ui) ui.CancelChoice(); }
             if (ui && !Cutscene.Playing && !StoryDirector.Current) { ui.SkipAllowed = ui.SkipRequested = false; if (ui.FadeAlpha > 0f) ui.StartCoroutine(ui.Fade(0f, 0.4f)); }
             StoryCard.Hide();
-            StoryRules.NoCombat = false; StoryRules.Allowed = null; StoryRules.AllowRide = StoryRules.SkipOffered = false; StoryRules.Apply();
+            StoryRules.NoCombat = false; StoryRules.Allowed = null; StoryRules.AllowRide = StoryRules.SkipOffered = false;
+            StoryRules.OnFoot = StoryRules.OnlyAllowed = false; StoryRules.FedFloor = 0f; StoryRules.Apply();
             if (P && P.CurrentMode == PlayerController.Mode.Seated) P.StandUp();
             StoryRide.EndAll(passed);
             foreach (var id in people)
@@ -384,6 +385,7 @@ namespace Nainital
         {
             var ns = with?.Invoke() ?? new StoryNpc[0];
             foreach (var n in ns) if (n) { n.Mark(null); n.talk = null; n.Follow(P ? P.transform : null); }
+            if (ns.Length > 0) { StoryRules.OnFoot = true; StoryRules.Apply(); }   // they walk: so does he (no car to leave them behind)
             bool talking = file != null && chat != null && chat.Length > 0;
             if (talking) beside.Add(StoryMissions.Run(Then(Chat(file, chat), () => talking = false)));
             float far = 0f;
@@ -392,16 +394,17 @@ namespace Nainital
                 bool all = true, lost = false;
                 foreach (var n in ns)
                 {
-                    if (!n) { st.fail = "Saathi kho gaya"; yield break; }
+                    if (!n) { StoryRules.OnFoot = false; st.fail = "Saathi kho gaya"; yield break; }
                     float d = P ? Flat(n.transform.position - P.transform.position) : 0f;
                     if (Flat(n.transform.position - to) > radius + 9f) all = false;
                     if (d > 75f) lost = true;
                 }
                 far = lost ? far + Time.deltaTime : 0f;
-                if (far > 8f) { st.fail = "Saathi peeche chhoot gaya"; yield break; }
+                if (far > 8f) { StoryRules.OnFoot = false; st.fail = "Saathi peeche chhoot gaya"; yield break; }
                 if (all && P && Flat(P.transform.position - to) < radius && P.CurrentMode == PlayerController.Mode.Normal) break;
                 yield return null;
             }
+            StoryRules.OnFoot = false;
             for (float w = 0f; talking && w < 20f; w += Time.deltaTime) yield return null;   // the talk is heard to its end
             foreach (var n in ns) if (n) n.Follow(null);
         }
@@ -423,11 +426,13 @@ namespace Nainital
             var stop = Chapter2.StopFor(place);
             told(stop.road);
             var ns = with?.Invoke() ?? new StoryNpc[0];
+            // only this car / scooty: with any other the company would be left on the kerb
+            if (r != null && r.go) { StoryRules.Allowed = r.go; StoryRules.OnlyAllowed = true; StoryRules.Apply(); }
             bool talking = false, talked = false, aboard = false;
             float away = 0f;
             while (true)
             {
-                if (r == null || !r.Alive) { st.fail = "Gaadi toot gayi"; yield break; }
+                if (r == null || !r.Alive) { StoryRules.OnlyAllowed = false; StoryRules.Allowed = null; st.fail = "Gaadi toot gayi"; yield break; }
                 if (r.Driven)
                 {
                     away = 0f;
@@ -449,15 +454,22 @@ namespace Nainital
                     if (aboard) { aboard = false; foreach (var n in ns) r.Leave(n); }
                     st.text = r.TwoWheeler ? "Scooty pe baitho" : "Gaadi mein baitho";
                     away = P && Flat(P.transform.position - r.Pos) > 90f ? away + Time.deltaTime : 0f;
-                    if (away > 10f) { st.fail = "Gaadi peeche chhod di"; yield break; }
+                    if (away > 10f) { StoryRules.OnlyAllowed = false; StoryRules.Allowed = null; st.fail = "Gaadi peeche chhod di"; yield break; }
                 }
                 yield return null;
             }
+            StoryRules.OnlyAllowed = false; StoryRules.Allowed = null;
             for (float w = 0f; talking && w < 20f; w += Time.deltaTime) yield return null;
             foreach (var n in ns) r.Leave(n);
         }
 
         /// <summary>Waits for E at `at` (the phone shows the Use button).</summary>
+        /// <summary>Only `r` may be driven till the step ends (the company rides in it); MissionManager clears it.</summary>
+        public static void OnlyThis(StoryRide r) { if (r != null && r.go) { StoryRules.Allowed = r.go; StoryRules.OnlyAllowed = true; StoryRules.Apply(); } }
+
+        /// <summary>On foot till the step ends (following someone, walking with them).</summary>
+        public static void OnFoot() { StoryRules.OnFoot = true; StoryRules.Apply(); }
+
         public static IEnumerator Press(Vector3 at, string prompt, float radius = 2.2f)
         {
             bool done = false;

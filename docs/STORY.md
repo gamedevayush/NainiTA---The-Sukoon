@@ -206,6 +206,22 @@ railing to the bike, then the house to the bed. Cleared when the chapter ends (t
 line here. Trap: RoadRoute found the road graph through the TrafficManager - with the traffic off it found none and every
 route was a straight line (fixed: inactive included).
 
+**Rules for 2.G to 10.4 (4 Dec 2026 audit, owner: "saare missions ke time restriction, or saare restrictions, limitation sab
+check krna hai..perfectly"):**
+- Every story mission (`StoryKit.New`): no attack / kick / block, hunger kept at 0.35 or more (`StoryRules.FedFloor`, above
+  the 0.3 where the hunger blur starts) so no scene turns blurry. Cleared by `StoryKit.Clean` at its end or fail.
+- Walking with company (`StoryKit.WalkRun`, 9.2's follow down the steps via `StoryKit.OnFoot()`): `StoryRules.OnFoot` -
+  no car, bike, passenger seat or boat ("Saath mein paidal chal rahe hain - abhi gaadi nahi").
+- A story drive (`StoryKit.DriveRun`, Jassi's scooty rides in chapter 4, 6.7's rush to the bus, 9.2's scooty tail):
+  `StoryRules.OnlyAllowed` + `Allowed` = that vehicle only ("Mission ki gaadi wahi hai - nishaan dekho").
+  `MissionManager.BeginStep` clears OnFoot / OnlyAllowed before each step (Allowed is kept: Chapter 2 uses it across steps).
+- 6.2 The Edge (the board at Lovers Point): nobody about (`NoCrowd`), back on at its end.
+- Hours: each mission with a giver has a window (`StoryKit.Hours` in its chapter, `MissionHours` for 1.x-2.2): nights for
+  4.1 (7 PM-2 AM), 6.1 (8 PM-3 AM), 7.2 (7 PM-2 AM); evenings 4.3 (6-11 PM), 4.6 (4-9 PM); the rest by day (ghat, bus,
+  bazaar, cafe, taxi stand hours). Missions that follow straight on from the one before (2.G's cab jobs aside, 6.2, 9.2,
+  the 10.x chain) carry no window: only beginning is bound.
+- Checked: test bot, all 28 PASS with these rules (4.4 needed the bot to ring the bell - `StoryBot.Act`).
+
 **0.1 tutorial:** W, S, A, D one at a time, a big key in the middle of the screen (`StoryUI.Hint`), then Shift, the
 camera, M, T, the lake.
 

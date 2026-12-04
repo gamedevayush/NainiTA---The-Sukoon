@@ -214,7 +214,7 @@ namespace Nainital
         /// does not steer, like the ropeway), then SitPassenger.</summary>
         public void BoardPassenger(VehicleParts vp, int seat)
         {
-            if (StoryRules.NoVehicles && !StoryRules.AllowRide && !StoryRules.DevDrive) { GameEvents.ShowToast(Loc.L("Abhi gaadi nahi - pehle ye kaam", "No driving yet - finish this first"), 2f); return; }
+            if ((StoryRules.NoVehicles && !StoryRules.AllowRide || StoryRules.OnFoot) && !StoryRules.DevDrive) { GameEvents.ShowToast(Loc.L("Abhi gaadi nahi - pehle ye kaam", "No driving yet - finish this first"), 2f); return; }
             CurrentMode = Mode.Mount;
             Vector3 entry = vp.WayOut(seat, out _);   // (opens the bus's doors)
             Begin(BoardRoutine(entry, () => vp.SeatWorld(seat), () => vp.SeatRotWorld(seat), "StandToSit", 1.1f, 1.6f, vp.PoseOf(seat),
@@ -668,7 +668,7 @@ namespace Nainital
         // ---------------------------------------------------------------- boat
         public void EnterBoat(BoatController b)
         {
-            if (StoryRules.NoVehicles && !StoryRules.DevDrive) { GameEvents.ShowToast(Loc.L("Abhi gaadi nahi - pehle ye kaam", "No driving yet - finish this first"), 2f); return; }
+            if ((StoryRules.NoVehicles || StoryRules.OnFoot) && !StoryRules.DevDrive) { GameEvents.ShowToast(Loc.L("Abhi gaadi nahi - pehle ye kaam", "No driving yet - finish this first"), 2f); return; }
             boat = b;
             CurrentMode = Mode.Boat;
             motor.Controller.enabled = false;

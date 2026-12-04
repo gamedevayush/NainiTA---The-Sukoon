@@ -149,6 +149,8 @@ namespace Nainital
         {
             var s = Step;
             if (s == null) return;
+            // a step's own vehicle rule only: walking together / the story's car end with the step that set them
+            if (StoryRules.OnFoot || StoryRules.OnlyAllowed) { StoryRules.OnFoot = StoryRules.OnlyAllowed = false; StoryRules.Apply(); }
             s.ResetProgress();
             s.Begin();
             // a step's own time only (4 Dec 2026: the limit ran on into the next step and failed the talk after it)

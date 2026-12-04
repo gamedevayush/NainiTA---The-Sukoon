@@ -318,6 +318,7 @@ namespace Nainital
             if (hers) way.Add(StoryKit.Floor(hers.transform.position - hers.transform.right * 1.1f + Vector3.up * 0.6f));
             else way.Add(Ground(new Vector2(-2341f, -1391.3f)));
             Say("s1", "s2", "s3", "f1", "f2", "f3");
+            StoryKit.OnFoot();   // a follow on foot down the steps: no vehicle
             yield return Shadowing.OnFoot(st, her, boy, way, 9f, Warn);
         }
 
@@ -337,6 +338,7 @@ namespace Nainital
                 foreach (var (n, seat) in new[] { (her, 0), (boy, 1) })
                     if (n && hers.Parts) { n.enabled = false; hers.Parts.Sit(n.transform, n.rig, seat); }
                 tailRide = mine = StoryRide.Scooty("jassi_scooty", back);
+                StoryKit.OnlyThis(mine);
             }
             var she = StoryNpc.Get("shreya");
             if (she && P && StoryKit.Flat(she.transform.position - hers.transform.position) < 9f && StoryKit.Flat(P.transform.position - hers.transform.position) < 60f)

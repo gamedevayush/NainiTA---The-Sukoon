@@ -23,7 +23,13 @@ namespace Nainital
         public static bool SkipOffered;
         public static readonly List<Vector3> Corridor = new List<Vector3>();
         public static float CorridorWidth = 7f;
-        public static bool Any => NoVehicles || NoCombat || NoCrowd || KeepFed || Corridor.Count > 1;
+        /// <summary>Story missions after the prologue (4 Dec 2026 audit, owner: "saare restrictions ... check krna hai"):
+        /// OnFoot = walking with company (no vehicle at all: they walk); OnlyAllowed = a story drive (only `Allowed`, the
+        /// mission's own car / scooty: the others get into that one); FedFloor = hunger kept at or above this (no hunger
+        /// blur in a scene; 0 = off).</summary>
+        public static bool OnFoot, OnlyAllowed;
+        public static float FedFloor;
+        public static bool Any => NoVehicles || NoCombat || NoCrowd || KeepFed || OnFoot || OnlyAllowed || FedFloor > 0f || Corridor.Count > 1;
 
         // ------------------------------------------------------------------ the driving licence (Chapter 1)
         // Owner, 29 Nov 2026 ("DL tak gaadi band"): once the prologue is over he may not drive a car (an auto, a tirri, a
@@ -45,6 +51,8 @@ namespace Nainital
             if (Allowed && v && (v == Allowed || v.transform.IsChildOf(Allowed.transform) || Allowed.transform.IsChildOf(v.transform))) return false;
             string why = null;
             if (NoVehicles) why = Loc.L("Abhi gaadi nahi - pehle ye kaam", "No driving yet - finish this first");
+            else if (OnFoot) why = Loc.L("Saath mein paidal chal rahe hain - abhi gaadi nahi", "You are walking together - no vehicle now");
+            else if (OnlyAllowed && Allowed) why = Loc.L("Mission ki gaadi wahi hai - nishaan dekho", "The mission's vehicle is the marked one");
             else if (!IgnoreDL && GameState.IsDone("s0_2"))
             {
                 if (!twoWheeler && !StoryFlags.Has(DlCar))
@@ -81,6 +89,7 @@ namespace Nainital
         {
             NoVehicles = NoCombat = NoCrowd = KeepFed = false;
             AllowRide = SkipOffered = false;
+            OnFoot = OnlyAllowed = false; FedFloor = 0f;
             Corridor.Clear();
             Apply();
         }
@@ -123,6 +132,7 @@ namespace Nainital
             {
                 if (!Any) return;
                 if (KeepFed && Time.time > fedAt) { fedAt = Time.time + 5f; if (PlayerStats.Hunger01 < 0.99f) PlayerStats.DebugHunger(1f); }
+                else if (FedFloor > 0f && Time.time > fedAt) { fedAt = Time.time + 5f; if (PlayerStats.Hunger01 < FedFloor) PlayerStats.DebugHunger(FedFloor); }
                 var p = PlayerController.Instance;
                 if (Corridor.Count < 2 || !p || GameInput.StoryLock || p.CurrentMode != PlayerController.Mode.Normal) return;
                 Vector3 pos = p.transform.position;

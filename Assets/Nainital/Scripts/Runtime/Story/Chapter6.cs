@@ -275,7 +275,9 @@ namespace Nainital
         {
             var m = StoryKit.New("s6_2", "The Edge", Vector3.zero, "", "");
             m.quiet = true;
-            m.onEnd += ok => { if (P) P.enabled = true; };
+            // nobody drives or walks through the scene at the board (4 Dec 2026 audit); back on at its end
+            m.onBegin += _ => { StoryRules.NoCrowd = true; StoryRules.Apply(); };
+            m.onEnd += ok => { if (P) P.enabled = true; StoryRules.NoCrowd = false; StoryRules.Apply(); };
             m.steps.Add(StoryKit.Do("", EdgeScene));
             return m;
         }

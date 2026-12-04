@@ -120,6 +120,7 @@ The quick way: close Unity and run `Tools/pipeline/make_ipa.ps1` (see the helper
 2. Nobody has played the 28 by hand. The bot jumps to each target, moves the vehicles itself, skips the talk, and the dodging (6.1) and binoculars (7.1, 8.2) play themselves. So check by hand: driving and riding, the swim and tow (3.2), rowing (6.4, 6.6), the timers (3.2, 6.6, 6.7), dodging, binoculars, following (9.2), the cab fares of 2.G.
 3. The phone's touch controls and the Hindi display in the new missions are not checked.
 4. "Screen position out of view frustum" comes up in the log now and then far from the lake; cause unknown, nothing wrong seen.
+- Done 4 Dec late night: every mission's hours and play rules checked; walking-with-company now blocks vehicles, story drives allow only the mission's vehicle, no hunger blur in scenes, 6.2 without crowd (docs/STORY.md "Rules for 2.G to 10.4"); bot: all 28 PASS.
 
 **Left - the owner**
 5. Play and give corrections (pace, difficulty, dialogue).

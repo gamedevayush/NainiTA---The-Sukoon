@@ -504,6 +504,7 @@ namespace Nainital
         static IEnumerator Rush(CoStep st)
         {
             rush = StoryRide.Car("bus run", Ghat);
+            StoryKit.OnlyThis(rush);   // the three get into this one
             busStop = Chapter2.StopFor(BusStand).road;
             var s = Chapter2.StopFor(Ghat);
             var party = new[]
