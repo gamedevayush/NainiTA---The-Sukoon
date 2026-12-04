@@ -368,7 +368,6 @@ namespace Nainital.EditorTools
                                                   "m_hotel", "m_rental", "m_rto", "m_man_flannel",
                                                   "m_dost", "f_ladki", "f_dost_gf", "m_boy_hoodie", "m_old_sweater", "f_young_hoodie", "m_young_puffer", "f_old_salwar",
                                                   "m_boy_school", "m_old_kurta", "f_girl", "f_girl_small", "f_old_saree" };   // 5 Dec 2026: 2.G to 10.4's people
-        //    // (+ Chapter 1, 29 Nov 2026)
 
         void OnPreprocessModel()
         {
@@ -381,6 +380,7 @@ namespace Nainital.EditorTools
             mi.importVisibility = false;
             // the story people carry a mouth and its shapes from Blender (Tools/characters/add_mouth_shapes.py, MouthCheck)
             mi.importBlendShapes = System.Array.IndexOf(MouthModels, Path.GetFileNameWithoutExtension(assetPath)) >= 0;
+            mi.importBlendShapeNormals = ModelImporterNormals.None;   // calculated ones drew black lines on the thin triangles round the cut
             // Humanoid avatar (T-pose bind, Unity bone names) so the G.O.A.N. Mixamo walk/run/idle clips retarget onto it
             mi.animationType = ModelImporterAnimationType.Human;
             mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
