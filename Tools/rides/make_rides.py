@@ -97,11 +97,11 @@ def bucket(c, w, h, mat, d=.42):
     return sheet(rows, mat, .018)
 
 
-def finish(name, cam, at, keep=("Num",)):
+def finish(name, cam, at, keep=("Num", "Carriage")):
     dg = bpy.context.evaluated_depsgraph_get(); groups = {}
     for o in [o for o in bpy.context.scene.objects if o.type in ("MESH", "CURVE", "FONT")]:
         me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg); me.transform(o.matrix_world)
-        n = o.name if o.name.startswith(keep) else name
+        n = o.name.split(".")[0] if o.name.startswith(keep) else name
         groups.setdefault(n, []).append((me, o))
     new = []
     for n, l in groups.items():
@@ -224,7 +224,8 @@ def band(y0, y1, mat, g=1., g1=None):
     sheet([[(x * g, y0, z * g) for x, z in p], [(x * g1, y1, z * g1) for x, z in p]], mat, .03, 0, True)
 band(F, F + .12, "Grey", .97); band(F + .1, F + .62, "Red"); band(F + .62, F + .7, "White", 1.004); band(F + .7, F + .92, "Red"); band(T - .28, T - .04, "Steel")
 p = rounded(1.1, 1.3, .22)
-obj("floor", [(x * .97, F + .05, z * .97) for x, z in p], [tuple(range(len(p)))], "Grey")
+obj("floor", [(x * .99, F + .06, z * .99) for x, z in p], [tuple(range(len(p)))], "Steel", False, 0, .12)     # a solid floor, seen from inside and from below
+for k in range(9): box((0, F + .124, -1.0 + k * .26), (1.9, .012, .05), "Black", 0)                                # its rubber ribs
 sheet([[(x * s, y, z * s) for x, z in p] for s, y in ((1.0, T - .05), (1.05, T - .03), (1.05, T + .03), (.9, T + .1), (.4, T + .13), (.001, T + .13))], "Steel", 0, 0, True)
 sheet([[(x * .985, y, z * .985) for x, z in p] for y in (F + .9, T - .26)], "Glass", 0, 0, True)
 for x, z in ((1, 1.2), (-1, 1.2), (1, -1.2), (-1, -1.2), (1.1, .42), (1.1, -.42), (-1.1, .42), (-1.1, -.42), (0, 1.3), (0, -1.3)):
@@ -241,7 +242,11 @@ tube([(-.85, T - .35, .5), (.85, T - .35, .5)], .016, "Chrome")
 for z in (-.75, .75): tube([(-.95, T + .02, z), (-.95, T + .22, z), (.95, T + .22, z), (.95, T + .02, z)], .016, "Steel")
 for s in (-1, 1): tube([(s * .95, T + .22, -.75), (s * .95, T + .22, .75)], .016, "Steel")
 for z in (-.3, .3): tube([(0, T + .08, z), (0, -.1, z * .4)], .05, "Steel")
-box((0, T + .16, 0), (.5, .1, .9), "Steel", .02); box((0, -.12, 0), (.22, .24, 1.7), "Steel", .03)
+box((0, T + .16, 0), (.5, .1, .9), "Steel", .02)
+# the carriage on the cable: its own object, turned with the cable's slope (RopewayRide)
+car = [box((0, -.12, 0), (.22, .24, 1.7), "Steel", .03)]
 for z in (-.7, -.25, .25, .7):
-    for s in (-.3, .3): lathe((s, .13, z), [(.05, -.04), (.13, -.04), (.1, 0), (.13, .04), (.05, .04)], "Black", "x", 18); tube([(0, .13, z), (s, .13, z)], .02, "Steel")
+    for s in (-.3, .3): car += [lathe((s, .13, z), [(.05, -.04), (.13, -.04), (.1, 0), (.13, .04), (.05, .04)], "Black", "x", 18), tube([(0, .13, z), (s, .13, z)], .02, "Steel")]
+    car.append(tube([(0, -.02, z), (0, .13, z)], .03, "Steel"))
+for o in car: o.name = "Carriage"
 finish("cabin", (3.6, -.6, 5.2), (0, -1.7, 0))

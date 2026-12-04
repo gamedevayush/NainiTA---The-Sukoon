@@ -15,6 +15,7 @@ namespace Nainital.EditorTools
             if (a == "t360") return Object.FindFirstObjectByType<Tower360Ride>();
             if (a == "zip") return Object.FindFirstObjectByType<ZipRide>();
             if (a == "kart") return KartTrack.Instance;
+            foreach (var g in Object.FindObjectsByType<RopewayGate>(FindObjectsSortMode.None)) if (g.name.EndsWith(" " + a)) return g;   // gate 0-3
             if (a == "bump") return BumperArena.Instance;
             throw new System.Exception("no ride " + a);
         }

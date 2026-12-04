@@ -142,10 +142,13 @@ The quick way: close Unity and run `Tools/pipeline/make_ipa.ps1` (see the helper
 | Models | kart, bumping car, Tower 360's ring, KMVN cabin, after his photos (made in Blender, not Tripo). After changing one: `call RideModels.Setup` | `Tools/rides/make_rides.py`, `Assets/Nainital/Rides/` |
 | Mouths | 13 speaking models had no mouth shapes, so nothing moved | `Tools/characters/mouths.json` (`knife`), `MouthCheck` |
 
+5 Dec: the ropeway's cabins ride ON the cables (the path had 6 m of sag, the built ropes are straight), the carriage turns
+with the slope, a solid floor, two riders beside him; E at the station's ENTRY goes up to the platform and arriving lets him
+out at the door (`RopewayGate`). Tower 360: riders in the other seats, the camera from outside the ring.
 5 Dec: the zip line shows its cable (thick, light, over the built black one), a trolley on it, a handle, a side camera; the
 trees on its way go at run time (`TreeRenderer.ClearLine`). Its old empty seat goes with the next Build World. Mouths checked in Unity (`MouthCheck.Shots`); blend shape normals are off, calculated ones drew
 black lines. Open: the `goan_*` people (Dhanu, Chacha, Pinku, the cook) have no mouth shapes; a dialogue with the new
-mouths in Play; the walk up to the ropeway's platform on foot.
+mouths in Play; the ropeway's stairs on foot (not needed any more).
 Ride tests: `call RideTest.Go / Use / State` (Bridge/arg.txt = rope0, rope1, t360, zip, kart, bump).
 
 ### 4 Dec 2026 (afternoon, second PC) - story missions 2.G to 10.4, all 28 written (owner: "tum aage ke missions bnaao..phir correction baad me krenge")

@@ -36,6 +36,8 @@ namespace Nainital
         {
             pause = Mathf.Max(pause, 20f);   // time enough to walk up the platform and board
             if (cable == null || cable.Length < 2 || !cabin) { enabled = false; return; }
+            sag = 0f;   // the built cables are straight: with 6 m of sag the cabins flew under them (owner, 5 Dec 2026: "proper wire pe")
+            Cables();
             cum = new float[cable.Length];
             for (int i = 1; i < cable.Length; i++) cum[i] = cum[i - 1] + Vector3.Distance(cable[i - 1], cable[i]);
             length = cum[cable.Length - 1];
@@ -56,6 +58,29 @@ namespace Nainital
                 }
             }
             return cable[cable.Length - 1];
+        }
+
+        /// <summary>Bright steel ropes over the built ones (thin and black: lost against the hill).</summary>
+        void Cables()
+        {
+            Vector3 d = cable[cable.Length - 1] - cable[0]; d.y = 0f;
+            Vector3 right = Vector3.Cross(Vector3.up, d.normalized);
+            var mb = new MeshBuilder();
+            foreach (float side in new[] { -1f, 1f })
+                foreach (float r in new[] { -0.3f, 0.3f })
+                    for (int i = 1; i < cable.Length; i++)
+                        mb.Limb(cable[i - 1] + right * (side * trackGap * 0.5f + r), cable[i] + right * (side * trackGap * 0.5f + r), 0.045f, 0.045f, 6, Atlas.SolidUV(Pal.StoneGrey), false);
+            var go = new GameObject("Ropeway ropes");
+            go.AddComponent<MeshFilter>().sharedMesh = mb.ToMesh("Ropeway ropes");
+            go.AddComponent<MeshRenderer>().sharedMaterial = GameAssets.AtlasMaterial;
+        }
+
+        /// <summary>The cable's slope under cabin i, degrees up toward the upper station.</summary>
+        public float Slope(int i)
+        {
+            float d = i == 0 ? s : length - s;
+            Vector3 a = Eval(Mathf.Min(d + 0.6f, length)) - Eval(Mathf.Max(d - 0.6f, 0f));
+            return Mathf.Atan2(a.y, new Vector2(a.x, a.z).magnitude) * Mathf.Rad2Deg;
         }
 
         /// <summary>The cable's level heading at d (from the lower station to the upper).</summary>

@@ -34,6 +34,15 @@ namespace Nainital
             else seat.localPosition = new Vector3(0f, -3.15f, -0.55f);
         }
 
+        void Start()
+        {
+            RopewayGate.Make();
+            foreach (var t in GetComponentsInChildren<Transform>()) if (t.name == "Carriage") { carriage = t; carriageRest = Quaternion.Inverse(transform.rotation) * t.rotation; }
+            // two more on the bench, either side of his place
+            foreach (float x in new[] { -0.62f, 0.62f })
+                RideModel.Passenger(transform, new Vector3(x, seat.localPosition.y, seat.localPosition.z), Quaternion.identity, index * 2 + (x > 0f ? 1 : 0));
+        }
+
         bool AtTop => rope && rope.AtTopOf(index);
         Vector3 Door => AtTop ? doorHigh : doorLow;
         bool HasDoors => doorLow != Vector3.zero || doorHigh != Vector3.zero;
@@ -71,7 +80,16 @@ namespace Nainital
             fromTop = AtTop;
             rope.Hold(4f);   // a moment to settle in before it moves off
             p.EnterMount(seat, seat);
+            if (ThirdPersonCamera.Instance) ThirdPersonCamera.Instance.SetOverride(seat, 7f, 6f, 38f);   // beside the cable, not on it
             GameEvents.ShowToast("Cable car mein baith gaye - " + (fromTop ? "Mallital" : "Snow View") + " ki taraf. Nazara dekho!", 3.5f);
+        }
+
+        Transform carriage;
+        Quaternion carriageRest;
+
+        void LateUpdate()
+        {
+            if (carriage) carriage.rotation = transform.rotation * Quaternion.Euler(-rope.Slope(index), 0f, 0f) * carriageRest;
         }
 
         void Update()
@@ -87,7 +105,8 @@ namespace Nainital
             rider = null;
             Riding = null;
             r.ExitMount(HasDoors ? Door + Vector3.up * 0.1f : ExitPoint());
-            if (arrived) GameEvents.ShowToast("Pahunch gaye: " + (AtTop ? "Snow View" : "Mallital") + " - bahar ka raasta seedhiyon se", 2.5f);
+            if (arrived && HasDoors) RopewayGate.Out(r, AtTop);
+            if (arrived) GameEvents.ShowToast("Pahunch gaye: " + (AtTop ? "Snow View" : "Mallital"), 2.5f);
         }
 
         /// <summary>Firm, free ground beside the cabin (a ropeway built without platforms).</summary>

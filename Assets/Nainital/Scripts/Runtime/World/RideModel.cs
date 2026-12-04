@@ -48,6 +48,29 @@ namespace Nainital
             ik.enabled = true;
         }
 
+        static readonly string[] Riders = { "m_young_puffer", "f_young_denim", "m_man_flannel", "f_young_hoodie" };
+
+        /// <summary>A townsperson sitting on a ride (`at` = its root: cushion + Root).</summary>
+        public static GameObject Passenger(Transform parent, Vector3 at, Quaternion rot, int seed)
+        {
+            var lib = CharacterLibrary.Instance;
+            if (!lib) return null;
+            var look = lib.Find(Riders[seed % Riders.Length]);   // (the crowd's porters sat there with their bundles)
+            if (look == null) return null;
+            var go = new GameObject("Rider") { layer = 9 };
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = at;
+            go.transform.localRotation = rot;
+            go.SetActive(false);
+            var rig = go.AddComponent<HumanoidRig>();
+            CharacterLibrary.Apply(look, rig, null);
+            rig.female = look.Female;
+            rig.material = GameAssets.AtlasMaterial;
+            go.SetActive(true);
+            rig.seated = true;
+            return go;
+        }
+
         static Transform Point(Transform on, string name, Vector3 at)
         {
             var t = on.Find(name);

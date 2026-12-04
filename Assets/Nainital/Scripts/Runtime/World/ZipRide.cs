@@ -93,11 +93,12 @@ namespace Nainital
 
         public override Vector3 Point => foot;
         public override string Prompt => rider ? Loc.L("Zip line pe ho", "On the zip line") : Loc.F("Zip line (Rs {0})", Fee);
-        public override bool CanInteract(PlayerController p) => rider ? false : !RideModel.Busy;
+        public override bool CanInteract(PlayerController p) => !rider;
 
         public override void Interact(PlayerController p)
         {
             if (rider) return;
+            if (RideModel.Busy) { GameEvents.ShowToast(Loc.L("Pehle mission poora karo", "Finish the mission first"), 2.5f); return; }
             if (!GameState.TrySpend(Fee)) { GameEvents.ShowToast(Loc.F("Zip line ke liye Rs {0} chahiye", Fee), 2.5f); return; }
             rider = p; Riding = this;
             s = length * 0.05f; v = 0f; hold = 2.5f;
