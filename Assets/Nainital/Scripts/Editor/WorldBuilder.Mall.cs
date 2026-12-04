@@ -1255,6 +1255,15 @@ namespace Nainital.EditorTools
                         float top0 = U.y[i] + Mathf.Clamp(ctx.H(a + U.side[i] * 1.5f) - U.y[i] + 0.3f, 0.9f, 2.8f);
                         float top1 = U.y[i + 1] + Mathf.Clamp(ctx.H(b + U.side[i + 1] * 1.5f) - U.y[i + 1] + 0.3f, 0.9f, 2.8f);
                         float f0 = U.y[i] - 0.2f, f1 = U.y[i + 1] - 0.2f;
+                        // the footway on to the wall's foot, as in front of the shops: the hill left between the road and this
+                        // wall rose to it in 1.46 m saw-teeth (owner, 4 Dec 2026, Upper Mall ~(730,-500)); the final ground
+                        // step keeps the ground under a footway below it
+                        {
+                            Vector2 e0 = U.p[i] + U.side[i] * MallHalf, e1 = U.p[i + 1] + U.side[i + 1] * MallHalf;
+                            float y0 = U.y[i] + 0.16f, y1 = U.y[i + 1] + 0.16f, wd = ShopSetback - 0.6f;
+                            pave.At(e0)[0].Quad(V(e0, y0), V(a, y0), V(b, y1), V(e1, y1), new Rect(0f, v / 2.5f, wd / 2.5f, seg / 2.5f), Vector3.up);
+                            footways.Add((V(e0, y0), V(e1, y1), V(a + U.side[i] * SlabApron, y0), V(b + U.side[i + 1] * SlabApron, y1)));
+                        }
                         var c = walls.At(a);
                         Vector3 toRoad = Flat(-U.side[i]);
                         bool masonry = Mathf.PerlinNoise(i * 0.05f, 3.3f) > 0.36f;   // mostly rough stone, some of it whitewashed

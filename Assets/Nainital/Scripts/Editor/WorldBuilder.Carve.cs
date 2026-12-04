@@ -301,32 +301,38 @@ namespace Nainital.EditorTools
                         ring[k] = 1;
                         set++;
                     }
+                // delta of a bank sample = the road's own change beside it (unscaled): banks BELOW the road (fill) move by
+                // 0.6 / 0.25 of it as before. Banks ABOVE the road (the hill it is cut into): the first ring is brought down
+                // to the road's level and the second to 0.4 of its height over the first: rising 0.6 / 0.25 of the road's
+                // change, the hill beside the road climbed to the walls and building fronts in 1.46 m triangles (owner,
+                // 4 Dec 2026: "mallroad ... triangulate hori hia corner se"; Upper Mall ~(718,-488), Lower Mall ~(808,-745)).
                 for (int pass = 0; pass < 2; pass++)
                 {
                     byte from = (byte)(pass + 1), to = (byte)(pass + 2);
-                    float f = pass == 0 ? 0.6f : 0.25f;
                     int gx0 = Mathf.Max(1, bx0 - 2), gx1 = Mathf.Min(res - 2, bx1 + 2), gz0 = Mathf.Max(1, bz0 - 2), gz1 = Mathf.Min(res - 2, bz1 + 2);
-                    var add = new List<(int k, float d)>();
+                    var add = new List<(int k, float d, float lvl)>();
                     for (int zi = gz0; zi <= gz1; zi++)
                         for (int xi = gx0; xi <= gx1; xi++)
                         {
                             int k = zi * res + xi;
                             if (ring[k] != 0 || bankKeep.Contains(k)) continue;
-                            float s = 0f; int c = 0;
+                            float s = 0f, hs = 0f; int c = 0;
                             for (int dz = -1; dz <= 1; dz++)
                                 for (int dx = -1; dx <= 1; dx++)
                                 {
                                     int q = k + dz * res + dx;
-                                    if (ring[q] == from) { s += pass == 0 ? delta[q] : delta[q] / 0.6f; c++; }
+                                    if (ring[q] == from) { s += delta[q]; hs += h[q / res, q % res]; c++; }
                                 }
-                            if (c > 0) add.Add((k, s / c));
+                            if (c > 0) add.Add((k, s / c, hs / c));
                         }
-                    foreach (var (k, d) in add)
+                    foreach (var (k, d, lvl) in add)
                     {
                         int zi = k / res, xi = k % res;
-                        h[zi, xi] = Mathf.Clamp01(h[zi, xi] + d * f);
+                        float cur = h[zi, xi];
+                        if (cur > lvl) h[zi, xi] = pass == 0 ? lvl : lvl + (cur - lvl) * 0.4f;   // the hill side
+                        else h[zi, xi] = Mathf.Clamp01(cur + d * (pass == 0 ? 0.6f : 0.25f));
                         if (ceiling != null) h[zi, xi] = Mathf.Min(h[zi, xi], ceiling[k]);
-                        delta[k] = d * f;
+                        delta[k] = d;
                         ring[k] = to;
                         banked++;
                     }

@@ -1557,3 +1557,8 @@ Next: drive 2.1 through (pump, Bansal, a 6-point tour), then 2.2 Tower 360 (go-k
 ## 4 Dec 2026 (evening, main PC, Unity 6000.4.1) - pull + Build World
 - Pulled 488ea16 (missions 2.G to 10.4). The scene built at 1:14 AM (bells, flags, Tower 360) had not gone into 24425e3; rebuilt here after the pull (Build World 680 s, 0 errors, shots 03/30/34 fine) and pushed. The missions need no scene change (spawned at play; Rasoi board is a Resources asset). Next: play the 28 by hand (README "START HERE - story missions").
 - 6.3 church talk fixed: getting out of the cab he was put at 1.7 m in front of Verma ji, inside the parked cab; its collider pushed him ~0.5 m sideways during the talk (logged positions) and his head covered the speaker. `StoryKit.FreeFront` tries 1.7 / 1.4 / 1.15 m and 0.45 m to either side for a spot no collider holds. Bot run of s6_3: PASS, he stays put, Verma ji in clear view. Camera framing unchanged.
+
+## 4 Dec 2026 (night, main PC) - Mall Road ground beside the roads
+- Owner: "mallroad yaa kaafi jagah pe terrain clean nhi hia..triangulate hori hia corner se". Shots along both Malls (Shots/tri, before in Shots/tri_before): saw-tooth earth in front of Upper Mall's gap walls (~(730,-500)) and road-grey lumps at the Lower Mall wall foot (~(808,-745)).
+- `RoadGround` (WorldBuilder.Carve.cs): banks ABOVE a road (the hill it is cut into) now go to the road's level (ring 1) and 0.4 of the rest (ring 2); banks below keep 0.6 / 0.25.
+- Upper Mall gap walls (WorldBuilder.Mall.cs, no shop there): the footway now runs to the wall's foot like in front of the shops, and the final ground step keeps the ground under it. Build World x2, 12 + 4 shots clean.
