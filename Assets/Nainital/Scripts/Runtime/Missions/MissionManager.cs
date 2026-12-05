@@ -139,7 +139,7 @@ namespace Nainital
             stepIndex = Mathf.Clamp(fromStep, 0, Mathf.Max(0, m.steps.Count - 1));
             Timed = false;
             retryAt = -1f;
-            if (fromStep == 0 && !m.quiet) GameEvents.ShowBanner(Loc.T(m.title), Loc.T(m.intro), new Color(1f, 0.85f, 0.3f));
+            if (fromStep == 0 && !m.quiet) { StoryUI.Ensure().Dip(); GameEvents.ShowBanner(Loc.T(m.title), Loc.T(m.intro), new Color(1f, 0.85f, 0.3f)); }
             m.onBegin?.Invoke(stepIndex);
             Debug.Log($"[Nainital] mission {m.id} begins at step {stepIndex}");
             BeginStep();
@@ -166,6 +166,7 @@ namespace Nainital
             Active = null;
             Timed = false;
             if (beam) beam.gameObject.SetActive(false);
+            if (m != null && !m.quiet) StoryUI.Ensure().Dip(0.25f);
             if (passed)
             {
                 int reward = GameState.IsDone(m.id) ? m.reward / 2 : m.reward;

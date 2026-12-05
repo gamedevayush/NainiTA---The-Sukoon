@@ -126,6 +126,7 @@ namespace Nainital
             m.onEnd = ok =>
             {
                 VehicleDamage.Knocked -= Knocked;
+                GameInput.HoldStill = 0; StoryUI.Ensure().FadeNow(0f);   // a stop cut short (fail / abort)
                 StoryRules.NoCombat = false; StoryRules.Allowed = null; StoryRules.Apply();
                 if (tourist) { if (car) { var vp = car.GetComponentInChildren<VehicleParts>(); if (vp) vp.Leave(tourist.transform); } StoryNpc.Remove("bansal"); }
                 tourist = null; tourSeat = -1;
@@ -290,22 +291,66 @@ namespace Nainital
         }
 
         /// <summary>A stop: she gets out by the car, the place's name, her line, a few seconds, back in.</summary>
+        /// <summary>Owner, 5 Dec 2026: at every point she gets out and walks round the place for 15 s, then comes back and
+        /// sits; the player can't walk or drive meanwhile (the camera can look round); fades at the start and the end.
+        /// The stop's time does not count against the tour's time limit.</summary>
+        const float StopWander = 15f;
         static IEnumerator AtPoint(Point pt)
         {
-            StoryUI.Ensure().Place(Loc.L(pt.key, pt.en), 3.5f);
-            var vp = car ? car.GetComponentInChildren<VehicleParts>() : null;
-            if (tourist && vp && tourSeat > 0)
+            float t0 = Time.time;
+            GameInput.HoldStill++;
+            var ui = StoryUI.Ensure();
+            try
             {
-                vp.Leave(tourist.transform);
-                tourist.transform.SetParent(null, true);
-                Vector3 outAt = vp.WayOut(tourSeat, out _);
-                Vector3 look = Vector3.ProjectOnPlane(G(pt.at) - outAt, Vector3.up);   // she looks at the place
-                tourist.Place(outAt, look.sqrMagnitude > 0.01f ? look : Vector3.ProjectOnPlane(car.transform.forward, Vector3.up));
-                tourist.enabled = true;
+                yield return ui.Fade(1f, 0.5f);
+                var vp = car ? car.GetComponentInChildren<VehicleParts>() : null;
+                Vector3 outAt = car ? car.transform.position : G(pt.at);
+                if (tourist && vp && tourSeat > 0)
+                {
+                    vp.Leave(tourist.transform);
+                    tourist.transform.SetParent(null, true);
+                    outAt = vp.WayOut(tourSeat, out _);
+                    Vector3 look = Vector3.ProjectOnPlane(G(pt.at) - outAt, Vector3.up);   // she looks at the place
+                    tourist.Place(outAt, look.sqrMagnitude > 0.01f ? look : Vector3.ProjectOnPlane(car.transform.forward, Vector3.up));
+                    tourist.enabled = true;
+                }
+                yield return ui.Fade(0f, 0.6f);
+                ui.Place(Loc.L(pt.key, pt.en), 3.5f);
+                yield return StoryVoice.Say(File, pt.line, tourist ? tourist.gameObject : null);
+                // a stroll: a few spots on the place's side of the car, within ~10 m, then back to the door
+                float end = Time.time + StopWander;
+                if (tourist)
+                {
+                    Vector3 side = Vector3.ProjectOnPlane(G(pt.at) - outAt, Vector3.up);
+                    side = side.sqrMagnitude > 0.01f ? side.normalized : (car ? car.transform.right : Vector3.right);
+                    Vector3 across = Vector3.Cross(Vector3.up, side);
+                    for (int k = 0; Time.time < end - 4f && tourist; k++)
+                    {
+                        Vector3 to = G(outAt + side * UnityEngine.Random.Range(3f, 8f) + across * UnityEngine.Random.Range(-7f, 7f));
+                        bool there = false;
+                        tourist.WalkTo(to, () => there = true);
+                        float give = Mathf.Min(6f, end - 4f - Time.time);
+                        for (float w = 0f; w < give && !there; w += Time.deltaTime) yield return null;
+                        for (float w = 0f; w < 1.2f && Time.time < end - 4f; w += Time.deltaTime) yield return null;   // looks around
+                    }
+                    if (tourist)
+                    {
+                        bool back = false;
+                        tourist.WalkTo(G(outAt), () => back = true);
+                        for (float w = 0f; w < 4f && !back; w += Time.deltaTime) yield return null;
+                    }
+                }
+                while (Time.time < end) yield return null;
+                yield return ui.Fade(1f, 0.5f);
+                vp = car ? car.GetComponentInChildren<VehicleParts>() : null;
+                if (tourist && vp && tourSeat > 0) { tourist.enabled = false; vp.Sit(tourist.transform, tourist.rig, tourSeat); }
+                yield return ui.Fade(0f, 0.6f);
             }
-            yield return StoryVoice.Say(File, pt.line, tourist ? tourist.gameObject : null);
-            for (float w = 0f; w < 2.5f; w += Time.deltaTime) yield return null;
-            if (tourist && vp && tourSeat > 0) { tourist.enabled = false; vp.Sit(tourist.transform, tourist.rig, tourSeat); }
+            finally
+            {
+                GameInput.HoldStill = Mathf.Max(0, GameInput.HoldStill - 1);
+                started += Time.time - t0;   // the stop is not the driver's time
+            }
         }
 
         // ------------------------------------------------------------------ 2.2 Fun at Tower 360
@@ -376,7 +421,11 @@ namespace Nainital
             while (P && Flat(P.transform.position - kt.Counter) > 5f) yield return null;
             while (P && P.CurrentMode != PlayerController.Mode.Normal) yield return null;
             int place = 0; bool ok = false;
+            var ui = StoryUI.Ensure();
+            yield return ui.Fade(1f, 0.4f);   // into the kart under black, then the grid fades in
+            ui.FadeInSoon(0.7f);
             yield return kt.Run((pl, t, fin) => { place = pl; ok = fin; });
+            ui.Dip();
             if (!ok) { st.fail = Loc.L("Race beech mein chhod di", "You left the race"); yield break; }
             racePlace = place;
             yield return StoryVoice.Say(ParkFile, place == 1 ? "k_win" : place == 2 ? "k_second" : "k_lose", pappu ? pappu.gameObject : null);
@@ -393,7 +442,11 @@ namespace Nainital
             yield return StoryVoice.Say(ParkFile, "b_1", pappu ? pappu.gameObject : null);
             while (P && P.CurrentMode != PlayerController.Mode.Normal) yield return null;
             int hits = 0; bool ok = false;
+            var ui = StoryUI.Ensure();
+            yield return ui.Fade(1f, 0.4f);
+            ui.FadeInSoon(0.7f);
             yield return ba.Run((h, fin) => { hits = h; ok = fin; });
+            ui.Dip();
             if (!ok) { st.fail = Loc.L("Bumping car beech mein chhod di", "You got out early"); yield break; }
             bumps = hits;
             yield return StoryVoice.Say(ParkFile, hits >= 6 ? "b_end" : "b_soft", pappu ? pappu.gameObject : null);

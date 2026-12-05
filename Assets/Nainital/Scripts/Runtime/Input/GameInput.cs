@@ -165,6 +165,14 @@ namespace Nainital
                 JumpPressed = AttackPressed = KickPressed = RollPressed = InteractPressed = NightTogglePressed = RidePressed = CrouchPressed = false;
                 BlockHeld = SprintHeld = WalkHeld = JumpHeld = MapPressed = PausePressed = HornPressed = CameraPressed = RadioPressed = false;
             }
+            if (HoldStill > 0)
+            {
+                // a story pause (a tour stop, a hand-over): no walking or driving, the camera may still look round
+                Move = Vector2.zero;
+                JumpPressed = AttackPressed = KickPressed = RollPressed = InteractPressed = RidePressed = CrouchPressed = false;
+                BlockHeld = SprintHeld = WalkHeld = HornPressed = false;
+                JumpHeld = CarController.Driving != null;   // in a car: the handbrake stays on
+            }
             // a story mission without fighting (StoryRules, the intro): no punches, kicks or blocks
             if (StoryRules.NoCombat) { AttackPressed = KickPressed = false; BlockHeld = false; }
             if (StoryRules.SkipOffered) PausePressed = false;   // (held Esc skips the ride)
@@ -172,6 +180,9 @@ namespace Nainital
 
         /// <summary>A cutscene has the controls (Cutscene): every gameplay input reads as nothing.</summary>
         public static bool StoryLock;
+        /// <summary>Above 0: the player may not walk or drive, only turn the camera (StoryKit.Pause). A count, so
+        /// overlapping pauses nest.</summary>
+        public static int HoldStill;
         /// <summary>J this frame: get in an auto / the tirri as a passenger (or out of it). TouchRide: the on-screen button.</summary>
         public static bool RidePressed, TouchRide;
 

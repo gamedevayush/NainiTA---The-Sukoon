@@ -152,6 +152,25 @@ namespace Nainital
             FadeNow(to);
         }
 
+        /// <summary>A short dip to black and back where an activity or a scene starts or ends (owner, 5 Dec 2026: "fade in
+        /// fade out almost har jagah"). Skipped while a cutscene owns the screen or a fade is already running.</summary>
+        public void Dip(float hold = 0.15f)
+        {
+            if (dipping || FadeAlpha > 0.01f || GameInput.StoryLock) return;
+            StartCoroutine(DipCo(hold));
+        }
+        bool dipping;
+        IEnumerator DipCo(float hold)
+        {
+            dipping = true;
+            yield return Fade(1f, 0.35f);
+            for (float t = 0f; t < hold; t += Time.unscaledDeltaTime) yield return null;
+            yield return Fade(0f, 0.6f);
+            dipping = false;
+        }
+        /// <summary>Fade back in without waiting (the caller carries on under it).</summary>
+        public void FadeInSoon(float seconds = 0.6f) => StartCoroutine(Fade(0f, seconds));
+
         /// <summary>0 sharp .. 1 a half-awake blur with dark edges.</summary>
         public void Blur(float v) => blurTarget = Mathf.Clamp01(v);
         public void BlurNow(float v) { blurTarget = blur = Mathf.Clamp01(v); ApplyBlur(); }

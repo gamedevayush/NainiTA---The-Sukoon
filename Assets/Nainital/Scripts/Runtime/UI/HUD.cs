@@ -42,7 +42,9 @@ namespace Nainital
         Image bannerLine;
         float revealTimer, flash, bannerTimer, moneyDeltaTimer;
         string revealSrc = "", placeSrc = "", dialogTitleSrc = "", dialogBodySrc = "", bannerTitleSrc = "", bannerSubSrc = "";
-        int lastMoney = int.MinValue;
+        int lastMoney = int.MinValue, shownMoney, moneyCur, moneyFrom;
+        float moneyAnim = -1f;
+        readonly Queue<int> moneyQueue = new Queue<int>();
         readonly List<(EnemyAI e, Image bg, Image fill)> enemyBars = new List<(EnemyAI, Image, Image)>();
         readonly List<(Text t, string src)> locTexts = new List<(Text, string)>();
         readonly List<Toast> toasts = new List<Toast>();
@@ -617,21 +619,49 @@ namespace Nainital
             flash = Mathf.MoveTowards(flash, 0f, dt * 0.9f);
             vignette.color = new Color(0.75f, 0.04f, 0.03f, Mathf.Max(flash, low));
 
-            // money, and each change under it
+            // money (owner, 5 Dec 2026): every change first shows big in the middle of the screen, green "+ ₹X" or red
+            // "- ₹X", then flies fast up to the balance, and only then the balance counts to the new amount
             int money = GameState.Money;
-            moneyText.text = "<color=#FFB829>₹</color>" + HudStyle.Rupees(money).Substring(money < 0 ? 2 : 1);
-            if (lastMoney != int.MinValue && money != lastMoney)
-            {
-                int d = money - lastMoney;
-                moneyDelta.text = (d > 0 ? "+" : "") + HudStyle.Rupees(d);
-                moneyDelta.color = d > 0 ? HudStyle.Good : HudStyle.Coral;
-                moneyDeltaTimer = 2.6f;
-                if (d > 0) Haptics.Light();
-            }
+            if (lastMoney == int.MinValue) shownMoney = money;
+            else if (money != lastMoney) moneyQueue.Enqueue(money - lastMoney);
             lastMoney = money;
-            moneyDeltaTimer -= dt;
-            moneyDeltaGroup.alpha = Mathf.Clamp01(moneyDeltaTimer * 1.5f) * Mathf.Clamp01((2.6f - moneyDeltaTimer) * 6f);
-            moneyDeltaRt.anchoredPosition = new Vector2(-44, -80 + Mathf.Clamp01(2.6f - moneyDeltaTimer) * 6f);
+            if (moneyAnim < 0f && moneyQueue.Count > 0)
+            {
+                moneyCur = moneyQueue.Dequeue(); moneyAnim = 0f; moneyFrom = shownMoney;
+                moneyDelta.text = (moneyCur > 0 ? "+ " : "- ") + HudStyle.Rupees(Mathf.Abs(moneyCur));
+                moneyDelta.color = moneyCur > 0 ? HudStyle.Good : HudStyle.Coral;
+                moneyDelta.alignment = TextAnchor.MiddleCenter;
+                if (moneyCur > 0) Haptics.Light();
+            }
+            if (moneyAnim >= 0f)
+            {
+                moneyAnim += dt;
+                var area = ((RectTransform)moneyDeltaRt.parent).rect;
+                // the text sits 230 units left of the rect's pivot, scaled with it: keep its middle on the screen's middle
+                float sc = moneyDeltaRt.localScale.x;
+                Vector2 mid = new Vector2(-area.width * 0.5f + 230f * sc, -area.height * 0.45f), top = new Vector2(-44, -18);
+                const float pop = 0.22f, hold = 1.0f, fly = 0.45f, count = 0.35f;
+                float a = moneyAnim;
+                if (a < pop) { float k = a / pop; moneyDeltaRt.anchoredPosition = mid; moneyDeltaRt.localScale = Vector3.one * (2.2f * Mathf.Lerp(0.5f, 1.15f, k)); moneyDeltaGroup.alpha = k; }
+                else if (a < hold) { moneyDeltaRt.anchoredPosition = mid; moneyDeltaRt.localScale = Vector3.one * (2.2f * Mathf.Lerp(1.15f, 1f, Mathf.Clamp01((a - pop) / 0.12f))); moneyDeltaGroup.alpha = 1f; }
+                else if (a < hold + fly)
+                {
+                    float k = (a - hold) / fly; k = k * k * (3f - 2f * k);
+                    moneyDeltaRt.anchoredPosition = Vector2.Lerp(mid, top, k);
+                    moneyDeltaRt.localScale = Vector3.one * Mathf.Lerp(2.2f, 0.9f, k);
+                    moneyDeltaGroup.alpha = 1f - k * 0.3f;
+                }
+                else
+                {
+                    float k = Mathf.Clamp01((a - hold - fly) / count);
+                    moneyDeltaGroup.alpha = 0.7f * (1f - k);
+                    shownMoney = Mathf.RoundToInt(Mathf.Lerp(moneyFrom, moneyFrom + moneyCur, k));
+                    if (k >= 1f) { shownMoney = moneyFrom + moneyCur; moneyAnim = -1f; moneyDeltaRt.localScale = Vector3.one; }
+                }
+            }
+            else moneyDeltaGroup.alpha = 0f;
+            if (moneyAnim < 0f && moneyQueue.Count == 0) shownMoney = money;   // a load / jump settles at once
+            moneyText.text = "<color=#FFB829>₹</color>" + HudStyle.Rupees(shownMoney).Substring(shownMoney < 0 ? 2 : 1);
 
             sideButtons.gameObject.SetActive(showTouch || Cursor.visible);
             if (tray.gameObject.activeSelf && Time.unscaledTime > trayOpenUntil) tray.gameObject.SetActive(false);

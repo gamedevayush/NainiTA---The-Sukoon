@@ -279,6 +279,7 @@ namespace Nainital
             c.seat = new GameObject("Seat").transform;
             c.seat.SetParent(c.t, false);
             c.seat.localPosition = new Vector3(0f, 0.53f + RideModel.Root, -0.3f);
+            if (i != Mine) RideModel.Passenger(c.t, c.seat.localPosition, Quaternion.identity, i + 30);   // someone in every other car (owner, 5 Dec 2026)
             return c;
         }
 

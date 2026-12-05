@@ -418,6 +418,7 @@ namespace Nainital
             k.seat = new GameObject("Seat").transform;
             k.seat.SetParent(k.t, false);
             k.seat.localPosition = new Vector3(0f, 0.23f + RideModel.Root, -0.22f);
+            if (i != Mine) RideModel.Passenger(k.t, k.seat.localPosition, Quaternion.identity, i + 20);   // a driver in every other kart (owner, 5 Dec 2026)
             var src = k.t.gameObject.AddComponent<AudioSource>();
             src.playOnAwake = false; src.loop = true; src.spatialBlend = 1f; src.minDistance = 3f; src.maxDistance = 45f;
             src.rolloffMode = AudioRolloffMode.Linear;

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Naini Sukoon - Story Missions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { --bg:#14161a; --panel:#1c1f25; --line:#2b2f37; --text:#e6e6e6; --dim:#9aa1ab; --acc:#5fe0d0; --warm:#ffb45a; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.5 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--text); display:flex; height:100vh; }
+aside { width:330px; min-width:330px; background:var(--panel); border-right:1px solid var(--line); display:flex; flex-direction:column; }
+aside header { padding:16px 16px 8px; }
+aside h1 { font-size:18px; margin:0 0 2px; } aside .sub { color:var(--dim); font-size:12px; }
+.tabs { display:flex; gap:6px; padding:8px 16px; }
+.tabs button, .btn { background:#262a32; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 12px; cursor:pointer; font:inherit; font-size:13px; }
+.tabs button.on, .btn.on { background:var(--acc); color:#10221f; border-color:var(--acc); }
+#q { margin:0 16px 8px; padding:8px 10px; border-radius:6px; border:1px solid var(--line); background:#121418; color:var(--text); font:inherit; }
+#list { overflow:auto; flex:1; padding:0 8px 16px; }
+.ch { color:var(--dim); font-size:11px; letter-spacing:.08em; text-transform:uppercase; padding:12px 8px 4px; }
+.mi { display:flex; gap:10px; align-items:baseline; padding:7px 8px; border-radius:6px; cursor:pointer; }
+.mi:hover { background:#252930; } .mi.on { background:#29323a; outline:1px solid var(--acc); }
+.mi .n { color:var(--acc); font-weight:600; min-width:38px; font-variant-numeric:tabular-nums; }
+.mi .t { flex:1; } .mi .st { width:9px; height:9px; border-radius:50%; background:#444; flex:none; align-self:center; }
+.st.todo{background:#444}.st.wip{background:var(--warm)}.st.fix{background:#ff6b6b}.st.ok{background:#59d38a}
+main { flex:1; overflow:auto; padding:28px 36px 60px; }
+h2 { margin:0; font-size:26px; } h2 .n { color:var(--acc); margin-right:10px; }
+.meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin:18px 0; }
+.box { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+.box .k { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 0; }
+.chip { border-radius:999px; padding:2px 10px; font-size:13px; border:1px solid; cursor:pointer; }
+.work { display:grid; grid-template-columns:1fr auto; gap:10px; margin:6px 0 22px; }
+textarea { width:100%; min-height:70px; background:#121418; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px; font:inherit; }
+select { background:#121418; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px; font:inherit; }
+.bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0; }
+.bar .lbl { color:var(--dim); font-size:13px; margin-right:4px; }
+table.dlg { width:100%; border-collapse:collapse; }
+.dlg td { padding:8px 10px; border-top:1px solid var(--line); vertical-align:top; }
+.dlg .who { width:150px; font-weight:600; white-space:nowrap; }
+.dlg .mood { color:var(--dim); font-size:12px; font-style:italic; }
+.dlg .id { color:#666; font-size:11px; }
+.dlg tr.choice td { background:#1f2420; } .dlg tr.narr .txt { color:var(--dim); font-style:italic; }
+.play { background:none; border:1px solid var(--line); color:var(--acc); border-radius:50%; width:30px; height:30px; cursor:pointer; }
+.play.none { visibility:hidden; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; margin-top:18px; }
+.card h3 { margin:0 0 2px; font-size:18px; } .card .hi { color:var(--dim); }
+.card .role { margin:8px 0; } .card .v { font-size:13px; color:var(--dim); }
+.card .ms { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+.card .ms span { background:#262a32; border-radius:4px; padding:1px 6px; font-size:12px; cursor:pointer; }
+.note { color:var(--dim); font-size:12px; }
+#toast { position:fixed; bottom:20px; right:20px; background:var(--acc); color:#10221f; padding:8px 14px; border-radius:6px; display:none; }
+</style>
+</head>
+<body>
+<aside>
+  <header><h1>Naini Sukoon - Story</h1><div class="sub" id="sum"></div></header>
+  <div class="tabs"><button id="tM" class="on">Missions</button><button id="tC">Characters</button></div>
+  <input id="q" placeholder="Search missions, lines, places...">
+  <div id="list"></div>
+</aside>
+<main id="main"></main>
+<div id="toast"></div>
+<script>
+const D = /*DATA*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store = { get:k => JSON.parse(localStorage.getItem("ns_story_" + k) || "null"), set:(k,v) => localStorage.setItem("ns_story_" + k, JSON.stringify(v)) };
+let lang = store.get("lang") || "key", view = "m", cur = null, q = "";
+const CHN = {0:"Chapter 0 - Prologue",1:"Chapter 1 - Naya Kaam",2:"Chapter 2 - Learn the City",3:"Chapter 3",4:"Chapter 4 - New Friend, New Nights",5:"Chapter 5 - Khurpatal",6:"Chapter 6",7:"Chapter 7",8:"Chapter 8",9:"Chapter 9 - Curiosity",10:"Chapter 10 - Koi Mil Gaya"};
+const nm = w => w === "player" ? "Nikhil" : !w ? "Narration" : (D.names[w] || w);
+const col = w => D.colors[w] || (w === "player" ? D.colors.nikhil : "#9aa1ab") || "#9aa1ab";
+const hrs = h => { if (!h) return "-"; const f = x => { const H = Math.floor(x) % 24, M = Math.round((x % 1) * 60); return ((H + 11) % 12 + 1) + (M ? ":" + String(M).padStart(2,"0") : "") + (H < 12 ? " AM" : " PM"); }; return f(h[0]) + " - " + f(h[1]); };
+function toast(t) { const e = $("#toast"); e.textContent = t; e.style.display = "block"; setTimeout(() => e.style.display = "none", 1600); }
+let audio = new Audio();
+function play(src, btn) { if (!audio.paused && audio.dataset.src === src) { audio.pause(); return; } audio.pause(); audio = new Audio(src); audio.dataset.src = src; audio.play().catch(() => toast("Audio not found")); }
+
+$("#sum").textContent = D.missions.length + " missions - " + D.missions.reduce((a,m) => a + m.lines.length, 0) + " lines - " + D.chars.length + " characters";
+function matches(m) {
+  if (!q) return true; const s = q.toLowerCase();
+  return [m.num, m.title, m.where, m.what, m.intro, m.outro].join(" ").toLowerCase().includes(s) || m.lines.some(r => [r.key, r.en, r.hi, nm(r.who)].join(" ").toLowerCase().includes(s));
+}
+function renderList() {
+  const L = $("#list"); let h = "", last = null;
+  if (view === "c") {
+    D.chars.filter(c => !q || (c.en + c.hi + c.role).toLowerCase().includes(q.toLowerCase())).forEach(c =>
+      h += `<div class="mi" data-c="${esc(c.key)}"><span class="st" style="background:${c.color}"></span><span class="t">${esc(c.en)}</span><span class="note">${c.lines}</span></div>`);
+  } else D.missions.filter(matches).forEach(m => {
+    if (m.ch !== last) { h += `<div class="ch">${esc(CHN[m.ch] || "Chapter " + m.ch)}</div>`; last = m.ch; }
+    const st = (store.get("st_" + m.id) || "todo");
+    h += `<div class="mi ${cur === m.id ? "on" : ""}" data-m="${m.id}"><span class="n">${esc(m.num)}</span><span class="t">${esc(m.title)}</span><span class="st ${st}"></span></div>`;
+  });
+  L.innerHTML = h;
+  L.querySelectorAll("[data-m]").forEach(e => e.onclick = () => showMission(e.dataset.m));
+  L.querySelectorAll("[data-c]").forEach(e => e.onclick = () => showChars(e.dataset.c));
+}
+function txt(r) { return lang === "hi" ? r.hi : lang === "en" ? r.en : r.key; }
+function showMission(id) {
+  cur = id; view = "m"; $("#tM").className = "on"; $("#tC").className = "";
+  const m = D.missions.find(x => x.id === id); location.hash = id;
+  const who = [...new Set(m.lines.map(r => r.who).filter(w => w && w !== "CHOICE"))];
+  const voiced = m.lines.filter(r => r.audio).length;
+  let h = `<h2><span class="n">${esc(m.num)}</span>${esc(m.title)}</h2>
+  <div class="meta">
+    <div class="box"><div class="k">Where</div>${esc(m.where || "-")}</div>
+    <div class="box"><div class="k">What the player does</div>${esc(m.what || "-")}</div>
+    <div class="box"><div class="k">Hours (start window)</div>${esc(hrs(m.hours))}${m.host ? `<div class="k" style="margin-top:6px">Given by</div>${esc(nm(m.host))}` : ""}</div>
+    ${m.intro || m.outro ? `<div class="box"><div class="k">Title card</div>${esc(m.intro)}<div class="k" style="margin-top:6px">Pass card</div>${esc(m.outro)}</div>` : ""}
+  </div>
+  <div class="box"><div class="k">Characters in this mission</div><div class="chips">${who.map(w => `<span class="chip" style="color:${col(w)};border-color:${col(w)}" data-c="${esc(w)}">${esc(nm(w))} · ${m.lines.filter(r => r.who === w).length}</span>`).join("")}</div></div>
+  <div class="bar" style="margin-top:22px"><span class="lbl">Work on it:</span>
+    <select id="st"><option value="todo">To do</option><option value="wip">Working</option><option value="fix">Needs fix</option><option value="ok">Approved</option></select>
+    <button class="btn" id="brief">Copy brief for Claude</button>
+    <span class="note">Scene files: Tools/story/scenes/${m.files.map(esc).join(".json, ")}.json</span></div>
+  <textarea id="notes" placeholder="Your notes / corrections for this mission (pace, dialogue, difficulty...). Saved in this browser.">${esc(store.get("n_" + m.id) || "")}</textarea>
+  <div class="bar" style="margin-top:22px"><span class="lbl">Dialogue (${m.lines.length} lines, ${voiced} with voice) - show:</span>
+    ${["key","hi","en"].map(l => `<button class="btn ${lang === l ? "on" : ""}" data-l="${l}">${{key:"Hinglish",hi:"हिंदी",en:"English"}[l]}</button>`).join("")}
+    <button class="btn" id="all">▶ Play all</button></div>
+  <table class="dlg">${m.lines.map((r, i) => {
+    if (r.who === "CHOICE") return `<tr class="choice"><td class="who" style="color:var(--warm)">Player choice</td><td>${esc(txt(r))}</td><td></td></tr>`;
+    return `<tr class="${r.who ? "" : "narr"}"><td class="who" style="color:${col(r.who)}">${esc(nm(r.who))}${r.id ? `<div class="id">${esc(r.id)}${r.unplaced ? " · place not found" : ""}</div>` : ""}</td>
+      <td><div class="txt">${esc(txt(r))}</div>${r.mood ? `<div class="mood">${esc(r.mood)}</div>` : ""}</td>
+      <td style="width:40px"><button class="play ${r.audio ? "" : "none"}" data-a="${i}" title="Draft voice">▶</button></td></tr>`; }).join("")}</table>`;
+  $("#main").innerHTML = h; $("#main").scrollTop = 0;
+  $("#st").value = store.get("st_" + m.id) || "todo";
+  $("#st").onchange = e => { store.set("st_" + m.id, e.target.value); renderList(); };
+  $("#notes").oninput = e => store.set("n_" + m.id, e.target.value);
+  document.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { lang = b.dataset.l; store.set("lang", lang); showMission(id); });
+  document.querySelectorAll(".chip").forEach(b => b.onclick = () => showChars(b.dataset.c));
+  document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => play(m.lines[+b.dataset.a].audio, b));
+  $("#all").onclick = () => { const q2 = m.lines.filter(r => r.audio).map(r => r.audio); let k = 0; const next = () => { if (k >= q2.length) return; audio.pause(); audio = new Audio(q2[k++]); audio.onended = next; audio.play(); }; next(); };
+  $("#brief").onclick = () => {
+    const b = `Naini Sukoon (D:\\NainiTA---The-Sukoon), story mission ${m.num} "${m.title}" (id ${m.id}).
+Where: ${m.where}. What the player does: ${m.what}. Hours: ${hrs(m.hours)}.
+Scene lines: Tools/story/scenes/${m.files.join(".json, ")}.json; code: Assets/Nainital/Scripts/Runtime/Story/; docs/STORY.md.
+Status: ${$("#st").selectedOptions[0].text}.
+My notes / what to change:
+${$("#notes").value || "(none)"}
+Read CLAUDE.md first, make the change, test it in Play (StoryJump to ${m.id}), and show me the captures.`;
+    navigator.clipboard.writeText(b).then(() => toast("Brief copied"));
+  };
+  renderList();
+}
+function showChars(focus) {
+  view = "c"; $("#tC").className = "on"; $("#tM").className = "";
+  let h = `<h2>Characters</h2><div class="note" style="margin-top:6px">Voices: ElevenLabs (Tools/story/cast.json); the lines now play the free draft voices until the dialogue is approved.</div><div class="grid">`;
+  D.chars.forEach(c => h += `<div class="box card" id="c_${esc(c.key)}" style="border-left:4px solid ${c.color}${focus === c.key ? ";outline:1px solid var(--acc)" : ""}">
+    <h3 style="color:${c.color}">${esc(c.en)} <span class="hi">${esc(c.hi)}</span></h3>
+    <div class="role">${esc(c.role || "Appears in the missions below.")}</div>
+    <div class="v">Voice: ${esc(c.voice || "-")}${c.edge ? " · draft: " + esc(c.edge) : ""}</div>
+    <div class="v">${c.lines} lines${c.look ? " · model: " + esc(c.look) : ""}</div>
+    ${c.sample ? `<button class="btn" style="margin-top:8px" data-s="${esc(c.sample)}">▶ Hear voice</button>` : ""}
+    <div class="ms">${c.missions.map(n => `<span data-n="${esc(n)}">${esc(n)}</span>`).join("")}</div></div>`);
+  $("#main").innerHTML = h + "</div>";
+  document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => play(b.dataset.s));
+  document.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { const m = D.missions.find(x => x.num === b.dataset.n); if (m) showMission(m.id); });
+  if (focus) { const e = document.getElementById("c_" + focus); if (e) e.scrollIntoView({block:"center"}); }
+  renderList();
+}
+$("#tM").onclick = () => showMission(cur || D.missions[0].id);
+$("#tC").onclick = () => showChars();
+$("#q").oninput = e => { q = e.target.value; renderList(); };
+showMission((location.hash.slice(1) && D.missions.find(m => m.id === location.hash.slice(1))) ? location.hash.slice(1) : D.missions[0].id);
+</script>
+</body>
+</html>
