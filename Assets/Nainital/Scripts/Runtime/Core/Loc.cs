@@ -82,6 +82,9 @@ namespace Nainital
             (new Regex(@"^(.+) khaya! \+(\d+) health  \(-Rs (\d+)\)$"), "{0} khaya! +{1} health  (-Rs {2})"),
             (new Regex(@"^Mission: (.+)  \(Rs (\d+), dobara\)$"), "Mission: {0}  (Rs {1}, dobara)"),
             (new Regex(@"^Mission: (.+)  \(Rs (\d+)\)$"), "Mission: {0}  (Rs {1})"),
+            // a giver's prompt with its hours (MissionGiver: "  (tab tak ruko: 7 AM - 4 PM)" / "  (band hai: ...)")
+            (new Regex(@"^(Mission: .+)  \((tab tak ruko|band hai): ([^()]+)\)$"), "{0}  ({1}: {2})"),
+            (new Regex(@"^Mission: (.+)$"), "Mission: {0}"),
             (new Regex(@"^Shabash! Agla kaam: (.+)$"), "Shabash! Agla kaam: {0}"),
             (new Regex(@"^Photo kheench li: (.+)$"), "Photo kheench li: {0}"),
             (new Regex(@"^(.+) dher ho gaya!$"), "{0} dher ho gaya!"),

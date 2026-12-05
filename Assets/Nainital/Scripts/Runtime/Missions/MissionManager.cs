@@ -280,9 +280,10 @@ namespace Nainital
     {
         public Mission mission;
         public override string Prompt => mission == null ? "" :
-            "Mission: " + Loc.T(mission.title) + (mission.reward > 0 ? "  (Rs " + mission.reward + ")" : "")
-            + (MissionHours.IsOpen(mission) ? "" : MissionHours.CanWait(mission.id) ? "  (" + Loc.L("tab tak ruko", "wait until") + ": " + MissionHours.Hours(mission) + ")"
-                                                 : "  (" + Loc.L("band hai", "closed") + ": " + MissionHours.Hours(mission) + ")");
+            // Hinglish all through: the HUD's Loc.T translates the whole prompt by Loc's "Mission: ..." patterns (5 Dec 2026:
+            // a prompt with no reward or with the hours was left half English / half Hindi)
+            "Mission: " + mission.title + (mission.reward > 0 ? "  (Rs " + mission.reward + ")" : "")
+            + (MissionHours.IsOpen(mission) ? "" : "  (" + (MissionHours.CanWait(mission.id) ? "tab tak ruko" : "band hai") + ": " + MissionHours.Hours(mission) + ")");
         public override bool CanInteract(PlayerController p) => MissionManager.Instance && MissionManager.Instance.Active == null;
         public override void Interact(PlayerController p) => MissionManager.Instance.Begin(mission);
     }

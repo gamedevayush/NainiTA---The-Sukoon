@@ -2072,7 +2072,10 @@
 "Photo kheench li: {0}",
 "{0} dher ho gaya!",
 "Padho: {0}",
-"{0} se baat karo"
+"{0} se baat karo",
+"tab tak ruko",
+"Mission: {0}",
+"{0}  ({1}: {2})"
 ],
 "en": [
 "ENGLISH",
@@ -4147,7 +4150,10 @@
 "Photo taken: {0}",
 "{0} is down!",
 "Read: {0}",
-"Talk to {0}"
+"Talk to {0}",
+"wait until",
+"Mission: {0}",
+"{0}  ({1}: {2})"
 ],
 "hi": [
 "ENGLISH",
@@ -6222,6 +6228,9 @@
 "  : {0}",
 "{0}   !",
 ": {0}",
-"{0}   "
+"{0}   ",
+"  ",
+": {0}",
+"{0}  ({1}: {2})"
 ]
 }
