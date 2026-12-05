@@ -97,7 +97,7 @@ namespace Nainital.EditorTools
                         for (int s = 0; s < body.sharedMesh.blendShapeCount; s++) body.SetBlendShapeWeight(s, 0f);
                         if (cells[c] != null)
                         {
-                            body.SetBlendShapeWeight(body.sharedMesh.GetBlendShapeIndex(cells[c]), 100f);
+                            body.SetBlendShapeWeight(body.sharedMesh.GetBlendShapeIndex(cells[c]), cells[c] == "Jaw_Open" ? 62f : 100f);   // 62 = the most MouthTalk opens it
                             if (cells[c] != "Jaw_Open") body.SetBlendShapeWeight(body.sharedMesh.GetBlendShapeIndex("Jaw_Open"), 25f);
                         }
                         // an edit-mode render keeps old skinning: draw the posed mesh baked

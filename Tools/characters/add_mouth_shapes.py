@@ -323,16 +323,31 @@ if len(comps) > 1:
             w = [x for x, e in adj[cu] if x is not pv][0]
             if w is comp[0]: break
             lp.append(w); pv, cu = cu, w
-        try:
-            nf = bm.faces.new(lp)
-            uvl = bm.loops.layers.uv.active
-            ref = next((e.link_faces[0] for v in lp for e in v.link_edges if e.link_faces and e.link_faces[0] is not nf), None)
-            if ref is not None: nf.material_index = ref.material_index
+        print("MOUTH extra hole", len(lp), "verts, span mm", round(max((mw@a.co - mw@b.co).length for a in lp for b in lp)*1000, 1), "at", tuple(round(x, 3) for x in sum(((mw @ v.co) for v in lp), Vector()) / len(lp)))
+        # fan from a centre vertex on the old surface (an n-gon here is concave and triangulates folded)
+        P = sum(((mw @ v.co) for v in lp), Vector()) / len(lp)
+        q, uvc, g = surface(P)
+        vc = bm.verts.new(mwi @ q)
+        for gi, gw in g.items(): vc[dl][gi] = gw
+        uvl = bm.loops.layers.uv.active
+        for m in range(len(lp)):
+            v0, v1 = lp[m], lp[(m + 1) % len(lp)]
+            e = next((x for x in v0.link_edges if x.other_vert(v0) is v1), None)
+            nb = e.link_faces[0] if e is not None and e.link_faces else None
+            tri = [v0, v1, vc]
+            if nb is not None:   # a shared edge runs the other way in the two faces
+                ln = next(x for x in nb.loops if x.edge is e)
+                if ln.vert is v0: tri = [v1, v0, vc]
+            try:
+                nf = bm.faces.new(tri)
+            except ValueError:
+                continue
+            if nb is not None: nf.material_index = nb.material_index; nf.smooth = nb.smooth
             if uvl is not None:
-                for l in nf.loops:   # the same corner's UV from a neighbouring face, so no new texture seam
-                    src = next((m for m in l.vert.link_loops if m.face is not nf), None)
+                for l in nf.loops:
+                    if l.vert is vc: l[uvl].uv = uvc.copy(); continue
+                    src = next((m2 for m2 in l.vert.link_loops if m2.face is not nf), None)
                     if src is not None: l[uvl].uv = src[uvl].uv.copy()
-        except ValueError: pass
         for v in comp: del adj[v]
     print(f"MOUTH closed {len(comps) - 1} small extra hole(s)")
 start = max(adj, key=lambda v: 0) if False else next(iter(adj)); loop = [start]; prev = None; cur = start
@@ -674,6 +689,20 @@ for f in patch:
 if votes > 0:
     for f in patch: f.normal_flip()
 print(f"MOUTH patch winding {'flipped' if votes > 0 else 'kept'} (votes {votes})")
+# every face of the edited skin (knife pieces, patch, filled holes) must face the way the old surface did there:
+# Unity culls back faces, so one flipped sliver shows the dark inside of the head as a crack (5 Dec 2026, G.O.A.N.)
+inner_set = set(inner_faces) | set(teeth_faces) | set(gum_faces)
+nflip = 0
+for f in bm.faces:
+    if f in inner_set: continue
+    f.normal_update()
+    c = mw @ f.calc_center_median()
+    if ell(c)[0] > 2.2: continue
+    q, n0, ti, d = bvh0.find_nearest(c)
+    if n0 is None or d > 0.004: continue
+    if (mw.to_3x3() @ f.normal).normalized().dot(n0) < -0.2:
+        f.normal_flip(); nflip += 1
+print(f"MOUTH faces turned to match the old surface: {nflip}")
 bm.normal_update()
 bm.verts.index_update()
 side_of = {}     # vertex index -> +1 upper / -1 lower / 0 corner; +-2 teeth and pocket
@@ -741,7 +770,7 @@ def jaw(i, p):
     w = lower_w(i, p)
     d = Vector()
     if w > 0:
-        r = Matrix.Rotation(math.radians(13.0) * w, 3, "X")
+        r = Matrix.Rotation(math.radians(PARAMS.get("jaw", 13.0)) * w, 3, "X")   # "jaw": degrees (G.O.A.N. small faces: 9)
         d += (r @ (p - PIVOT) + PIVOT) - p
     s = side_of.get(i)
     if s in (1, 2):   # upper lip and upper teeth lift a hair

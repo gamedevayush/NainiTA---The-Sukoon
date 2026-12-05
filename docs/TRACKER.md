@@ -1583,4 +1583,9 @@ grows over big cheek / nose triangles.
 - `Tools/characters/goan_prep.py` turns each `Assets/GOAN/NPC/NPC*Idle.fbx` to real size facing -y (rest pose, mesh "Body"), `add_mouth_shapes.py` cuts the mouth (knife), `goan_prep.py ... back` puts it back at the original size/facing (bounds checked equal). The idle clip inside these FBX is dropped (nothing used it; the prefabs use the shared Mixamo clips).
 - `add_mouth_shapes.py`: a cut with more than one hole now keeps the biggest as the mouth and closes the small ones (UVs from neighbours) - needed for buzurg, mistri, sardar, didi.
 - Import: blendShapeNormalImportMode None. `CharacterLibraryBuilder.RebuildGoan` remakes the 8 prefabs. `MouthCheck` lists them and aims its camera at the vertices Jaw_Open moves (the head bone was wrong on these rigs).
-- Check: `Shots/mouth_goan_*.png` all open/O/wide. Left: thin seam lines near the mouth on buzurg (chin), sardar (left cheek) and didi (nose-ring line); walk not play-tested yet.
+- Owner (5 Dec night): "honth ke niche mooh hai, saare khraab" - true: the first push (af53045) had the opening under the lips and black cracks. Fixed:
+  lines re-read from a vertical colour profile at the mouth centre (kisaan +1.5 mm, pandit +1 mm, ladka was 3 mm low), buzurg/didi corners were 1 cm too wide;
+  `"jaw": 9` degrees for these small faces (13 made a 19 mm drop); every edited face is turned to match the old surface (flipped slivers showed the inside of the head as cracks in Unity, invisible in Blender's two-sided renders);
+  extra small holes are filled with a fan, not a concave n-gon. Params: `Tools/characters/goan_mouths.txt` (n line left right).
+- MouthCheck shots now use Jaw_Open 62 (the most MouthTalk opens it). Trap: a Blender FBX import sets every shape key to 1 - zero them before judging a render.
+- Walk / talk not play-tested yet.
