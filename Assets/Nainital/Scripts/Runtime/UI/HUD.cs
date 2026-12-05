@@ -44,6 +44,10 @@ namespace Nainital
         string revealSrc = "", placeSrc = "", dialogTitleSrc = "", dialogBodySrc = "", bannerTitleSrc = "", bannerSubSrc = "";
         int lastMoney = int.MinValue, shownMoney, moneyCur, moneyFrom;
         float moneyAnim = -1f;
+        /// <summary>MissionCards: money changes wait till then (its card shows the reward), and the next one skips the pop
+        /// in the middle and flies up at once.</summary>
+        public static float HoldMoneyUntil;
+        public static bool FlyMoneyNow;
         readonly Queue<int> moneyQueue = new Queue<int>();
         readonly List<(EnemyAI e, Image bg, Image fill)> enemyBars = new List<(EnemyAI, Image, Image)>();
         readonly List<(Text t, string src)> locTexts = new List<(Text, string)>();
@@ -485,7 +489,7 @@ namespace Nainital
         }
 
         const string HelpHi =
-            "<size=40><b>NAINA HORIZONS  -  Controls</b></size>\n\n" +
+            "<size=40><b>EYECITY  -  Controls</b></size>\n\n" +
             "<color=#FFB829>WASD / Joystick</color>  chalo     <color=#FFB829>Shift</color>  daudo     <color=#FFB829>Alt</color>  dheere chalo\n" +
             "<color=#FFB829>Mouse / right side drag</color>  camera ghumao     <color=#FFB829>Scroll</color>  zoom\n" +
             "<color=#FFB829>Space</color>  jump     <color=#FFB829>C / Ctrl</color>  baitho (crouch)\n" +
@@ -499,7 +503,7 @@ namespace Nainital
             "<size=22><color=#B8C2C9>Map: (c) OpenStreetMap contributors (ODbL). Elevation: SRTM via AWS Terrain Tiles. Font: Rajdhani (Indian Type Foundry, SIL OFL). Shop signs: Pacifico, Lilita One, Cinzel Decorative, Yatra One, Rozha One, Bebas Neue, Anton, Limelight (SIL OFL). Shop interiors: made with Google Flow.</color></size>";
 
         const string HelpTouchEn =
-            "<size=40><b>NAINA HORIZONS  -  Phone controls</b></size>\n\n" +
+            "<size=40><b>EYECITY  -  Phone controls</b></size>\n\n" +
             "<color=#FFB829>Joystick (left)</color>  walk, pushed further jog; on up onto AUTO RUN and let go to keep going\n" +
             "<color=#FFB829>Drag the right side</color>  camera     <color=#FFB829>Two fingers</color>  zoom\n" +
             "<color=#FFB829>Jump / Run / Crouch</color>  bottom right - hold Run to sprint, Crouch again to stand\n" +
@@ -513,7 +517,7 @@ namespace Nainital
             "<size=22><color=#B8C2C9>Map: (c) OpenStreetMap contributors (ODbL). Elevation: SRTM via AWS Terrain Tiles. Font: Rajdhani (Indian Type Foundry, SIL OFL). Shop signs: Pacifico, Lilita One, Cinzel Decorative, Yatra One, Rozha One, Bebas Neue, Anton, Limelight (SIL OFL). Shop interiors: made with Google Flow.</color></size>";
 
         const string HelpEn =
-            "<size=40><b>NAINA HORIZONS  -  Controls</b></size>\n\n" +
+            "<size=40><b>EYECITY  -  Controls</b></size>\n\n" +
             "<color=#FFB829>WASD / Joystick</color>  move     <color=#FFB829>Shift</color>  sprint     <color=#FFB829>Alt</color>  walk\n" +
             "<color=#FFB829>Mouse / drag right side</color>  camera     <color=#FFB829>Scroll</color>  zoom\n" +
             "<color=#FFB829>Space</color>  jump     <color=#FFB829>C / Ctrl</color>  crouch\n" +
@@ -586,8 +590,9 @@ namespace Nainital
             bannerLine.color = c;
             bannerTimer = 5f;
             if (title.Contains("PASSED")) Haptics.Success();
-            else if (title.Contains("FAILED")) Haptics.Error();
+            else if (title.Contains("FAILED")) { Haptics.Error(); UiSfx.Play("mission_failed", 0.9f); }
             else Haptics.Light();
+            if (title.StartsWith("GIRAFTAAR")) UiSfx.Play("busted", 0.9f);
         }
 
         static string WeatherName()
@@ -613,7 +618,7 @@ namespace Nainital
                 if (h.LastDamageTime > lastHurtSeen && h.LastDamageTime > 0f) { lastHurtSeen = h.LastDamageTime; Haptics.Medium(); }
                 if (h.Fraction < 0.33f && p.CurrentMode != PlayerController.Mode.Dead) low = 0.15f + 0.09f * Mathf.Sin(t * 5f);
                 bool dead = p.CurrentMode == PlayerController.Mode.Dead;
-                if (dead && !wasDead) Haptics.Heavy();
+                if (dead && !wasDead) { Haptics.Heavy(); UiSfx.Play("wasted", 0.9f); }
                 wasDead = dead;
             }
             flash = Mathf.MoveTowards(flash, 0f, dt * 0.9f);
@@ -625,9 +630,12 @@ namespace Nainital
             if (lastMoney == int.MinValue) shownMoney = money;
             else if (money != lastMoney) moneyQueue.Enqueue(money - lastMoney);
             lastMoney = money;
-            if (moneyAnim < 0f && moneyQueue.Count > 0)
+            // the Mission Passed card shows the reward itself: the change waits under it, then flies straight up
+            if (moneyAnim < 0f && moneyQueue.Count > 0 && Time.unscaledTime >= HoldMoneyUntil)
             {
-                moneyCur = moneyQueue.Dequeue(); moneyAnim = 0f; moneyFrom = shownMoney;
+                moneyCur = moneyQueue.Dequeue(); moneyAnim = FlyMoneyNow ? 1.0f : 0f; moneyFrom = shownMoney;
+                FlyMoneyNow = false;
+                UiSfx.Play(moneyCur > 0 ? "money_gain" : "money_spend", 0.75f, 0.15f);
                 moneyDelta.text = (moneyCur > 0 ? "+ " : "- ") + HudStyle.Rupees(Mathf.Abs(moneyCur));
                 moneyDelta.color = moneyCur > 0 ? HudStyle.Good : HudStyle.Coral;
                 moneyDelta.alignment = TextAnchor.MiddleCenter;

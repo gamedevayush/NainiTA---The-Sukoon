@@ -130,7 +130,17 @@ namespace Nainital
         {
             readonly List<(Text t, string hi, string en)> list = new List<(Text, string, string)>();
             public Text Add(Text t, string hi, string en) { list.Add((t, hi, en)); t.text = Loc.L(hi, en); return t; }
-            public void Refresh() { foreach (var (t, hi, en) in list) if (t) t.text = Loc.L(hi, en); foreach (var (t, hi, en) in spaced) if (t) t.text = SpacedL(hi, en); }
+            public void Refresh()
+            {
+                foreach (var (t, hi, en) in list) if (t) t.text = Loc.L(hi, en);
+                foreach (var (t, hi, en) in spaced) if (t) t.text = SpacedL(hi, en);
+                foreach (var (t, hi, en) in titled) if (t) t.text = TitleL(hi, en);
+            }
+            readonly List<(Text t, string hi, string en)> titled = new List<(Text, string, string)>();
+            /// <summary>The same keys as the capitals ("LOAD GAME"), shown "Load Game" in English (the EyeCity menu, 5 Dec
+            /// 2026); Hindi as it is.</summary>
+            public Text AddTitle(Text t, string hi, string en) { titled.Add((t, hi, en)); t.text = TitleL(hi, en); return t; }
+            static string TitleL(string hi, string en) => Loc.Hindi ? Loc.L(hi, en) : TitleCase(Loc.L(hi, en));
             readonly List<(Text t, string hi, string en)> spaced = new List<(Text, string, string)>();
             /// <summary>A letter-spaced title: English spaced out, Hindi as it is (spaces would break the joined letters).</summary>
             public Text AddSpaced(Text t, string hi, string en) { spaced.Add((t, hi, en)); t.text = SpacedL(hi, en); return t; }
@@ -138,6 +148,10 @@ namespace Nainital
         }
 
         public static string L(string hi, string en) => Loc.L(hi, en);
+
+        /// <summary>"LOAD GAME" -> "Load Game".</summary>
+        public static string TitleCase(string s) =>
+            string.IsNullOrEmpty(s) ? s : System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(s.ToLowerInvariant());
     }
 
     /// <summary>A button made of whatever is under it: a tap runs it, with a tick on the phone and the click sound, and it
@@ -148,6 +162,8 @@ namespace Nainital
         public System.Action<bool> onHover;
         public bool interactable = true;
         public float pressScale = 0.96f;
+        /// <summary>The sound of a tap, from Resources/Audio/ui (ui_select; ui_back for a close, ui_tab for a tab).</summary>
+        public string clickSound = "ui_select";
         bool down, over;
         float k = 1f;
 
@@ -156,12 +172,16 @@ namespace Nainital
 
         public void OnPointerDown(PointerEventData e) { if (!interactable) return; down = true; Haptics.Selection(); }
         public void OnPointerUp(PointerEventData e) { down = false; }
-        public void OnPointerEnter(PointerEventData e) { over = true; onHover?.Invoke(true); }
+        public void OnPointerEnter(PointerEventData e)
+        {
+            over = true; onHover?.Invoke(true);
+            if (interactable && e.pointerId < 0) UiSfx.Play("ui_hover", 0.5f, 0.08f);   // a mouse only: a touch is a click already
+        }
         public void OnPointerExit(PointerEventData e) { over = false; down = false; onHover?.Invoke(false); }
         public void OnPointerClick(PointerEventData e)
         {
             if (!interactable) return;
-            if (AudioManager.Instance) AudioManager.Instance.Click();
+            if (!UiSfx.Play(clickSound) && AudioManager.Instance) AudioManager.Instance.Click();
             onClick?.Invoke();
         }
 

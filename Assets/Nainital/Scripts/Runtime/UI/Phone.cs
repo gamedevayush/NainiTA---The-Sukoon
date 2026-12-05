@@ -279,6 +279,7 @@ namespace Nainital
         {
             if (open || PhoneCamera.IsOpen || !phone) return;
             open = true;
+            UiSfx.Play("phone_open", 0.8f);
             phone.gameObject.SetActive(true);
             phone.SetAsLastSibling();
             wallpaper.texture = Wall(WallIndex, false);
@@ -299,6 +300,7 @@ namespace Nainital
         {
             if (!open) return;
             open = false;
+            UiSfx.Play("phone_close", 0.8f);
             GameInput.UiBlocking = FrontEnd.MenuOpen || (HUD.Instance && HUD.Instance.DialogOpen);
             Vector2 from = phone.anchoredPosition;
             Tween(0.28f, k =>

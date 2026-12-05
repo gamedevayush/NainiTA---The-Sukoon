@@ -1,0 +1,116 @@
+﻿credits left 26085 (used 9431 / 35516)
+ui_hover_a: len 0.161s peak -6.4 rms -20.5 flags []
+ui_hover_b: len 0.147s peak -6.6 rms -22.5 flags []
+ui_select_a: len 0.205s peak -6.2 rms -18.2 flags ['near-silent (raw active RMS -45.0 dB, peak -32.6 dB)', 'boosted 27.0 dB (quiet source, noise may be audible)']
+ui_select_b: len 0.104s peak -5.8 rms -15.2 flags ['near-silent (raw active RMS -53.7 dB, peak -44.8 dB)', 'boosted 38.8 dB (quiet source, noise may be audible)']
+ui_back_a: len 0.262s peak -6.0 rms -15.9 flags ['near-silent (raw active RMS -44.4 dB, peak -34.6 dB)', 'boosted 28.6 dB (quiet source, noise may be audible)']
+ui_back_b: generated 0.5s
+ui_back_b: len 0.297s peak -6.1 rms -24.4 flags []
+ui_tab_a: generated 0.5s
+ui_tab_a: len 0.074s peak -6.7 rms -29.4 flags ['length 0.074s vs target 0.2s']
+ui_tab_b: generated 0.5s
+ui_tab_b: len 0.111s peak -6.9 rms -30.8 flags []
+ui_slider_a: generated 0.5s
+ui_slider_a: len 0.077s peak -6.1 rms -21.9 flags []
+ui_slider_b: generated 0.5s
+ui_slider_b: len 0.077s peak -6.7 rms -25.2 flags []
+ui_toggle_a: generated 0.5s
+ui_toggle_a: BAD ['near-silent (raw active RMS -62.5 dB, peak -48.3 dB)', 'boosted 42.3 dB (quiet source, noise may be audible)'] -> regenerating once
+ui_toggle_a: generated 0.5s
+ui_toggle_a: len 0.15s peak -6.0 rms -17.0 flags ['near-silent (raw active RMS -50.0 dB, peak -39.2 dB)', 'boosted 33.2 dB (quiet source, noise may be audible)']
+ui_toggle_b: generated 0.5s
+ui_toggle_b: BAD ['all silent'] -> regenerating once
+ui_toggle_b: generated 0.5s
+ui_toggle_b: len Nones peak None rms None flags ['all silent']
+ui_popup_a: generated 0.5s
+ui_popup_a: len 0.501s peak -5.6 rms -23.4 flags []
+ui_popup_b: generated 0.5s
+ui_popup_b: len 0.477s peak -5.6 rms -22.8 flags []
+ui_error_a: generated 0.5s
+ui_error_a: len 0.397s peak -5.8 rms -24.5 flags []
+ui_error_b: generated 0.5s
+ui_error_b: len 0.397s peak -6.0 rms -25.2 flags []
+menu_logo_a: generated 3.0s
+menu_logo_a: len 3.0s peak -0.7 rms -14.0 flags []
+menu_logo_b: generated 3.0s
+menu_logo_b: len 3.0s peak -1.0 rms -11.7 flags []
+mission_start_a: generated 2.5s
+mission_start_a: len 1.983s peak -0.4 rms -18.1 flags []
+mission_start_b: generated 2.5s
+mission_start_b: len 2.48s peak -0.6 rms -18.0 flags []
+mission_passed_a: generated 3.0s
+mission_passed_a: len 3.0s peak -0.9 rms -14.1 flags []
+mission_passed_b: generated 3.0s
+mission_passed_b: len 3.0s peak -0.9 rms -18.1 flags []
+mission_failed_a: generated 2.0s
+mission_failed_a: len 2.0s peak -0.9 rms -18.1 flags []
+mission_failed_b: generated 2.0s
+mission_failed_b: len 1.267s peak -1.0 rms -16.0 flags ['length 1.267s vs target 2.0s']
+wasted_a: generated 3.0s
+wasted_a: len 2.624s peak -0.9 rms -15.9 flags []
+wasted_b: generated 3.0s
+wasted_b: len 2.614s peak -0.9 rms -13.5 flags []
+busted_a: generated 2.0s
+busted_a: len 1.603s peak -1.1 rms -17.4 flags []
+busted_b: generated 2.0s
+busted_b: len 2.0s peak -1.2 rms -15.0 flags []
+money_gain_a: generated 0.8s
+money_gain_a: len 0.797s peak -1.5 rms -17.6 flags []
+money_gain_b: generated 0.8s
+money_gain_b: len 0.797s peak -1.2 rms -17.8 flags []
+money_spend_a: generated 0.6s
+money_spend_a: len 0.547s peak -1.1 rms -21.2 flags []
+money_spend_b: generated 0.6s
+money_spend_b: len 0.597s peak -1.2 rms -23.6 flags []
+objective_a: generated 0.7s
+objective_a: BAD ['too short: 0.345s of sound for 0.7s target', 'boosted 27.0 dB (quiet source, noise may be audible)'] -> regenerating once
+objective_a: generated 0.7s
+objective_a: len 0.329s peak -1.1 rms -14.8 flags ['too short: 0.331s of sound for 0.7s target', 'boosted 24.1 dB (quiet source, noise may be audible)']
+objective_b: generated 0.7s
+objective_b: BAD ['too short: 0.256s of sound for 0.7s target', 'boosted 28.2 dB (quiet source, noise may be audible)'] -> regenerating once
+objective_b: generated 0.7s
+objective_b: len 0.344s peak -1.0 rms -12.9 flags ['too short: 0.347s of sound for 0.7s target', 'boosted 27.6 dB (quiet source, noise may be audible)']
+checkpoint_a: generated 0.6s
+checkpoint_a: len 0.597s peak -1.0 rms -19.2 flags []
+checkpoint_b: generated 0.6s
+checkpoint_b: len 0.597s peak -1.0 rms -21.4 flags []
+notify_a: generated 0.5s
+notify_a: len 0.372s peak -6.0 rms -20.7 flags ['length 0.372s vs target 0.5s']
+notify_b: generated 0.5s
+notify_b: len 0.477s peak -5.9 rms -23.0 flags []
+phone_open_a: generated 0.5s
+phone_open_a: len 0.397s peak -6.1 rms -30.9 flags []
+phone_open_b: generated 0.5s
+phone_open_b: BAD ['near-silent (raw active RMS -46.4 dB, peak -20.1 dB)'] -> regenerating once
+phone_open_b: generated 0.5s
+phone_open_b: len 0.271s peak -5.7 rms -22.9 flags ['length 0.271s vs target 0.4s']
+phone_close_a: generated 0.5s
+phone_close_a: len 0.312s peak -5.6 rms -22.9 flags []
+phone_close_b: generated 0.5s
+phone_close_b: len 0.312s peak -6.0 rms -23.3 flags []
+timer_tick_a: generated 0.5s
+timer_tick_a: len 0.147s peak -6.0 rms -25.3 flags []
+timer_tick_b: generated 0.5s
+timer_tick_b: len 0.147s peak -6.1 rms -26.1 flags []
+timer_end_a: generated 1.0s
+timer_end_a: len 0.997s peak -0.5 rms -14.9 flags []
+timer_end_b: generated 1.0s
+timer_end_b: len 0.997s peak -0.6 rms -14.6 flags []
+save_done_a: generated 0.8s
+save_done_a: len 0.797s peak -1.0 rms -16.8 flags []
+save_done_b: generated 0.8s
+save_done_b: len 0.823s peak -0.7 rms -16.9 flags []
+pickup_a: generated 0.5s
+pickup_a: len 0.252s peak -5.9 rms -19.1 flags []
+pickup_b: generated 0.5s
+pickup_b: len 0.347s peak -6.0 rms -18.8 flags []
+unlock_a: generated 1.5s
+unlock_a: len 1.449s peak -1.0 rms -13.2 flags []
+unlock_b: generated 1.5s
+unlock_b: len 1.464s peak -1.0 rms -11.4 flags []
+ringtone_a: generated 9.0s
+ringtone_a: len 8.0s peak -0.9 rms -10.7 flags []
+ringtone_b: generated 9.0s
+ringtone_b: len 8.0s peak -1.1 rms -10.9 flags []
+credits left 25521 (used 9995 / 35516)
+wrote D:\NainiTA---The-Sukoon\Tools\sfx_review\index.html

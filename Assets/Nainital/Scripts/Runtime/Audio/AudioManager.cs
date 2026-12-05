@@ -219,7 +219,7 @@ namespace Nainital
         static System.Collections.IEnumerator Later(float t, System.Action a) { yield return new WaitForSeconds(t); a(); }
 
         /// <summary>A tap on a phone button.</summary>
-        public void Click() { var c = One("click"); if (c) s2D.PlayOneShot(c, 0.35f * masterVolume); }
+        public void Click() { if (UiSfx.Play("ui_select", 0.8f)) return; var c = One("click"); if (c) s2D.PlayOneShot(c, 0.35f * masterVolume); }
 
         void SetBed(string n, float v) { if (beds.TryGetValue(n, out var b)) b.target = Mathf.Max(0f, v); }
 

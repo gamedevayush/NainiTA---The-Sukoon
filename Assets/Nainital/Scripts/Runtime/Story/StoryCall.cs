@@ -65,7 +65,7 @@ namespace Nainital
                 string who = lead != null ? Who(file, lead.who) : "";
                 // it rings twice, then he picks up
                 GameEvents.ShowToast(Loc.L($"Phone baj raha hai - {who}", $"Phone ringing - {who}"), 2.6f);
-                StoryVoice.Play(Ring(), 0.55f);
+                if (!UiSfx.Ring(2.6f)) StoryVoice.Play(Ring(), 0.55f);
                 for (float t = 0f; t < 2.6f; t += Time.deltaTime) yield return null;
             }
             foreach (var l in c.lines)

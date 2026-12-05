@@ -139,7 +139,13 @@ namespace Nainital
             stepIndex = Mathf.Clamp(fromStep, 0, Mathf.Max(0, m.steps.Count - 1));
             Timed = false;
             retryAt = -1f;
-            if (fromStep == 0 && !m.quiet) { StoryUI.Ensure().Dip(); GameEvents.ShowBanner(Loc.T(m.title), Loc.T(m.intro), new Color(1f, 0.85f, 0.3f)); }
+            // the chapter card (owner, 5 Dec 2026); the mission's intro line still comes as a toast under it
+            if (fromStep == 0 && !m.quiet)
+            {
+                StoryUI.Ensure().Dip();
+                MissionCards.Started(m);
+                if (!string.IsNullOrEmpty(m.intro)) GameEvents.ShowToast(Loc.T(m.intro), 4f);
+            }
             m.onBegin?.Invoke(stepIndex);
             Debug.Log($"[Nainital] mission {m.id} begins at step {stepIndex}");
             BeginStep();
@@ -174,7 +180,12 @@ namespace Nainital
                 GameState.MarkDone(m.id);
                 var p = PlayerController.Instance;
                 if (p) p.Health.Heal(100f);
-                if (!m.quiet) GameEvents.ShowBanner(Loc.L("MISSION PASSED!", "MISSION PASSED!"), Loc.T(m.title) + (reward > 0 ? "   +Rs " + reward : "") + (string.IsNullOrEmpty(m.passNote) ? "" : "\n" + Loc.T(m.passNote)), new Color(0.4f, 1f, 0.5f));
+                // the Mission Passed card: the name and the money only (owner, 5 Dec 2026); a pass note comes as a toast
+                if (!m.quiet)
+                {
+                    MissionCards.Passed(m, reward);
+                    if (!string.IsNullOrEmpty(m.passNote)) GameEvents.ShowToast(Loc.T(m.passNote), 4f);
+                }
                 Debug.Log($"[Nainital] mission {m.id} passed");
                 m.onEnd?.Invoke(true);
                 StoryMissions.Passed(m);

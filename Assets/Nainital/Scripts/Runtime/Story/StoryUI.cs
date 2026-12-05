@@ -191,6 +191,7 @@ namespace Nainital
 
         public void Objective(string text, float seconds = 6f)
         {
+            if (!string.IsNullOrEmpty(text) && text != objText.text) UiSfx.Play("objective", 0.7f, 0.5f);
             objText.text = text;
             objLife = string.IsNullOrEmpty(text) ? 0f : seconds;
         }

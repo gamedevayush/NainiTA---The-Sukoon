@@ -48,6 +48,8 @@ namespace Nainital
             public bool on;
             public float shownAt;
             public readonly List<MenuItemFx> items = new List<MenuItemFx>();
+            public RectTransform card;      // the EyeCity menus' card (fitted round the entries by Relayout)
+            public Image[] borders;
         }
         Pane mainMenu, pauseMenu, settings, credits, confirm, missions, status, introMarker;
         readonly List<Pane> screens = new List<Pane>();
@@ -88,6 +90,7 @@ namespace Nainital
             if (DayNightCycle.Instance) defaultHour = DayNightCycle.Instance.timeOfDay;
             SetupMenuShot();
             GameSettings.ApplyAll();
+            if (!(Application.isEditor && PlayerPrefs.GetInt("nt_skip_menu", 0) == 1)) MenuDusk(true);
 
             // the editor's play tests go straight into the game
             if (Application.isEditor && PlayerPrefs.GetInt("nt_skip_menu", 0) == 1)
@@ -166,41 +169,120 @@ namespace Nainital
         /// under them, a shade over the whole screen instead of the left-half fade.</summary>
         static bool Portrait => Screen.height > Screen.width;
 
-        RectTransform PortraitBackdrop(Pane s)
-        {
-            var shade = UiKit.FullImg("Shade", s.rt, new Color(Aipan.Night.r, Aipan.Night.g, Aipan.Night.b, 0.62f));
-            shade.raycastTarget = false;
-            UiKit.Strip("Vasudhara", s.rt, Aipan.Vasudhara, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(1400, 64), new Color(Aipan.Rice.r, Aipan.Rice.g, Aipan.Rice.b, 0.35f));
-            UiKit.Strip("Border", s.rt, Aipan.Border, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(5000, 24), Color.white);
-            var head = UiKit.Rect("Head", s.rt, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -170), new Vector2(900, 380));
-            var m = UiKit.Img("Mandala", head, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -90), new Vector2(170, 170), Aipan.Saffron, Aipan.Mandala);
-            m.gameObject.AddComponent<Spin>().speed = 6f;
-            UiKit.Txt("Title", head, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -250), new Vector2(900, 120), 112, TextAnchor.MiddleCenter, Aipan.Rice, true).text = UiKit.Spaced("NAINA");
-            UiKit.Txt("Sub", head, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -330), new Vector2(900, 44), 36, TextAnchor.MiddleCenter, Aipan.Saffron, true).text = UiKit.Spaced("HORIZONS");
-            return UiKit.Rect("List", s.rt, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -640), new Vector2(640, 900));
-        }
-
+        /// <summary>The EyeCity menu (owner, 5 Dec 2026, from his mock-up: the live lake at dusk behind, the logo at the top
+        /// left, the entries on a dark card edged with Aipan borders, an icon before each). The world stays bright: only a
+        /// soft shade on the left and at the bottom keeps the text readable. A tall screen centres the logo and the card.</summary>
         RectTransform MenuBackdrop(Pane s, string hiTitle, string enTitle, bool logo)
         {
-            if (logo && Portrait) return PortraitBackdrop(s);
-            var left = UiKit.Img("Shade", s.rt, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(1250, 4000), new Color(Aipan.Night.r, Aipan.Night.g, Aipan.Night.b, 0.93f), HudStyle.FadeRight);
-            left.raycastTarget = false;
-            UiKit.Strip("Vasudhara", s.rt, Aipan.Vasudhara, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -6), new Vector2(900, 64), new Color(Aipan.Rice.r, Aipan.Rice.g, Aipan.Rice.b, 0.35f));
-            UiKit.Strip("Border", s.rt, Aipan.Border, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(5000, 24), Color.white);
-            var head = UiKit.Rect("Head", s.rt, new Vector2(0, 1), new Vector2(0, 1), new Vector2(80, -84), new Vector2(900, 170));
+            bool tall = logo && Portrait;
+            var night = Aipan.Night;
+            if (tall)
+                UiKit.FullImg("Shade", s.rt, new Color(night.r, night.g, night.b, 0.42f));
+            else
+                UiKit.Img("Shade", s.rt, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(1350, 4000), new Color(night.r, night.g, night.b, 0.62f), HudStyle.FadeRight);
+            var bottom = UiKit.Img("ShadeBottom", s.rt, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(5000, 300), new Color(night.r, night.g, night.b, 0.55f), Aipan.ShadeUp);
+            bottom.raycastTarget = false;
+
+            Vector2 a = tall ? new Vector2(0.5f, 1) : new Vector2(0, 1);
+            float cardTop;
             if (logo)
             {
-                var m = UiKit.Img("Mandala", head, new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(70, 0), new Vector2(150, 150), Aipan.Saffron, Aipan.Mandala);
-                m.gameObject.AddComponent<Spin>().speed = 6f;
-                UiKit.Txt("Title", head, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(170, 24), new Vector2(800, 110), 104, TextAnchor.MiddleLeft, Aipan.Rice, true).text = UiKit.Spaced("NAINA");
-                UiKit.Txt("Sub", head, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(176, -50), new Vector2(800, 40), 32, TextAnchor.MiddleLeft, Aipan.Saffron, true).text = UiKit.Spaced("HORIZONS");
+                Brand.Make(s.rt, a, a, tall ? new Vector2(0, -150) : new Vector2(96, -64), tall ? 150 : 136, tall);
+                cardTop = tall ? -470f : -320f;
             }
             else
             {
+                var head = UiKit.Rect("Head", s.rt, a, a, new Vector2(96, -84), new Vector2(900, 170));
                 loc.AddSpaced(UiKit.Txt("Title", head, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 20), new Vector2(900, 110), 92, TextAnchor.MiddleLeft, Aipan.Rice, true), hiTitle, enTitle);
                 UiKit.Strip("Dots", head, Aipan.DotRow, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(4, -46), new Vector2(300, 20), Aipan.Saffron);
+                cardTop = -290f;
             }
-            return UiKit.Rect("List", s.rt, new Vector2(0, 1), new Vector2(0, 1), new Vector2(80, -310), new Vector2(700, 700));
+
+            // the card: warm dark glass, a fine gold edge, an Aipan border down each side
+            var card = UiKit.Rect("Card", s.rt, a, a, new Vector2(tall ? 0 : 96, cardTop), new Vector2(CardW, 400));
+            var bg = UiKit.Panel("Bg", card, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0.05f, 0.03f, 0.035f, 0.8f));
+            bg.rectTransform.anchorMin = Vector2.zero; bg.rectTransform.anchorMax = Vector2.one;
+            bg.rectTransform.offsetMin = Vector2.zero; bg.rectTransform.offsetMax = Vector2.zero;
+            // the gold edge: a frame drawn over the glass (HudStyle.RoundedLine says why not a panel under it)
+            var edge = UiKit.Img("Edge", card, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, 0.5f), HudStyle.RoundedLine);
+            edge.type = Image.Type.Sliced;
+            edge.rectTransform.anchorMin = Vector2.zero; edge.rectTransform.anchorMax = Vector2.one;
+            edge.rectTransform.offsetMin = Vector2.zero; edge.rectTransform.offsetMax = Vector2.zero;
+            s.borders = new Image[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var side = new Vector2(i, 1);
+                var b = UiKit.Strip(i == 0 ? "BorderL" : "BorderR", card, Aipan.Border, side, new Vector2(0.5f, 0.5f), new Vector2(i == 0 ? 22 : -22, -200), new Vector2(340, 26), Color.white);
+                b.rectTransform.localEulerAngles = new Vector3(0, 0, i == 0 ? 90 : -90);
+                s.borders[i] = b;
+            }
+            s.card = card;
+            Reveal.On(card, 0.12f, new Vector2(tall ? 0 : -60, tall ? -30 : 0), 0.98f, 0.55f);
+            return UiKit.Rect("List", card, new Vector2(0, 1), new Vector2(0, 1), new Vector2(54, -24), new Vector2(CardW - 108, 900));
+        }
+
+        const float CardW = 600f;
+        /// <summary>An unselected tab / option / button on the EyeCity cards: warm dark (a white veil reads grey here - the
+        /// UI blends in linear light).</summary>
+        static readonly Color PanelChip = new Color(0.15f, 0.1f, 0.075f, 0.92f);
+
+        /// <summary>Puts a menu's shown entries one under the other and fits its card round them (Continue and Abandon come
+        /// and go).</summary>
+        void Relayout(Pane p)
+        {
+            if (p == null) return;
+            float y = 0f;
+            MenuItemFx last = null;
+            foreach (var it in p.items)
+            {
+                if (!it.gameObject.activeSelf) continue;
+                var rt = (RectTransform)it.transform;
+                rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y);
+                y -= rt.sizeDelta.y + (it.card ? 0f : 12f);
+                if (it.card) it.Dots.enabled = true;
+                last = it;
+            }
+            if (last && last.card) last.Dots.enabled = false;
+            if (!p.card) return;
+            float h = -y + 48f;
+            p.card.sizeDelta = new Vector2(p.card.sizeDelta.x, h);
+            foreach (var b in p.borders)
+            {
+                b.rectTransform.sizeDelta = new Vector2(h - 20f, 26f);
+                b.rectTransform.anchoredPosition = new Vector2(b.rectTransform.anchoredPosition.x, -h * 0.5f);
+            }
+        }
+
+        /// <summary>An EyeCity menu entry: an icon, the name (Title Case in English), a line under it; hovered or touched,
+        /// a warm glow with a gold edge comes up behind it.</summary>
+        MenuItemFx CardItem(Pane s, RectTransform list, ref float y, string hi, string en, Sprite icon, System.Action act, bool withSub = false)
+        {
+            float w = CardW - 108f, h = withSub ? 100f : 74f;
+            var rt = UiKit.Rect("Item_" + en, list, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(w, h));
+            var hit = rt.gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0.001f);
+            // the hover glow: a gold edge (this panel) round a warm fill 2 px inside it
+            var bar = UiKit.Img("Glow", rt, new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(w * 0.5f, 0), new Vector2(w + 24, h - 8), new Color(1, 1, 1, 0), HudStyle.RoundedLine);
+            bar.type = Image.Type.Sliced;
+            var fill = UiKit.Panel("Fill", bar.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(1, 1, 1, 0));
+            fill.rectTransform.anchorMin = Vector2.zero; fill.rectTransform.anchorMax = Vector2.one;
+            fill.rectTransform.offsetMin = new Vector2(2, 2); fill.rectTransform.offsetMax = new Vector2(-2, -2);
+            fill.transform.SetAsFirstSibling();
+            var sep = UiKit.Img("Line", rt, new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(w, 2), new Color(1, 1, 1, 0.1f));
+            float cy = withSub ? 15f : 0f;
+            var ic = UiKit.Img("Icon", rt, new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(20, cy), new Vector2(34, 34), Aipan.Rice, icon ? icon : HudStyle.Diamond);
+            var label = UiKit.Txt("Label", rt, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(62, cy), new Vector2(w - 70, 56), 40, TextAnchor.MiddleLeft, Aipan.Rice, true);
+            loc.AddTitle(label, hi, en);
+            Text sub = null;
+            if (withSub) sub = UiKit.Txt("Sub", rt, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(63, -24), new Vector2(w - 70, 30), 23, TextAnchor.MiddleLeft, HudStyle.InkDim);
+            var tb = rt.gameObject.AddComponent<TapButton>();
+            tb.onClick = () => { if (!busy) act(); };
+            var fx = rt.gameObject.AddComponent<MenuItemFx>();
+            fx.card = true;
+            fx.Setup(tb, bar, sep, ic, label, sub, s.items.Count * 0.06f);
+            s.items.Add(fx);
+            y -= h;
+            return fx;
         }
 
         MenuItemFx Item(Pane s, RectTransform list, ref float y, string hi, string en, System.Action act, bool withSub = false)
@@ -230,11 +312,12 @@ namespace Nainital
             mainMenu = NewScreen("MainMenu", new Vector2(-40, 0));
             var list = MenuBackdrop(mainMenu, "", "", true);
             float y = 0f;
-            continueItem = Item(mainMenu, list, ref y, "JAARI RAKHO", "CONTINUE", () => StartCoroutine(StartPlaying(false)), true);
+            continueItem = CardItem(mainMenu, list, ref y, "JAARI RAKHO", "CONTINUE", HudStyle.SaveIcon, () => StartCoroutine(StartPlaying(false)), true);
+            continueItem.pinned = true;   // the way back in stands lit, as in the owner's mock-up
             continueSub = continueItem.sub;
             // a save slot (owner, 29 Nov 2026: GTA-style slots, written at the bed)
-            loadItem = Item(mainMenu, list, ref y, "GAME LOAD KARO", "LOAD GAME", () => StartCoroutine(LoadFromSlot()));
-            Item(mainMenu, list, ref y, "NAYA SAFAR", "NEW GAME", () =>
+            loadItem = CardItem(mainMenu, list, ref y, "GAME LOAD KARO", "LOAD GAME", HudStyle.LoadIcon, () => StartCoroutine(LoadFromSlot()));
+            CardItem(mainMenu, list, ref y, "NAYA SAFAR", "NEW GAME", HudStyle.NewGameIcon, () =>
             {
                 if (SaveGame.Exists || sessionStarted)
                     Ask("NAYA SAFAR?", "NEW GAME?",
@@ -243,19 +326,25 @@ namespace Nainital
                         "HAAN, SHURU KARO", "YES, START", () => StartCoroutine(StartPlaying(true)));
                 else StartCoroutine(StartPlaying(true));
             });
-            Item(mainMenu, list, ref y, "SETTINGS", "SETTINGS", () => OpenRight(settings));
-            Item(mainMenu, list, ref y, "CREDITS", "CREDITS", () => OpenRight(credits));
-            Item(mainMenu, list, ref y, "BAHAR NIKLO", "QUIT", AskQuit);
+            CardItem(mainMenu, list, ref y, "SETTINGS", "SETTINGS", HudStyle.GearIcon, () => OpenRight(settings));
+            CardItem(mainMenu, list, ref y, "CREDITS", "CREDITS", HudStyle.CreditsIcon, () => OpenRight(credits));
+            CardItem(mainMenu, list, ref y, "BAHAR NIKLO", "QUIT", HudStyle.QuitIcon, AskQuit);
+            Relayout(mainMenu);
 
             versionText = Portrait
-                ? UiKit.Txt("Version", mainMenu.rt, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 130), new Vector2(900, 30), 22, TextAnchor.MiddleCenter, HudStyle.InkFaint)
-                : UiKit.Txt("Version", mainMenu.rt, new Vector2(0, 0), new Vector2(0, 0), new Vector2(84, 44), new Vector2(900, 30), 22, TextAnchor.MiddleLeft, HudStyle.InkFaint);
-            versionText.text = "v" + Application.version + "   ◆   DEVBHOOMI UTTARAKHAND";
+                ? UiKit.Txt("Version", mainMenu.rt, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 130), new Vector2(900, 30), 21, TextAnchor.MiddleCenter, HudStyle.InkFaint)
+                : UiKit.Txt("Version", mainMenu.rt, new Vector2(0, 0), new Vector2(0, 0), new Vector2(96, 40), new Vector2(900, 30), 21, TextAnchor.MiddleLeft, HudStyle.InkFaint);
+            versionText.text = "Version " + Application.version + "   ◆   DEVBHOOMI UTTARAKHAND";
 
             // top right: money and missions; bottom right: the language (both step aside for settings and credits)
             var corners = UiKit.Full("Corners", mainMenu.rt);
             cornerGroup = corners.gameObject.AddComponent<CanvasGroup>();
-            var chip = UiKit.Panel("Stats", corners, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-60, -48), new Vector2(470, 64), HudStyle.Glass, true);
+            var chip = UiKit.Panel("Stats", corners, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-60, -48), new Vector2(470, 64), new Color(0.06f, 0.05f, 0.07f, 0.55f), true);
+            var chipEdge = UiKit.Img("Edge", chip.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(1, 1, 1, 0.22f), HudStyle.RoundedLine);
+            chipEdge.type = Image.Type.Sliced;
+            chipEdge.rectTransform.anchorMin = Vector2.zero; chipEdge.rectTransform.anchorMax = Vector2.one;
+            chipEdge.rectTransform.offsetMin = Vector2.zero; chipEdge.rectTransform.offsetMax = Vector2.zero;
+            Reveal.On(chip.rectTransform, 0.5f, new Vector2(0, 24), 1f, 0.5f);
             statsChip = UiKit.Txt("Text", chip.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -1), new Vector2(450, 60), 30, TextAnchor.MiddleCenter, Aipan.Rice, true);
             Segmented(corners, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-60, 54), 170, new[] { "ENGLISH", "HINDI_NAME" }, new[] { "ENGLISH", "HINDI_NAME" },
                 () => Loc.Hindi ? 1 : 0, i => Loc.Set(i == 1 ? Loc.Lang.Hindi : Loc.Lang.English));
@@ -271,8 +360,8 @@ namespace Nainital
             dim.transform.SetAsFirstSibling();
             var list = MenuBackdrop(pauseMenu, "THODA RUKO", "PAUSED", false);
             float y = 0f;
-            Item(pauseMenu, list, ref y, "WAPAS KHELO", "RESUME", TogglePause);
-            Item(pauseMenu, list, ref y, "SAVE KARO", "SAVE GAME", () =>
+            CardItem(pauseMenu, list, ref y, "WAPAS KHELO", "RESUME", HudStyle.NewGameIcon, TogglePause);
+            CardItem(pauseMenu, list, ref y, "SAVE KARO", "SAVE GAME", HudStyle.SaveIcon, () =>
             {
                 SaveGame.Save();
                 Haptics.Success();
@@ -282,32 +371,48 @@ namespace Nainital
             });
             // the bus ride, bus stand -> Khurpatal, him aboard (owner, 23 Nov 2026: "bus journey chlaane wala menu option ...
             // add kro..jo ye play kre"): the game resumes and the ride starts
-            Item(pauseMenu, list, ref y, "BUS SAWARI", "BUS RIDE", () => { TogglePause(); BusTour.Begin(); });
-            Item(pauseMenu, list, ref y, "MISSIONS", "MISSIONS", () => { RefreshMissionList(); OpenRight(missions); });
-            Item(pauseMenu, list, ref y, "SETTINGS", "SETTINGS", () => OpenRight(settings));
-            abandonItem = Item(pauseMenu, list, ref y, "MISSION CHHODO", "ABANDON MISSION", () =>
+            CardItem(pauseMenu, list, ref y, "BUS SAWARI", "BUS RIDE", HudStyle.MapIcon, () => { TogglePause(); BusTour.Begin(); });
+            CardItem(pauseMenu, list, ref y, "MISSIONS", "MISSIONS", HudStyle.ScrollIcon, () => { RefreshMissionList(); OpenRight(missions); });
+            CardItem(pauseMenu, list, ref y, "SETTINGS", "SETTINGS", HudStyle.GearIcon, () => OpenRight(settings));
+            abandonItem = CardItem(pauseMenu, list, ref y, "MISSION CHHODO", "ABANDON MISSION", HudStyle.Diamond, () =>
                 Ask("MISSION CHHODEIN?", "ABANDON MISSION?", "Is mission ka inaam nahi milega.", "You won't get this mission's reward.",
                     "HAAN, CHHODO", "YES, ABANDON", () => { if (MissionManager.Instance) MissionManager.Instance.Abort(); TogglePause(); }));
-            Item(pauseMenu, list, ref y, "MAIN MENU", "MAIN MENU", () => StartCoroutine(BackToMenu()));
-            Item(pauseMenu, list, ref y, "BAHAR NIKLO", "QUIT GAME", AskQuit);
+            CardItem(pauseMenu, list, ref y, "MAIN MENU", "MAIN MENU", HudStyle.LoadIcon, () => StartCoroutine(BackToMenu()));
+            CardItem(pauseMenu, list, ref y, "BAHAR NIKLO", "QUIT GAME", HudStyle.QuitIcon, AskQuit);
+            Relayout(pauseMenu);
         }
 
         /// <summary>The right-hand panel shape shared by the status card, missions, settings and credits.</summary>
         Pane RightPanel(string name, Vector2 size, string hi, string en, out RectTransform body)
         {
+            size.x += 40f;   // room for the Aipan borders down the sides (the pages' rows keep their widths)
             var s = NewPanel(name, root, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-70, 6), size, new Vector2(40, 0));
-            var bg = UiKit.Panel("Bg", s.rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size, new Color(Aipan.Night.r, Aipan.Night.g, Aipan.Night.b, 0.94f));
+            s.rt.gameObject.AddComponent<RectMask2D>();   // the big mandala in the corner stays inside the card
+            // the EyeCity card (5 Dec 2026, "main menu ki theme ka hi"): warm dark glass, a fine gold edge, an Aipan border
+            // down each side, the title in the logo's face
+            var bg = UiKit.Panel("Bg", s.rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size, new Color(0.05f, 0.03f, 0.035f, 0.9f));
             bg.raycastTarget = true;
-            UiKit.Img("Mandala", s.rt, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-40, 40), new Vector2(520, 520), new Color(1, 1, 1, 0.035f), Aipan.Mandala);
-            UiKit.Strip("Border", s.rt, Aipan.Border, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -14), new Vector2(size.x - 40, 26), Color.white);
-            loc.AddSpaced(UiKit.Txt("Title", s.rt, new Vector2(0, 1), new Vector2(0, 1), new Vector2(52, -54), new Vector2(size.x - 100, 80), 56, TextAnchor.MiddleLeft, Aipan.Rice, true), hi, en);
-            UiKit.Strip("Dots", s.rt, Aipan.DotRow, new Vector2(0, 1), new Vector2(0, 1), new Vector2(54, -134), new Vector2(220, 18), Aipan.Saffron);
-            body = UiKit.Rect("Body", s.rt, new Vector2(0, 1), new Vector2(0, 1), new Vector2(52, -170), new Vector2(size.x - 104, size.y - 200));
+            UiKit.Img("Mandala", s.rt, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-40, 40), new Vector2(520, 520), new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, 0.04f), Aipan.Mandala);
+            var edge = UiKit.Img("Edge", s.rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size, new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, 0.5f), HudStyle.RoundedLine);
+            edge.type = Image.Type.Sliced;
+            for (int i = 0; i < 2; i++)
+            {
+                var b = UiKit.Strip(i == 0 ? "BorderL" : "BorderR", s.rt, Aipan.Border, new Vector2(i, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(i == 0 ? 22 : -22, 0), new Vector2(size.y - 20, 26), Color.white);
+                b.rectTransform.localEulerAngles = new Vector3(0, 0, i == 0 ? 90 : -90);
+            }
+            var title = UiKit.Txt("Title", s.rt, new Vector2(0, 1), new Vector2(0, 1), new Vector2(70, -58), new Vector2(size.x - 200, 90), 66, TextAnchor.MiddleLeft, Brand.Cream, false, true);
+            loc.AddTitle(title, hi, en);
+            void TitleFont() => title.font = Loc.Hindi ? HudStyle.Bold : Brand.Display;
+            TitleFont();
+            onLanguage.Add(TitleFont);
+            UiKit.Strip("Dots", s.rt, Aipan.DotRow, new Vector2(0, 1), new Vector2(0, 1), new Vector2(72, -136), new Vector2(220, 18), Brand.Gold);
+            body = UiKit.Rect("Body", s.rt, new Vector2(0, 1), new Vector2(0, 1), new Vector2(70, -170), new Vector2(size.x - 144, size.y - 200));
             // a close button for a phone held one-handed
-            var close = UiKit.Panel("Close", s.rt, new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(-62, -84), new Vector2(68, 68), new Color(1, 1, 1, 0.08f), true);
+            var close = UiKit.Panel("Close", s.rt, new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(-78, -72), new Vector2(64, 64), PanelChip, true);
             close.raycastTarget = true;
             UiKit.Txt("X", close.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(68, 68), 40, TextAnchor.MiddleCenter, Aipan.Rice, true, false).text = "×";
             var tb = close.gameObject.AddComponent<TapButton>();
+            tb.clickSound = "ui_back";
             tb.onClick = () => { Show(s, false); if (Current == State.Paused) Show(status, true); };
             return s;
         }
@@ -315,7 +420,7 @@ namespace Nainital
         void BuildStatus()
         {
             status = RightPanel("Status", new Vector2(820, 620), "AAP YAHAN HO", "WHERE YOU ARE", out var body);
-            statusPlace = UiKit.Txt("Place", body, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -10), new Vector2(720, 80), 64, TextAnchor.MiddleLeft, Aipan.Saffron, true);
+            statusPlace = UiKit.Txt("Place", body, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -10), new Vector2(720, 80), 64, TextAnchor.MiddleLeft, Brand.Gold, true);
             statusLines = UiKit.Txt("Lines", body, new Vector2(0, 1), new Vector2(0, 1), new Vector2(2, -110), new Vector2(720, 320), 34, TextAnchor.UpperLeft, Aipan.Rice);
             statusLines.lineSpacing = 1.25f;
         }
@@ -330,7 +435,10 @@ namespace Nainital
         void BuildCredits()
         {
             credits = RightPanel("Credits", new Vector2(820, 640), "CREDITS", "CREDITS", out var body);
-            // (user, 2026-11-17: "credit me abhi khaali rakho")
+            // (user, 2026-11-17: "credit me abhi khaali rakho") - the names come later; till then the mark, centred
+            Brand.Make(body, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -60), 120, true);
+            UiKit.Strip("Dots", body, Aipan.DotRow, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -300), new Vector2(300, 18), Brand.Gold);
+            UiKit.Txt("Land", body, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -350), new Vector2(700, 40), 26, TextAnchor.MiddleCenter, HudStyle.InkDim).text = UiKit.Spaced("DEVBHOOMI  UTTARAKHAND");
         }
 
         // ---- settings
@@ -349,11 +457,13 @@ namespace Nainital
             for (int i = 0; i < 4; i++)
             {
                 int k = i;
-                var b = UiKit.Panel("Tab" + i, body, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i * 212, 0), new Vector2(200, 64), new Color(1, 1, 1, 0.07f), true);
+                var b = UiKit.Panel("Tab" + i, body, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i * 212, 0), new Vector2(200, 64), PanelChip, true);
                 b.raycastTarget = true;
                 tabBg[i] = b;
                 tabText[i] = loc.Add(UiKit.Txt("T", b.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -1), new Vector2(200, 64), 26, TextAnchor.MiddleCenter, Aipan.Rice, true, false), th[i], te[i]);
-                b.gameObject.AddComponent<TapButton>().onClick = () => SetTab(k);
+                var tbt = b.gameObject.AddComponent<TapButton>();
+                tbt.clickSound = "ui_tab";
+                tbt.onClick = () => SetTab(k);
                 tabPages[i] = UiKit.Rect("Page" + i, body, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -110), new Vector2(856, 560));
             }
 
@@ -389,7 +499,7 @@ namespace Nainital
             for (int i = 0; i < 4; i++)
             {
                 tabPages[i].gameObject.SetActive(i == k);
-                tabBg[i].color = i == k ? Aipan.Saffron : new Color(1, 1, 1, 0.07f);
+                tabBg[i].color = i == k ? Brand.Gold : PanelChip;
                 tabText[i].color = i == k ? new Color(0.12f, 0.06f, 0.02f) : Aipan.Rice;
             }
         }
@@ -408,7 +518,7 @@ namespace Nainital
             var fillArea = UiKit.Rect("FillArea", rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             fillArea.anchorMin = new Vector2(0, 0.5f); fillArea.anchorMax = new Vector2(1, 0.5f);
             fillArea.offsetMin = new Vector2(0, -6); fillArea.offsetMax = new Vector2(0, 6);
-            var fill = UiKit.Panel("Fill", fillArea, new Vector2(0, 0), new Vector2(0, 0.5f), Vector2.zero, Vector2.zero, Aipan.Saffron, true);
+            var fill = UiKit.Panel("Fill", fillArea, new Vector2(0, 0), new Vector2(0, 0.5f), Vector2.zero, Vector2.zero, Brand.Gold, true);
             UiKit.Stretch(fill.rectTransform);
             var handleArea = UiKit.Rect("HandleArea", rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiKit.Stretch(handleArea);
@@ -418,7 +528,7 @@ namespace Nainital
             handle.rectTransform.anchorMin = new Vector2(0, 0.5f); handle.rectTransform.anchorMax = new Vector2(0, 0.5f);
             handle.rectTransform.sizeDelta = new Vector2(46, 46);
             UiKit.Img("Dot", handle.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16, 16), Aipan.Geru, HudStyle.Disc);
-            var val = UiKit.Txt("Value", page, new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(770, y - 45), new Vector2(90, 60), 30, TextAnchor.MiddleRight, Aipan.Saffron, true);
+            var val = UiKit.Txt("Value", page, new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(770, y - 45), new Vector2(90, 60), 30, TextAnchor.MiddleRight, Brand.Gold, true);
             var s = rt.gameObject.AddComponent<Slider>();
             s.fillRect = fill.rectTransform;
             s.handleRect = handle.rectTransform;
@@ -437,7 +547,7 @@ namespace Nainital
                 set(v);
                 val.text = Fmt(v);
                 int st = Mathf.RoundToInt(v * 10f);
-                if (st != lastStep) { lastStep = st; Haptics.Selection(); }
+                if (st != lastStep) { lastStep = st; Haptics.Selection(); UiSfx.Play("ui_slider", 0.6f, 0.05f); }
             });
             y -= 100f;
         }
@@ -462,14 +572,14 @@ namespace Nainital
                 int cur = get();
                 for (int i = 0; i < n; i++)
                 {
-                    bgs[i].color = i == cur ? Aipan.Saffron : new Color(1, 1, 1, 0.08f);
+                    bgs[i].color = i == cur ? Brand.Gold : PanelChip;
                     txts[i].color = i == cur ? new Color(0.12f, 0.06f, 0.02f) : Aipan.Rice;
                 }
             }
             for (int i = 0; i < n; i++)
             {
                 int k = i;
-                var b = UiKit.Panel("Opt" + i, rt, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(i * (segW + 8), 0), new Vector2(segW, 60), new Color(1, 1, 1, 0.08f), true);
+                var b = UiKit.Panel("Opt" + i, rt, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(i * (segW + 8), 0), new Vector2(segW, 60), PanelChip, true);
                 b.raycastTarget = true;
                 bgs[i] = b;
                 txts[i] = loc.Add(UiKit.Txt("T", b.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -1), new Vector2(segW, 60), 25, TextAnchor.MiddleCenter, Aipan.Rice, true, false), hi[i], en[i]);
@@ -490,7 +600,7 @@ namespace Nainital
             UiKit.Strip("Border", box.transform, Aipan.Border, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(820, 26), Color.white);
             confirmTitle = UiKit.Txt("Title", box.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(800, 80), 54, TextAnchor.MiddleCenter, Aipan.Rice, true);
             confirmBody = UiKit.Txt("Body", box.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(760, 100), 31, TextAnchor.UpperCenter, new Color(1, 1, 1, 0.85f));
-            var yes = UiKit.Panel("Yes", box.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-195, 44), new Vector2(360, 80), Aipan.Saffron, true);
+            var yes = UiKit.Panel("Yes", box.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-195, 44), new Vector2(360, 80), Brand.Gold, true);
             yes.raycastTarget = true;
             confirmYesLabel = UiKit.Txt("T", yes.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -1), new Vector2(360, 80), 30, TextAnchor.MiddleCenter, new Color(0.12f, 0.06f, 0.02f), true, false);
             yes.gameObject.AddComponent<TapButton>().onClick = () => { Show(confirm, false); Haptics.Medium(); confirmYes?.Invoke(); };
@@ -572,32 +682,12 @@ namespace Nainital
                 else continueSub.text = UiKit.L("Wahin se jahan chhoda tha", "Right where you left off");
             }
             // the menu list closes up when Continue is hidden
-            if (mainMenu != null)
-            {
-                float y = 0f;
-                foreach (var it in mainMenu.items)
-                {
-                    if (!it.gameObject.activeSelf) continue;
-                    var rt = (RectTransform)it.transform;
-                    rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y);
-                    y -= rt.sizeDelta.y + 12f;
-                }
-            }
+            Relayout(mainMenu);
             int done = 0, total = 0;
             if (MissionManager.Instance) { total = MissionManager.Instance.missions.Count; foreach (var m in MissionManager.Instance.missions) if (GameState.IsDone(m.id)) done++; }
             if (statsChip) statsChip.text = $"<color=#FFA91F>₹</color> {HudStyle.Rupees(GameState.Money).Substring(1)}     <color=#FFA91F>◆</color>     {done}/{total} {UiKit.L("missions", "missions")}";
             if (abandonItem) abandonItem.gameObject.SetActive(MissionManager.Instance && MissionManager.Instance.Active != null);
-            if (pauseMenu != null)
-            {
-                float y = 0f;
-                foreach (var it in pauseMenu.items)
-                {
-                    if (!it.gameObject.activeSelf) continue;
-                    var rt = (RectTransform)it.transform;
-                    rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y);
-                    y -= rt.sizeDelta.y + 12f;
-                }
-            }
+            Relayout(pauseMenu);
             if (statusPlace)
             {
                 var tr = SaveTracker.Instance;
@@ -643,6 +733,7 @@ namespace Nainital
             if (Current == State.Playing)
             {
                 Current = State.Paused;
+                UiSfx.Play("ui_popup", 0.8f);
                 Time.timeScale = 0f;
                 GameInput.Paused = true;
                 GameInput.UiBlocking = true;
@@ -668,9 +759,9 @@ namespace Nainital
         /// <summary>Esc / Android back: closes the top panel, else the pause menu.</summary>
         void Back()
         {
-            if (confirm.on) { Show(confirm, false); return; }
+            if (confirm.on) { UiSfx.Play("ui_back"); Show(confirm, false); return; }
             foreach (var r in new[] { settings, credits, missions })
-                if (r.on) { Show(r, false); if (Current == State.Paused) Show(status, true); return; }
+                if (r.on) { UiSfx.Play("ui_back"); Show(r, false); if (Current == State.Paused) Show(status, true); return; }
             if (Current == State.Paused) TogglePause();
         }
 
@@ -688,6 +779,7 @@ namespace Nainital
             SetFade(1f);
             while (fade.color.a < 0.999f) yield return null;
             foreach (var s in screens) Show(s, false);
+            MenuDusk(false);
             var p = PlayerController.Instance;
             if (MissionManager.Instance && MissionManager.Instance.Active != null) MissionManager.Instance.Abort();
             if (newGame)
@@ -801,6 +893,7 @@ namespace Nainital
             SetFade(1f);
             while (fade.color.a < 0.999f) yield return null;
             SaveGame.Save();
+            MenuDusk(true);
             if (SaveTracker.Instance) SaveTracker.Instance.Playing = false;
             if (MissionManager.Instance && MissionManager.Instance.Active != null) MissionManager.Instance.Abort();
             foreach (var s in screens) Show(s, false);
@@ -854,6 +947,22 @@ namespace Nainital
         // ------------------------------------------------------------------ the menu's camera: over Naini Lake
         Vector3 shotFrom, shotTo, shotLook;
         float menuT;
+
+        /// <summary>The menu always shows the lake at dusk, the town's lights coming on over the water (owner's mock-up,
+        /// 5 Dec 2026); the game's own hour comes back when play starts (a save or a new game set their own anyway).</summary>
+        float menuHour0;
+        bool menuDusk;
+        const float MenuHour = 17.6f;
+
+        void MenuDusk(bool on)
+        {
+            var dn = DayNightCycle.Instance;
+            if (!dn || on == menuDusk) return;
+            if (on) { menuHour0 = dn.timeOfDay; dn.timeOfDay = MenuHour; }
+            else dn.timeOfDay = menuHour0;
+            dn.Apply();
+            menuDusk = on;
+        }
 
         void SetupMenuShot()
         {
@@ -1017,7 +1126,11 @@ namespace Nainital
         public float shownAt;
         CanvasGroup g;
         RectTransform rt;
-        float baseX;
+        float baseX, labelX, subX;
+        /// <summary>The EyeCity card style (icon, glow, a line under); pinned = stays half lit (Continue).</summary>
+        public bool card, pinned;
+        public Image Dots => dots;
+        Image glowFill;
 
         public void Setup(TapButton tb, Image bar, Image dots, Image bullet, Text label, Text sub, float delay)
         {
@@ -1025,7 +1138,11 @@ namespace Nainital
             g = gameObject.AddComponent<CanvasGroup>();
             rt = (RectTransform)transform;
             baseX = rt.anchoredPosition.x;
-            bar.rectTransform.pivot = new Vector2(0, 0.5f);
+            labelX = label.rectTransform.anchoredPosition.x;
+            subX = sub ? sub.rectTransform.anchoredPosition.x : 0f;
+            var f = bar.transform.Find("Fill");
+            glowFill = f ? f.GetComponent<Image>() : null;
+            if (!card) bar.rectTransform.pivot = new Vector2(0, 0.5f);
         }
 
         void Update()
@@ -1034,6 +1151,25 @@ namespace Nainital
             bool hot = tb.Held || tb.Hovered;
             k = Mathf.MoveTowards(k, hot ? 1f : 0f, dt * (hot ? 7f : 4f));
             float e = UiKit.EaseOut(k);
+            appear = UiKit.EaseOut((Time.unscaledTime - shownAt - delay) / 0.4f);
+            if (card)
+            {
+                // a warm glow and a gold edge come up behind; pinned (Continue) glows softly, breathing
+                float breathe = pinned ? 0.6f + 0.15f * Mathf.Sin(Time.unscaledTime * 2.2f) : 0f;
+                float kk = Mathf.Max(e, breathe);
+                var gold = Brand.Gold;
+                bar.color = new Color(gold.r, gold.g, gold.b, 0.55f * kk);
+                if (glowFill) glowFill.color = new Color(0.20f, 0.13f, 0.08f, 0.96f * kk);
+                bar.rectTransform.localScale = new Vector3(Mathf.Lerp(0.97f, 1f, kk), 1f, 1f);
+                bullet.color = Color.Lerp(new Color(Aipan.Rice.r, Aipan.Rice.g, Aipan.Rice.b, 0.85f), gold, Mathf.Max(e, pinned ? 0.7f : 0f));
+                bullet.rectTransform.localScale = Vector3.one * (1f + 0.15f * e);
+                label.color = Color.Lerp(Aipan.Rice, Brand.Cream, e);
+                label.rectTransform.anchoredPosition = new Vector2(labelX + e * 10f, label.rectTransform.anchoredPosition.y);
+                if (sub) sub.rectTransform.anchoredPosition = new Vector2(subX + e * 10f, sub.rectTransform.anchoredPosition.y);
+                g.alpha = appear;
+                rt.anchoredPosition = new Vector2(baseX - 40f * (1f - appear), rt.anchoredPosition.y);
+                return;
+            }
             bar.color = new Color(Aipan.Geru.r, Aipan.Geru.g, Aipan.Geru.b, 0.92f * e);
             bar.rectTransform.localScale = new Vector3(Mathf.Lerp(0.6f, 1f, e), 1f, 1f);
             dots.color = new Color(Aipan.Rice.r, Aipan.Rice.g, Aipan.Rice.b, 0.55f * e);

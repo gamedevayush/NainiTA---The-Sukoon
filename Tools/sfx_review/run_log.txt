@@ -1,0 +1,35 @@
+﻿credits left 26125 (used 9391 / 35516)
+ui_hover_a: generated 0.5s, 0 credits
+ui_hover_a: len 0.161s peak -6.4 rms -20.5 flags []
+ui_hover_b: generated 0.5s, 0 credits
+ui_hover_b: len 0.147s peak -6.6 rms -22.5 flags []
+ui_select_a: generated 0.5s, 0 credits
+ui_select_a: BAD ['near-silent (raw active RMS -52.8 dB, peak -44.4 dB)', 'boosted 38.4 dB (quiet source, noise may be audible)'] -> regenerating once
+ui_select_a: generated 0.5s, 0 credits
+ui_select_a: len 0.205s peak -6.2 rms -18.2 flags ['near-silent (raw active RMS -45.0 dB, peak -32.6 dB)', 'boosted 27.0 dB (quiet source, noise may be audible)']
+ui_select_b: generated 0.5s, 0 credits
+ui_select_b: BAD ['near-silent (raw active RMS -50.6 dB, peak -34.1 dB)', 'boosted 28.1 dB (quiet source, noise may be audible)'] -> regenerating once
+ui_select_b: generated 0.5s, 0 credits
+ui_select_b: len 0.104s peak -5.8 rms -15.2 flags ['near-silent (raw active RMS -53.7 dB, peak -44.8 dB)', 'boosted 38.8 dB (quiet source, noise may be audible)']
+ui_back_a: generated 0.5s, 0 credits
+ui_back_a: BAD ['near-silent (raw active RMS -48.7 dB, peak -35.6 dB)', 'boosted 29.6 dB (quiet source, noise may be audible)'] -> regenerating once
+ui_back_a: generated 0.5s, 0 credits
+ui_back_a: len 0.262s peak -6.0 rms -15.9 flags ['near-silent (raw active RMS -44.4 dB, peak -34.6 dB)', 'boosted 28.6 dB (quiet source, noise may be audible)']
+python.exe : Traceback (most recent call last):
+At line:1 char:561
++ ... sfx_review; & D:\NainiTA---The-Sukoon\Tools\.venv\Scripts\python.exe  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "D:\NainiTA---The-Sukoon\Tools\sfx_review\make_sfx.py", line 395, in <module>
+    main()
+  File "D:\NainiTA---The-Sukoon\Tools\sfx_review\make_sfx.py", line 257, in main
+    left, _, _ = credits_left(key)
+                 ^^^^^^^^^^^^^^^^^
+  File "D:\NainiTA---The-Sukoon\Tools\sfx_review\make_sfx.py", line 95, in credits_left
+    r.raise_for_status()
+  File "D:\NainiTA---The-Sukoon\Tools\.venv\Lib\site-packages\requests\models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: 
+https://api.elevenlabs.io/v1/user/subscription

@@ -76,6 +76,58 @@ namespace Nainital
         public static Sprite MoreIcon => moreIcon ? moreIcon : moreIcon = MakeIcon(96, (x, y) =>
             Mathf.Max(Mathf.Max(Circle(x, y, 0.2f, 0.5f, 0.1f), Circle(x, y, 0.5f, 0.5f, 0.1f)), Circle(x, y, 0.8f, 0.5f, 0.1f)));
 
+        // ---- the main menu's icons (owner, 5 Dec 2026: the EyeCity menu, an icon before every entry)
+        static Sprite saveIcon, loadIcon, newIcon, gearIcon, creditsIcon, quitIcon, scrollIcon;
+        /// <summary>A floppy disk: the body, the label cut out at the bottom, the shutter at the top.</summary>
+        public static Sprite SaveIcon => saveIcon ? saveIcon : saveIcon = MakeIcon(96, (x, y) =>
+            Mathf.Clamp01(Box(x, y, 0.5f, 0.5f, 0.34f, 0.34f, 0.06f) - Box(x, y, 0.5f, 0.32f, 0.2f, 0.12f, 0.02f)
+                          - Box(x, y, 0.47f, 0.74f, 0.15f, 0.1f, 0.01f) + Box(x, y, 0.53f, 0.74f, 0.035f, 0.07f, 0.01f)));
+        /// <summary>An arrow down into a tray.</summary>
+        public static Sprite LoadIcon => loadIcon ? loadIcon : loadIcon = MakeIcon(96, (x, y) =>
+            Mathf.Max(Mathf.Max(Seg(x, y, 0.5f, 0.85f, 0.5f, 0.38f, 0.055f), Mathf.Max(Seg(x, y, 0.5f, 0.33f, 0.32f, 0.52f, 0.055f), Seg(x, y, 0.5f, 0.33f, 0.68f, 0.52f, 0.055f))),
+                      Mathf.Max(Seg(x, y, 0.14f, 0.32f, 0.14f, 0.14f, 0.05f), Mathf.Max(Seg(x, y, 0.14f, 0.14f, 0.86f, 0.14f, 0.05f), Seg(x, y, 0.86f, 0.14f, 0.86f, 0.32f, 0.05f)))));
+        /// <summary>A game pad: a rounded body with a cross on the left and two buttons on the right.</summary>
+        public static Sprite NewGameIcon => newIcon ? newIcon : newIcon = MakeIcon(96, (x, y) =>
+        {
+            float body = Mathf.Max(Box(x, y, 0.5f, 0.52f, 0.4f, 0.2f, 0.17f),
+                                   Mathf.Max(Circle(x, y, 0.24f, 0.36f, 0.15f), Circle(x, y, 0.76f, 0.36f, 0.15f)));
+            float cut = Mathf.Max(Mathf.Max(Box(x, y, 0.29f, 0.52f, 0.1f, 0.03f, 0.01f), Box(x, y, 0.29f, 0.52f, 0.03f, 0.1f, 0.01f)),
+                                  Mathf.Max(Circle(x, y, 0.68f, 0.58f, 0.045f), Circle(x, y, 0.77f, 0.48f, 0.045f)));
+            return Mathf.Clamp01(body - cut);
+        });
+        /// <summary>A cog: eight teeth round a ring.</summary>
+        public static Sprite GearIcon => gearIcon ? gearIcon : gearIcon = MakeIcon(96, (x, y) =>
+        {
+            float dx = x - 0.5f, dy = y - 0.5f, r = Mathf.Sqrt(dx * dx + dy * dy), a = Mathf.Atan2(dy, dx);
+            float tooth = Mathf.SmoothStep(0f, 1f, (Mathf.Cos(a * 8f) - 0.15f) / 0.5f);
+            float outer = 0.3f + 0.1f * tooth;
+            float solid = Mathf.Clamp01((outer - r) / AA + 0.5f);
+            float hole = Mathf.Clamp01((0.12f - r) / AA + 0.5f);
+            return Mathf.Clamp01(solid - hole);
+        });
+        /// <summary>A five-pointed star.</summary>
+        public static Sprite CreditsIcon => creditsIcon ? creditsIcon : creditsIcon = MakeIcon(96, (x, y) =>
+        {
+            float dx = x - 0.5f, dy = y - 0.48f, r = Mathf.Sqrt(dx * dx + dy * dy), a = Mathf.Atan2(dx, dy);
+            float seg = Mathf.PI * 2f / 5f;
+            float t = Mathf.Abs(Mathf.Repeat(a + seg * 0.5f, seg) - seg * 0.5f) / (seg * 0.5f);   // 0 at a point, 1 between
+            float edge = Mathf.Lerp(0.4f, 0.17f, t);
+            return Mathf.Clamp01((edge - r) / AA + 0.5f);
+        });
+        /// <summary>A door frame open on the right, an arrow going out of it.</summary>
+        public static Sprite QuitIcon => quitIcon ? quitIcon : quitIcon = MakeIcon(96, (x, y) =>
+        {
+            float frame = Mathf.Max(Seg(x, y, 0.16f, 0.14f, 0.16f, 0.86f, 0.05f),
+                          Mathf.Max(Seg(x, y, 0.16f, 0.86f, 0.5f, 0.86f, 0.05f), Seg(x, y, 0.16f, 0.14f, 0.5f, 0.14f, 0.05f)));
+            float arrow = Mathf.Max(Seg(x, y, 0.38f, 0.5f, 0.86f, 0.5f, 0.05f),
+                          Mathf.Max(Seg(x, y, 0.86f, 0.5f, 0.68f, 0.68f, 0.05f), Seg(x, y, 0.86f, 0.5f, 0.68f, 0.32f, 0.05f)));
+            return Mathf.Max(frame, arrow);
+        });
+        /// <summary>A rolled scroll with lines (missions).</summary>
+        public static Sprite ScrollIcon => scrollIcon ? scrollIcon : scrollIcon = MakeIcon(96, (x, y) =>
+            Mathf.Clamp01(Box(x, y, 0.5f, 0.5f, 0.3f, 0.38f, 0.06f)
+                          - Box(x, y, 0.5f, 0.62f, 0.18f, 0.03f, 0.01f) - Box(x, y, 0.5f, 0.5f, 0.18f, 0.03f, 0.01f) - Box(x, y, 0.45f, 0.38f, 0.13f, 0.03f, 0.01f)));
+
         // shapes in 0..1 units, anti-aliased over about one pixel of a 96 px icon
         const float AA = 1f / 96f;
         static float Circle(float x, float y, float cx, float cy, float r) => Mathf.Clamp01((r - Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy))) / AA + 0.5f);
@@ -102,6 +154,30 @@ namespace Nainital
             t.SetPixels32(px);
             t.Apply(false, true);
             return Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+        }
+
+        static Sprite roundedLine;
+        /// <summary>Only the 2 px edge of the rounded panel (9-sliced): a frame drawn over a panel. (A gold panel under a
+        /// dark one shows through it: the UI blends in linear light, so even 10% of gold reads as olive.)</summary>
+        public static Sprite RoundedLine => roundedLine ? roundedLine : roundedLine = RoundedFrame(64, 18, 2f);
+
+        static Sprite RoundedFrame(int n, int radius, float width)
+        {
+            var t = NewTex(n, n);
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float cx = Mathf.Clamp(x + 0.5f, radius, n - radius), cy = Mathf.Clamp(y + 0.5f, radius, n - radius);
+                    float d = Mathf.Sqrt((x + 0.5f - cx) * (x + 0.5f - cx) + (y + 0.5f - cy) * (y + 0.5f - cy));
+                    float inside = radius - d;   // how far in from the outer edge (the sides too: d is measured past the inner line)
+                    float a = Mathf.Clamp01(inside + 0.5f) * Mathf.Clamp01(width - inside + 0.5f);
+                    px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+                }
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            return Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect,
+                new Vector4(radius + 1, radius + 1, radius + 1, radius + 1));
         }
 
         static Sprite RoundedRect(int n, int radius)

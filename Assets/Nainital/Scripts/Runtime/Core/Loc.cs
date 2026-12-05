@@ -71,6 +71,23 @@ namespace Nainital
             return false;
         }
 
+        /// <summary>The Hindi of a key whatever the language is (the chapter card shows both: "The Lake Tour" over its
+        /// Hindi); null when the table has none.</summary>
+        public static string HindiOf(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            Load();
+            return table.TryGetValue(key, out var e) && !string.IsNullOrEmpty(e.hi) ? e.hi : null;
+        }
+
+        /// <summary>The English of a key whatever the language is.</summary>
+        public static string EnglishOf(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return key;
+            Load();
+            return table.TryGetValue(key, out var e) && !string.IsNullOrEmpty(e.en) ? e.en : key;
+        }
+
         static readonly Regex Num = new Regex(@"\d+(?:[.,]\d+)*");
 
         // text built from parts: the pattern's key (with {0}, {1}) is in the table like any other

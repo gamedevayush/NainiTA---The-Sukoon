@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -137,24 +137,26 @@ namespace Nainital
             UiKit.Strip("BottomBorder", s, Aipan.Border, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(4000, 34), Color.white);
             var drips = UiKit.Strip("Vasudhara", s, Aipan.Vasudhara, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -34), new Vector2(4000, 70), new Color(Aipan.Rice.r, Aipan.Rice.g, Aipan.Rice.b, 0f));
 
-            var mandala = UiKit.Img("Mandala", s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 150), new Vector2(330, 330), Aipan.Rice, Aipan.Mandala);
+            var mandala = UiKit.Img("Mandala", s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 235), new Vector2(290, 290), Aipan.Rice, Aipan.Mandala);
             mandala.type = Image.Type.Filled;
             mandala.fillMethod = Image.FillMethod.Radial360;
             mandala.fillOrigin = (int)Image.Origin360.Top;
             mandala.fillAmount = 0f;
-            var seed = UiKit.Img("Seed", s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 150), new Vector2(46, 46), Aipan.Saffron, HudStyle.Disc);
+            var seed = UiKit.Img("Seed", s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 235), new Vector2(40, 40), Aipan.Saffron, HudStyle.Disc);
 
-            var title = UiKit.Txt("Title", s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -70), new Vector2(1600, 140), 132, TextAnchor.MiddleCenter, Aipan.Rice, true);
-            title.text = UiKit.Spaced("NAINA", 2);
-            var line = UiKit.Strip("Line", s, Aipan.DotRow, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -150), new Vector2(10, 20), Aipan.Saffron);
-            var sub = UiKit.Txt("Sub", s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -196), new Vector2(1200, 50), 40, TextAnchor.MiddleCenter, Aipan.Saffron, true);
-            sub.text = UiKit.Spaced("HORIZONS", 1);
-            var tag = UiKit.Txt("Tag", s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -250), new Vector2(1200, 40), 28, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.6f));
+            // the name (owner, 5 Dec 2026: "EyeCity : The Story of Nainital")
+            var logo = Brand.Make(s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0, 40), 160, true, false);
+            var title = logo.name;
+            var line = UiKit.Strip("Line", s, Aipan.DotRow, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -262), new Vector2(10, 20), Brand.Gold);
+            var sub = logo.tagline;
+            var tag = UiKit.Txt("Tag", s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -312), new Vector2(1200, 40), 28, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.6f));
             tag.text = UiKit.Spaced("DEVBHOOMI  UTTARAKHAND", 1);
             var tg = new[] { title, sub, tag };
             foreach (var t in tg) t.color = new Color(t.color.r, t.color.g, t.color.b, 0f);
 
-            var bell = Resources.Load<AudioClip>("Audio/temple_bell");
+            // the EyeCity sting (temple bell, a flute's rise, a soft dhol) - the plain bell if it is missing
+            var bell = UiSfx.Clip("menu_logo");
+            if (!bell) bell = Resources.Load<AudioClip>("Audio/temple_bell");
             var src = gameObject.AddComponent<AudioSource>();
             src.playOnAwake = false;
             src.volume = 0.55f;
@@ -173,10 +175,11 @@ namespace Nainital
                 seed.rectTransform.localScale = Vector3.one * UiKit.EaseOutBack(Mathf.InverseLerp(0.05f, 0.5f, t));
                 big.rectTransform.localEulerAngles = new Vector3(0, 0, t * 2.5f);
                 float ta = UiKit.EaseOut(Mathf.InverseLerp(0.9f, 1.6f, t));
-                title.color = new Color(Aipan.Rice.r, Aipan.Rice.g, Aipan.Rice.b, ta);
-                title.rectTransform.anchoredPosition = new Vector2(0, -70 - 26f * (1f - ta));
+                title.color = new Color(Brand.Cream.r, Brand.Cream.g, Brand.Cream.b, ta);
+                title.rectTransform.anchoredPosition = new Vector2(0, -26f * (1f - ta));
+                title.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.94f, 1f, ta);
                 line.rectTransform.sizeDelta = new Vector2(Mathf.Lerp(10f, 560f, UiKit.EaseInOut(Mathf.InverseLerp(1.2f, 2.0f, t))), 20);
-                sub.color = new Color(Aipan.Saffron.r, Aipan.Saffron.g, Aipan.Saffron.b, UiKit.EaseOut(Mathf.InverseLerp(1.45f, 2.0f, t)));
+                sub.color = new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, UiKit.EaseOut(Mathf.InverseLerp(1.45f, 2.0f, t)));
                 tag.color = new Color(1, 1, 1, 0.6f * UiKit.EaseOut(Mathf.InverseLerp(1.8f, 2.4f, t)));
                 drips.color = new Color(Aipan.Rice.r, Aipan.Rice.g, Aipan.Rice.b, 0.55f * UiKit.EaseOut(Mathf.InverseLerp(0.4f, 1.4f, t)));
                 vig.color = new Color(0, 0, 0, Mathf.Lerp(0.85f, 0.7f, m));
@@ -238,9 +241,8 @@ namespace Nainital
             shadeT.rectTransform.localEulerAngles = new Vector3(0, 0, 180);
 
             // top left: the mark
-            var logoM = UiKit.Img("LogoMandala", s, new Vector2(0, 1), new Vector2(0.5f, 0.5f), new Vector2(96, -84), new Vector2(84, 84), Aipan.Saffron, Aipan.Mandala);
-            UiKit.Txt("Logo", s, new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(156, -70), new Vector2(700, 60), 52, TextAnchor.MiddleLeft, Aipan.Rice, true).text = UiKit.Spaced("NAINA");
-            UiKit.Txt("LogoSub", s, new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(158, -112), new Vector2(700, 30), 22, TextAnchor.MiddleLeft, Aipan.Saffron, true).text = UiKit.Spaced("HORIZONS");
+            // (owner, 5 Dec 2026: his mock-up's layout - no chapter or mission here, the tip changes)
+            Brand.Make(s, new Vector2(0, 1), new Vector2(0, 1), new Vector2(84, -34), 100, false, false);
             var credit = UiKit.Txt("Credit", s, new Vector2(1, 1), new Vector2(1, 0.5f), new Vector2(-48, -60), new Vector2(900, 30), 20, TextAnchor.MiddleRight, new Color(1, 1, 1, 0.55f));
 
             // bottom left: the place and a line about it
@@ -248,20 +250,24 @@ namespace Nainital
             var infoG = info.gameObject.AddComponent<CanvasGroup>();
             var tagBg = UiKit.Panel("Tag", info, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -20), new Vector2(232, 40), Aipan.Geru, true);
             UiKit.Txt("TagText", tagBg.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -1), new Vector2(232, 40), 22, TextAnchor.MiddleCenter, Aipan.Rice, true, false).text = UiKit.Spaced("UTTARAKHAND");
-            var place = UiKit.Txt("Place", info, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -68), new Vector2(1300, 100), 84, TextAnchor.MiddleLeft, Aipan.Rice, true);
-            var fact = UiKit.Txt("Fact", info, new Vector2(0, 1), new Vector2(0, 1), new Vector2(2, -172), new Vector2(1150, 90), 32, TextAnchor.UpperLeft, new Color(0.9f, 0.9f, 0.88f));
+            var place = UiKit.Txt("Place", info, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -70), new Vector2(1300, 100), 76, TextAnchor.MiddleLeft, Brand.Cream, false, true);
+            if (!Loc.Hindi) place.font = Brand.Display;
+            var fact = UiKit.Txt("Fact", info, new Vector2(0, 1), new Vector2(0, 1), new Vector2(2, -166), new Vector2(1150, 90), 32, TextAnchor.UpperLeft, new Color(1f, 0.93f, 0.8f));
+            fact.fontStyle = FontStyle.Italic;
 
-            // the progress: a thin bar over the Aipan border, a tip and the percentage above it, a turning mandala
-            var tip = UiKit.Txt("Tip", s, new Vector2(0, 0), new Vector2(0, 0.5f), new Vector2(96, 112), new Vector2(1400, 40), 27, TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.8f));
-            var pct = UiKit.Txt("Pct", s, new Vector2(1, 0), new Vector2(1, 0.5f), new Vector2(-96, 112), new Vector2(300, 50), 40, TextAnchor.MiddleRight, Aipan.Rice, true);
-            var spin = UiKit.Img("Spin", s, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-300, 112), new Vector2(54, 54), Aipan.Saffron, Aipan.Mandala);
-            var track = UiKit.Panel("Track", s, new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 72), new Vector2(10, 8), new Color(1, 1, 1, 0.16f), true);
+            // the progress: a thin gold bar over the Aipan border with a glowing tip; the tip line, a turning mandala and
+            // the percentage at its right end
+            var tip = UiKit.Txt("Tip", s, new Vector2(1, 0), new Vector2(1, 0.5f), new Vector2(-200, 122), new Vector2(1300, 40), 27, TextAnchor.MiddleRight, new Color(1, 1, 1, 0.85f));
+            var pct = UiKit.Txt("Pct", s, new Vector2(1, 0), new Vector2(1, 0.5f), new Vector2(-84, 72), new Vector2(160, 50), 34, TextAnchor.MiddleRight, Brand.Cream, true);
+            var spin = UiKit.Img("Spin", s, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-136, 126), new Vector2(66, 66), Brand.Gold, Aipan.Mandala);
+            var track = UiKit.Panel("Track", s, new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 72), new Vector2(10, 6), new Color(1, 1, 1, 0.18f), true);
             track.rectTransform.anchorMin = new Vector2(0, 0); track.rectTransform.anchorMax = new Vector2(1, 0);
-            track.rectTransform.offsetMin = new Vector2(96, 68); track.rectTransform.offsetMax = new Vector2(-96, 76);
-            var fill = UiKit.Panel("Fill", track.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(0, 8), Aipan.Saffron, true);
+            track.rectTransform.offsetMin = new Vector2(96, 69); track.rectTransform.offsetMax = new Vector2(-260, 75);
+            var fill = UiKit.Panel("Fill", track.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(0, 6), Brand.Gold, true);
             fill.rectTransform.anchorMin = new Vector2(0, 0); fill.rectTransform.anchorMax = new Vector2(0, 1);
             fill.rectTransform.offsetMin = Vector2.zero;
-            var glow = UiKit.Img("Glow", fill.transform, new Vector2(1, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(60, 60), new Color(Aipan.Saffron.r, Aipan.Saffron.g, Aipan.Saffron.b, 0.6f), HudStyle.Glow);
+            var glow = UiKit.Img("Glow", fill.transform, new Vector2(1, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(90, 90), new Color(1f, 0.92f, 0.7f, 0.85f), HudStyle.Glow);
+            UiKit.Img("Spark", fill.transform, new Vector2(1, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16, 16), Color.white, HudStyle.Glow);
             UiKit.Strip("Border", s, Aipan.Border, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(4000, 30), Color.white);
 
             // the photos in a shuffled order, Nainital first
@@ -287,7 +293,7 @@ namespace Nainital
             ShowPhoto(front, 0);
             front.color = Color.white;
             back.color = new Color(1, 1, 1, 0);
-            tip.text = "<color=#FFA91F>" + Loc.L("SUJHAAV", "TIP") + "</color>   " + Loc.L(Tips[tipIndex][0], Tips[tipIndex][1]);
+            tip.text = "<color=#FFCC6B>" + Loc.L("SUJHAAV", "TIP") + ":</color>  " + Loc.L(Tips[tipIndex][0], Tips[tipIndex][1]);
 
             yield return Fade(black, 1f, 0f, 0.45f);
             float started = Time.unscaledTime;
@@ -332,10 +338,9 @@ namespace Nainital
                 {
                     tipT = 0f;
                     tipIndex = (tipIndex + 1) % Tips.Length;
-                    tip.text = "<color=#FFA91F>" + Loc.L("SUJHAAV", "TIP") + "</color>   " + Loc.L(Tips[tipIndex][0], Tips[tipIndex][1]);
+                    tip.text = "<color=#FFCC6B>" + Loc.L("SUJHAAV", "TIP") + ":</color>  " + Loc.L(Tips[tipIndex][0], Tips[tipIndex][1]);
                 }
                 spin.rectTransform.localEulerAngles = new Vector3(0, 0, -Time.unscaledTime * 60f);
-                logoM.rectTransform.localEulerAngles = new Vector3(0, 0, Time.unscaledTime * 8f);
 
                 // progress: loading 0-80 %, the scene coming in 80-90 %, the world warming up 90-100 %
                 float target;

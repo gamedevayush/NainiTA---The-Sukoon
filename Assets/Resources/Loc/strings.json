@@ -2075,7 +2075,13 @@
 "{0} se baat karo",
 "tab tak ruko",
 "Mission: {0}",
-"{0}  ({1}: {2})"
+"{0}  ({1}: {2})",
+"Prologue",
+"Chapter #",
+"Paperwork",
+"Rooms for Tourists",
+"Sightseeing Rounds",
+"Wheels for Hire"
 ],
 "en": [
 "ENGLISH",
@@ -4153,7 +4159,13 @@
 "Talk to {0}",
 "wait until",
 "Mission: {0}",
-"{0}  ({1}: {2})"
+"{0}  ({1}: {2})",
+"Prologue",
+"Chapter #",
+"Paperwork",
+"Rooms for Tourists",
+"Sightseeing Rounds",
+"Wheels for Hire"
 ],
 "hi": [
 "ENGLISH",
@@ -6231,6 +6243,12 @@
 "{0}   ",
 "  ",
 ": {0}",
-"{0}  ({1}: {2})"
+"{0}  ({1}: {2})",
+"",
+" #",
+" ",
+"   ",
+"-  ",
+"  "
 ]
 }
