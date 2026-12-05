@@ -305,7 +305,37 @@ if bad:
     pre = [e for e in bm0.edges if e.is_boundary and ell((W0[e.verts[0].index] + W0[e.verts[1].index]) / 2)[0] < 3]
     print("PRE-EXISTING open edges near the mouth:", len(pre))
     raise SystemExit(f"hole edge is not one simple loop ({len(bad)} branch vertices) - adjust the params")
-start = next(iter(adj)); loop = [start]; prev = None; cur = start
+# more than one hole (5 Dec 2026, goan faces): keep the biggest loop as the mouth, close the small ones with a face
+comps = []; seen = set()
+for v0 in adj:
+    if v0 in seen: continue
+    comp = [v0]; seen.add(v0); st = [v0]
+    while st:
+        c = st.pop()
+        for w, e in adj[c]:
+            if w not in seen: seen.add(w); comp.append(w); st.append(w)
+    comps.append(comp)
+if len(comps) > 1:
+    comps.sort(key=len, reverse=True)
+    for comp in comps[1:]:
+        cs = set(comp); lp = [comp[0]]; pv = None; cu = comp[0]
+        while True:
+            w = [x for x, e in adj[cu] if x is not pv][0]
+            if w is comp[0]: break
+            lp.append(w); pv, cu = cu, w
+        try:
+            nf = bm.faces.new(lp)
+            uvl = bm.loops.layers.uv.active
+            ref = next((e.link_faces[0] for v in lp for e in v.link_edges if e.link_faces and e.link_faces[0] is not nf), None)
+            if ref is not None: nf.material_index = ref.material_index
+            if uvl is not None:
+                for l in nf.loops:   # the same corner's UV from a neighbouring face, so no new texture seam
+                    src = next((m for m in l.vert.link_loops if m.face is not nf), None)
+                    if src is not None: l[uvl].uv = src[uvl].uv.copy()
+        except ValueError: pass
+        for v in comp: del adj[v]
+    print(f"MOUTH closed {len(comps) - 1} small extra hole(s)")
+start = max(adj, key=lambda v: 0) if False else next(iter(adj)); loop = [start]; prev = None; cur = start
 while True:
     nxt = [w for w, e in adj[cur] if w is not prev]
     w = nxt[0]

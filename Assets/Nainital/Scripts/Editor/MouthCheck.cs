@@ -17,7 +17,8 @@ namespace Nainital.EditorTools
     public static class MouthCheck
     {
         public static readonly string[] Cast = { "m_player", "m_papa", "f_mummy", "m_uncle", "m_doctor", "m_landlord", "f_nurse", "m_hotel", "m_rental", "m_rto", "m_examiner",
-                                                         "m_dost", "f_ladki", "f_dost_gf", "m_boy_hoodie", "m_old_sweater", "f_young_hoodie", "m_young_puffer", "f_old_salwar", "m_boy_school", "m_old_kurta", "f_girl", "f_girl_small", "f_old_saree" };
+                                                         "m_dost", "f_ladki", "f_dost_gf", "m_boy_hoodie", "m_old_sweater", "f_young_hoodie", "m_young_puffer", "f_old_salwar", "m_boy_school", "m_old_kurta", "f_girl", "f_girl_small", "f_old_saree",
+                                                         "goan_kisaan", "goan_buzurg", "goan_mistri", "goan_ladka", "goan_kuli", "goan_pandit", "goan_sardar", "goan_didi" };   // 5 Dec 2026: the G.O.A.N. villagers
         public static readonly string[] Shapes = { "Jaw_Open", "Mouth_O", "Mouth_Wide", "Mouth_Press" };
 
         /// <summary>Import the mouth FBX files again (after add_mouth_shapes.py wrote them). Bridge: call MouthCheck.Reimport.</summary>
@@ -109,6 +110,14 @@ namespace Nainital.EditorTools
                         bg.AddComponent<MeshRenderer>().sharedMaterials = body.sharedMaterials;
                         // find the mouth: the baked mesh's front-most vertices just below the head root
                         Vector3 mouth = h + go.transform.forward * 0.09f - Vector3.up * 0.01f;
+                        {   // 5 Dec 2026: the head bone sits wrong on some rigs (G.O.A.N.): aim at the vertices Jaw_Open moves
+                            var dv = new Vector3[body.sharedMesh.vertexCount];
+                            body.sharedMesh.GetBlendShapeFrameVertices(body.sharedMesh.GetBlendShapeIndex("Jaw_Open"), 0, dv, null, null);
+                            var bv = baked.vertices; Vector3 sum = Vector3.zero; int cnt = 0;
+                            for (int i = 0; i < dv.Length && i < bv.Length; i++)
+                                if (dv[i].sqrMagnitude > 1e-8f) { sum += bv[i]; cnt++; }
+                            if (cnt > 0) mouth = bg.transform.TransformPoint(sum / cnt) + go.transform.forward * 0.03f;
+                        }
                         cam.transform.position = mouth + go.transform.forward * 0.55f + Vector3.up * 0.04f;
                         cam.transform.LookAt(mouth);
                         lightGo.transform.position = cam.transform.position + Vector3.up * 0.3f + go.transform.right * 0.2f;

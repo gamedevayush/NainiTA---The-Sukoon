@@ -1578,3 +1578,9 @@ Next: drive 2.1 through (pump, Bansal, a 6-point tour), then 2.2 Tower 360 (go-k
 Details and what is open: README, same heading. Traps: a sitter's root goes 0.39 m UNDER the cushion (`RideModel.Root`;
 seats at cushion height floated him half a metre up); a mouth cut must follow the ellipse exactly (`knife`), else the hole
 grows over big cheek / nose triangles.
+
+## 5 Dec 2026 (night): mouths for the 8 G.O.A.N. villagers
+- `Tools/characters/goan_prep.py` turns each `Assets/GOAN/NPC/NPC*Idle.fbx` to real size facing -y (rest pose, mesh "Body"), `add_mouth_shapes.py` cuts the mouth (knife), `goan_prep.py ... back` puts it back at the original size/facing (bounds checked equal). The idle clip inside these FBX is dropped (nothing used it; the prefabs use the shared Mixamo clips).
+- `add_mouth_shapes.py`: a cut with more than one hole now keeps the biggest as the mouth and closes the small ones (UVs from neighbours) - needed for buzurg, mistri, sardar, didi.
+- Import: blendShapeNormalImportMode None. `CharacterLibraryBuilder.RebuildGoan` remakes the 8 prefabs. `MouthCheck` lists them and aims its camera at the vertices Jaw_Open moves (the head bone was wrong on these rigs).
+- Check: `Shots/mouth_goan_*.png` all open/O/wide. Left: thin seam lines near the mouth on buzurg (chin), sardar (left cheek) and didi (nose-ring line); walk not play-tested yet.

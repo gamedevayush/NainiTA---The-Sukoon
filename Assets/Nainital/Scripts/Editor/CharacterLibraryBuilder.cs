@@ -151,6 +151,33 @@ namespace Nainital.EditorTools
             Debug.Log($"[Nainital] character library: {made}/3 friends added ({entries.Count} in all)");
         }
 
+        /// <summary>Only the G.O.A.N. villagers' prefabs made again (5 Dec 2026: their FBX now carry the mouth,
+        /// Tools/characters/goan_prep.py + add_mouth_shapes.py). Bridge: call CharacterLibraryBuilder.RebuildGoan.</summary>
+        public static void RebuildGoan()
+        {
+            AssetDatabase.Refresh();
+            var lib = AssetDatabase.LoadAssetAtPath<CharacterLibrary>(LibraryPath);
+            if (!lib) { Debug.LogWarning("[Nainital] character library missing: run 4. Import rigged characters"); return; }
+            var entries = new List<CharacterLibrary.Entry>(lib.entries);
+            int made = 0;
+            foreach (var c in GoanCast)
+            {
+                AssetDatabase.ImportAsset(c.fbx, ImportAssetOptions.ForceUpdate);
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(c.fbx);
+                if (!model) continue;
+                var prefab = MakePrefab(c.id, model, GoanMaterials(c.id, c.fbx), c.height);
+                if (!prefab) continue;
+                int at = entries.FindIndex(x => x.id == c.id);
+                var e = new CharacterLibrary.Entry { id = c.id, displayName = c.name, prefab = prefab, bodyType = c.type, height = c.height, weight = c.weight };
+                if (at >= 0) entries[at] = e; else entries.Add(e);
+                made++;
+            }
+            lib.entries = entries.ToArray();
+            EditorUtility.SetDirty(lib);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Nainital] character library: {made}/{GoanCast.Length} villagers made again");
+        }
+
         static List<CharacterLibrary.Entry> StoryEntries()
         {
             var list = new List<CharacterLibrary.Entry>();
